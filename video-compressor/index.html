@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="../assets/icon.png">
 <title>動画圧縮（720p） - 無料・アップロード不要 | 変換ポケット</title>
 <meta name="description" content="MP4・MOVなどの動画を720pに圧縮して容量を軽量化。高画質（CRF18）・標準（CRF28）・軽量（CRF35）の品質選択付き。アップロード不要、ブラウザ内処理、無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/video-compressor/">
@@ -141,6 +145,28 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .allTools.open .mega{transform:translateY(0)}
 .badge-free{display:none}.nav{gap:14px}}
 @media(max-width:640px){.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
+
+/* ===== ダークモード ===== */
+html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
+html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .mega,html[data-theme="dark"] .ghLink,html[data-theme="dark"] .moreBtn,html[data-theme="dark"] .jobsBar .applyBtn,html[data-theme="dark"] .selTabs button,html[data-theme="dark"] .catTabs button,html[data-theme="dark"] .devTabs button,html[data-theme="dark"] .qrTabs button{background:var(--card)}
+html[data-theme="dark"] .drop{border-color:#1d4ed8}
+html[data-theme="dark"] .drop.over,html[data-theme="dark"] .framesDrop.over{background:#13233f}
+html[data-theme="dark"] .mega a:hover,html[data-theme="dark"] .jobsBar .applyBtn:hover,html[data-theme="dark"] .moreBtn:hover{background:#16263f}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--card);color:var(--ink)}
+html[data-theme="dark"] .job select,html[data-theme="dark"] .job .params input{background:#0f1c33;border-color:#1e3a5f}
+html[data-theme="dark"] .pair .fmt,html[data-theme="dark"] .job .fmtBadge{background:#16263f;color:#93c5fd}
+html[data-theme="dark"] .pair .usecount{background:#451a03;color:#fcd34d}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,#0f1e38,#0b1220 70%)}
+html[data-theme="dark"] .trust span{background:var(--card)}
+html[data-theme="dark"] .actions{background:rgba(17,28,48,.95)}
+html[data-theme="dark"] .frameItem,html[data-theme="dark"] .mdPreview,html[data-theme="dark"] .regexOut{background:var(--card)}
+html[data-theme="dark"] .mdPreview code{background:#1e293b}
+html[data-theme="dark"] .regexHit{background:#854d0e;color:#fef9c3}
+html[data-theme="dark"] .imgB64Preview{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/20px 20px}
+html[data-theme="dark"] .toast{background:#e2e8f0;color:#0f172a}
+html[data-theme="dark"] footer{background:#020617}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
@@ -152,7 +178,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../zip-creator/">ZIP作成</a>
 <a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
@@ -224,9 +250,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a class="rel" href="../video-rotate/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画回転（90°）</a>
       <a class="rel" href="../video-speed/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画速度変更（0.5倍/1.5倍/2倍）</a>
       <a class="rel" href="../video-crop/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画切り抜き（1:1・9:16・16:9）</a>
+      <a class="rel" href="../video-loop/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画ループ（繰り返し結合）</a>
       <a class="rel" href="../mp4-to-mp3/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>MP4をMP3に変換（音声抽出）</a>
       <a class="rel" href="../mp4-to-gif/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>MP4をGIFに変換</a>
-      <a class="rel" href="../mov-to-mp4/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>MOVをMP4に変換</a>
       <a class="rel" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>変換ポケット トップ（全変換）</a>
     </div>
   </section>
@@ -283,6 +309,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a href="../audio-pitch/">音声ピッチ変更</a>
       <a href="../video-crop/">動画切り抜き</a>
       <a href="../pdf-to-text/">PDFをテキストに変換</a>
+      <a href="../image-upscale/">画像拡大</a>
+      <a href="../audio-reverse/">音声逆再生</a>
+      <a href="../video-loop/">動画ループ</a>
+      <a href="../pdf-watermark/">PDFに透かし</a>
       <a href="../qr-code/">QRコード作成</a>
       <a href="../dev-tools/">開発者向けツール</a>
     </div>
@@ -348,7 +378,7 @@ wireDrop($('#drop'),$('#fileInput'),fs=>{
   $('#go').disabled=false;
   setStatus('解像度を選んで「圧縮する」を押してください。');
 });
-$('#go').onclick=async()=>{
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   if(!file)return;
   const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
   const target=$('#res').value;
@@ -364,13 +394,14 @@ $('#go').onclick=async()=>{
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>ダウンロード';b.onclick=()=>download(r.blob,r.name);
     row.appendChild(b);$('#results').appendChild(row);
-    if(window.gtag)gtag('event','conversion',{conversion_pair:'video>'+target});
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>'+target});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'圧縮に失敗しました'));toast(e.message||'圧縮に失敗しました');
   }
   btn.disabled=false;
 };
 </script>
+<script src="../assets/cp-ui.js"></script>
 <script src="../assets/i18n.js"></script>
 </body>
 </html>

@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <title>変換ポケット - 無料ファイル変換（MP4→MP3・HEIC→JPG・背景透過・ノイズ除去）アップロード不要</title>
 <meta name="description" content="MP4→MP3、HEIC→JPG、PNG/JPG/WebP変換、PDF変換、背景透過、OCR、音声ノイズ除去まで無料でブラウザ内変換。ファイルはサーバーにアップロードされません。回数制限なし、登録不要、法人・商用利用OK。">
 <meta name="keywords" content="ファイル変換,MP4 MP3 変換,HEIC JPG 変換,背景透過,OCR,ノイズ除去,PDF 変換,画像圧縮,無料,アップロード不要">
@@ -220,6 +224,28 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 .allTools.open .mega{transform:translateY(0)}
 .badge-free{display:none}.nav{gap:14px}}
 @media(max-width:640px){.nav nav{display:none}.ghLink span{display:none}.job .st{text-align:left}.qrPreview{margin:0 auto}}
+
+/* ===== ダークモード ===== */
+html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
+html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .mega,html[data-theme="dark"] .ghLink,html[data-theme="dark"] .moreBtn,html[data-theme="dark"] .jobsBar .applyBtn,html[data-theme="dark"] .selTabs button,html[data-theme="dark"] .catTabs button,html[data-theme="dark"] .devTabs button,html[data-theme="dark"] .qrTabs button{background:var(--card)}
+html[data-theme="dark"] .drop{border-color:#1d4ed8}
+html[data-theme="dark"] .drop.over,html[data-theme="dark"] .framesDrop.over{background:#13233f}
+html[data-theme="dark"] .mega a:hover,html[data-theme="dark"] .jobsBar .applyBtn:hover,html[data-theme="dark"] .moreBtn:hover{background:#16263f}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--card);color:var(--ink)}
+html[data-theme="dark"] .job select,html[data-theme="dark"] .job .params input{background:#0f1c33;border-color:#1e3a5f}
+html[data-theme="dark"] .pair .fmt,html[data-theme="dark"] .job .fmtBadge{background:#16263f;color:#93c5fd}
+html[data-theme="dark"] .pair .usecount{background:#451a03;color:#fcd34d}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,#0f1e38,#0b1220 70%)}
+html[data-theme="dark"] .trust span{background:var(--card)}
+html[data-theme="dark"] .actions{background:rgba(17,28,48,.95)}
+html[data-theme="dark"] .frameItem,html[data-theme="dark"] .mdPreview,html[data-theme="dark"] .regexOut{background:var(--card)}
+html[data-theme="dark"] .mdPreview code{background:#1e293b}
+html[data-theme="dark"] .regexHit{background:#854d0e;color:#fef9c3}
+html[data-theme="dark"] .imgB64Preview{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/20px 20px}
+html[data-theme="dark"] .toast{background:#e2e8f0;color:#0f172a}
+html[data-theme="dark"] footer{background:#020617}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
@@ -231,7 +257,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <body>
 <header><div class="nav">
   <a class="logo" href="#"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="video-compressor/">動画圧縮</a><a href="video-trimmer/">動画トリミング</a><a href="video-rotate/">動画回転</a><a href="video-speed/">動画速度変更</a><a href="video-crop/">動画切り抜き</a><a href="gif-to-mp4/">GIF → MP4</a><a href="video-to-frames/">フレーム抽出</a><a href="mp4-to-mp3/">MP4 → MP3</a><a href="mp4-to-gif/">MP4 → GIF</a><a href="mov-to-mp4/">MOV → MP4</a><a href="webm-to-mp4/">WebM → MP4</a><a href="mp4-to-webm/">MP4 → WebM</a><a href="avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="background-removal/">背景透過</a><a href="ocr/">OCR（文字起こし）</a><a href="image-compressor/">画像圧縮</a><a href="image-blur/">画像ぼかし</a><a href="image-resize/">画像リサイズ</a><a href="image-crop/">画像切り抜き</a><a href="image-text/">画像に文字入れ</a><a href="image-filter/">画像フィルター</a><a href="image-watermark/">画像に透かし</a><a href="image-round/">角丸・円形切り抜き</a><a href="svg-to-png/">SVG → PNG</a><a href="gif-compressor/">GIF圧縮</a><a href="images-to-gif/">GIFアニメーション作成</a><a href="heic-to-jpg/">HEIC → JPG</a><a href="png-to-jpg/">PNG → JPG</a><a href="jpg-to-png/">JPG → PNG</a><a href="png-to-webp/">PNG → WebP</a><a href="jpg-to-webp/">JPG → WebP</a><a href="webp-to-png/">WebP → PNG</a><a href="webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="noise-removal/">音声ノイズ除去</a><a href="audio-trimmer/">音声トリミング</a><a href="audio-merge/">音声結合</a><a href="audio-to-video/">音声＋画像→動画</a><a href="audio-normalize/">音量正規化</a><a href="audio-fade/">音声フェード</a><a href="audio-pitch/">音声ピッチ変更</a><a href="mp3-to-wav/">MP3 → WAV</a><a href="wav-to-mp3/">WAV → MP3</a><a href="m4a-to-mp3/">M4A → MP3</a><a href="flac-to-mp3/">FLAC → MP3</a><a href="mp3-to-m4a/">MP3 → M4A</a><a href="mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="pdf-merge/">PDF結合</a><a href="pdf-extract/">PDFページ抽出</a><a href="pdf-compress/">PDF圧縮</a><a href="pdf-rotate/">PDF回転</a><a href="pdf-to-text/">PDF→テキスト</a><a href="zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="video-compressor/">動画圧縮</a><a href="video-trimmer/">動画トリミング</a><a href="video-rotate/">動画回転</a><a href="video-speed/">動画速度変更</a><a href="video-crop/">動画切り抜き</a><a href="video-loop/">動画ループ</a><a href="gif-to-mp4/">GIF → MP4</a><a href="video-to-frames/">フレーム抽出</a><a href="mp4-to-mp3/">MP4 → MP3</a><a href="mp4-to-gif/">MP4 → GIF</a><a href="mov-to-mp4/">MOV → MP4</a><a href="webm-to-mp4/">WebM → MP4</a><a href="mp4-to-webm/">MP4 → WebM</a><a href="avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="background-removal/">背景透過</a><a href="ocr/">OCR（文字起こし）</a><a href="image-compressor/">画像圧縮</a><a href="image-blur/">画像ぼかし</a><a href="image-resize/">画像リサイズ</a><a href="image-upscale/">画像拡大</a><a href="image-crop/">画像切り抜き</a><a href="image-text/">画像に文字入れ</a><a href="image-filter/">画像フィルター</a><a href="image-watermark/">画像に透かし</a><a href="image-round/">角丸・円形切り抜き</a><a href="svg-to-png/">SVG → PNG</a><a href="gif-compressor/">GIF圧縮</a><a href="images-to-gif/">GIFアニメーション作成</a><a href="heic-to-jpg/">HEIC → JPG</a><a href="png-to-jpg/">PNG → JPG</a><a href="jpg-to-png/">JPG → PNG</a><a href="png-to-webp/">PNG → WebP</a><a href="jpg-to-webp/">JPG → WebP</a><a href="webp-to-png/">WebP → PNG</a><a href="webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="noise-removal/">音声ノイズ除去</a><a href="audio-trimmer/">音声トリミング</a><a href="audio-merge/">音声結合</a><a href="audio-to-video/">音声＋画像→動画</a><a href="audio-normalize/">音量正規化</a><a href="audio-fade/">音声フェード</a><a href="audio-pitch/">音声ピッチ変更</a><a href="audio-reverse/">音声逆再生</a><a href="mp3-to-wav/">MP3 → WAV</a><a href="wav-to-mp3/">WAV → MP3</a><a href="m4a-to-mp3/">M4A → MP3</a><a href="flac-to-mp3/">FLAC → MP3</a><a href="mp3-to-m4a/">MP3 → M4A</a><a href="mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="pdf-merge/">PDF結合</a><a href="pdf-extract/">PDFページ抽出</a><a href="pdf-compress/">PDF圧縮</a><a href="pdf-rotate/">PDF回転</a><a href="pdf-to-text/">PDF→テキスト</a><a href="pdf-watermark/">PDFに透かし</a><a href="zip-creator/">ZIP作成</a>
 <a href="image-to-pdf/">画像 → PDF</a><a href="pdf-to-png/">PDF → PNG</a><a href="pdf-to-jpg/">PDF → JPG</a><a href="qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="#popular">人気の変換</a><a href="#cats">カテゴリ</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
@@ -397,6 +423,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a href="audio-pitch/">音声ピッチ変更</a>
       <a href="video-crop/">動画切り抜き</a>
       <a href="pdf-to-text/">PDFをテキストに変換</a>
+      <a href="image-upscale/">画像拡大</a>
+      <a href="audio-reverse/">音声逆再生</a>
+      <a href="video-loop/">動画ループ</a>
+      <a href="pdf-watermark/">PDFに透かし</a>
       <a href="qr-code/">QRコード作成</a>
       <a href="dev-tools/">開発者向けツール</a>
     </div>
@@ -457,14 +487,14 @@ function category(ext){
 }
 function targetsFor(ext){
   const c=category(ext);
-  if(c==='image')return[...(ext==='gif'?['mp4','gifcompress']:[]),...(ext==='svg'?['svgtopng']:[]),...IMG_OUT.filter(t=>t!==ext&&!(ext==='jpeg'&&t==='jpg')),'bgremove','ocr','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','imggif','zipmake'];
-  if(c==='audio')return[...AUD_OUT.filter(t=>t!==ext),'denoise','volume','speed','atrim','amerge','normalize','fade','pitch','zipmake'];
-  if(c==='video')return[...VID_OUT,'denoise','volume','speed','mute','v720','thumb','vtrim','vrotate','vspeed','vcrop','normalize','fade','pitch','zipmake'];
-  if(c==='pdf')return['png','jpg','merge','pdfpages','pdfcompress','pdfrotate','pdftext','zipmake'];
+  if(c==='image')return[...(ext==='gif'?['mp4','gifcompress']:[]),...(ext==='svg'?['svgtopng']:[]),...IMG_OUT.filter(t=>t!==ext&&!(ext==='jpeg'&&t==='jpg')),'bgremove','ocr','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','upscale','imggif','zipmake'];
+  if(c==='audio')return[...AUD_OUT.filter(t=>t!==ext),'denoise','volume','speed','atrim','amerge','normalize','fade','pitch','areverse','zipmake'];
+  if(c==='video')return[...VID_OUT,'denoise','volume','speed','mute','v720','thumb','vtrim','vrotate','vspeed','vcrop','vloop','normalize','fade','pitch','areverse','zipmake'];
+  if(c==='pdf')return['png','jpg','merge','pdfpages','pdfcompress','pdfrotate','pdftext','pdfwm','zipmake'];
   if(c==='archive')return['extract'];
   return[];
 }
-const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（JPG）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）',imgtext:'文字入れ（PNG）',imgfilter:'フィルター（PNG）',watermark:'透かし（PNG）',imground:'角丸・円形（透過PNG）',svgtopng:'PNG（幅指定）',normalize:'音量正規化（MP3）',fade:'フェード（MP3）',pitch:'ピッチ変更（MP3）',vcrop:'動画切り抜き（MP4）',pdftext:'テキスト抽出（TXT）',gifcompress:'GIF圧縮'};
+const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（JPG）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）',imgtext:'文字入れ（PNG）',imgfilter:'フィルター（PNG）',watermark:'透かし（PNG）',imground:'角丸・円形（透過PNG）',svgtopng:'PNG（幅指定）',normalize:'音量正規化（MP3）',fade:'フェード（MP3）',pitch:'ピッチ変更（MP3）',vcrop:'動画切り抜き（MP4）',pdftext:'テキスト抽出（TXT）',gifcompress:'GIF圧縮',upscale:'画像拡大（PNG）',areverse:'逆再生（MP3）',vloop:'動画ループ（MP4）',pdfwm:'透かし文字（PDF）'};
 const POPULAR_TARGETS=['mp3','jpg','png','mp4','pdf','webp','gif','denoise','bgremove','ocr','compress','v720','merge'];
 const CAT_STYLE={
   image:{c:'#db2777',label:'画像',icon:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'},
@@ -501,6 +531,7 @@ const PAIRS=[
   ['画像','文字入れ','imgtext',null],['画像','フィルター','imgfilter',null],['画像','透かし','watermark',null],
   ['音声','音量正規化','normalize',null],['PDF','テキスト抽出','pdftext','pdf'],['GIF','圧縮','gifcompress','gif'],
   ['動画','切り抜き','vcrop',null],['音声','フェード','fade',null],['画像','角丸・円形','imground',null],
+  ['画像','拡大','upscale',null],['音声','逆再生','areverse',null],['動画','ループ','vloop',null],['PDF','透かし','pdfwm','pdf'],
 ];
 function loadUsage(){try{return JSON.parse(localStorage.getItem('cp-usage')||'{}')}catch(e){return{}}}
 function recordUsage(job){
@@ -509,6 +540,8 @@ function recordUsage(job){
     u[k]=(u[k]||0)+1;
     localStorage.setItem('cp-usage',JSON.stringify(u));
     if(window.gtag)gtag('event','conversion',{conversion_pair:k});
+    const page=pageForPair(job.ext,job.target);
+    if(page&&window.cpRecordRecent)cpRecordRecent(page.replace(/\/$/,''),TARGET_LABEL[job.target]||(job.ext.toUpperCase()+' → '+job.target.toUpperCase()));
   }catch(e){}
   renderPairs();
 }
@@ -539,7 +572,7 @@ function renderPairs(){
 }
 let presetTarget=null;
 /* 人気の変換クリック先: 個別ページがあればそちらへ、なければ従来のプリセット */
-const SPECIAL_PAGES={denoise:'noise-removal/',bgremove:'background-removal/',ocr:'ocr/',merge:'pdf-merge/',v720:'video-compressor/',frames:'video-to-frames/',qr:'qr-code/',compress:'image-compressor/',vtrim:'video-trimmer/',atrim:'audio-trimmer/',blur:'image-blur/',pdfpages:'pdf-extract/',vrotate:'video-rotate/',amerge:'audio-merge/',iresize:'image-resize/',icrop:'image-crop/',vspeed:'video-speed/',pdfcompress:'pdf-compress/',imggif:'images-to-gif/',pdfrotate:'pdf-rotate/',zipmake:'zip-creator/',imgtext:'image-text/',imgfilter:'image-filter/',watermark:'image-watermark/',imground:'image-round/',svgtopng:'svg-to-png/',normalize:'audio-normalize/',fade:'audio-fade/',pitch:'audio-pitch/',vcrop:'video-crop/',pdftext:'pdf-to-text/',gifcompress:'gif-compressor/'};
+const SPECIAL_PAGES={denoise:'noise-removal/',bgremove:'background-removal/',ocr:'ocr/',merge:'pdf-merge/',v720:'video-compressor/',frames:'video-to-frames/',qr:'qr-code/',compress:'image-compressor/',vtrim:'video-trimmer/',atrim:'audio-trimmer/',blur:'image-blur/',pdfpages:'pdf-extract/',vrotate:'video-rotate/',amerge:'audio-merge/',iresize:'image-resize/',icrop:'image-crop/',vspeed:'video-speed/',pdfcompress:'pdf-compress/',imggif:'images-to-gif/',pdfrotate:'pdf-rotate/',zipmake:'zip-creator/',imgtext:'image-text/',imgfilter:'image-filter/',watermark:'image-watermark/',imground:'image-round/',svgtopng:'svg-to-png/',normalize:'audio-normalize/',fade:'audio-fade/',pitch:'audio-pitch/',vcrop:'video-crop/',pdftext:'pdf-to-text/',gifcompress:'gif-compressor/',upscale:'image-upscale/',areverse:'audio-reverse/',vloop:'video-loop/',pdfwm:'pdf-watermark/'};
 const PAIR_PAGES=new Set(['png-to-jpg','jpg-to-png','heic-to-jpg','png-to-webp','jpg-to-webp','webp-to-png','webp-to-jpg','image-to-pdf','pdf-to-png','pdf-to-jpg','mp4-to-mp3','mp4-to-gif','mov-to-mp4','webm-to-mp4','mp4-to-webm','mov-to-mp3','avi-to-mp4','mp3-to-wav','wav-to-mp3','m4a-to-mp3','flac-to-mp3','mp3-to-m4a','gif-to-mp4']);
 function pageForPair(from,target){
   if(SPECIAL_PAGES[target])return SPECIAL_PAGES[target];
@@ -597,6 +630,7 @@ const TOOL_CATS=[
     ['AVIをMP4に変換','avi-to-mp4/','AVI動画をMP4に'],
     ['MOVをMP3に変換','mov-to-mp3/','MOVから音声を抽出'],
     ['動画切り抜き','video-crop/','中央を1:1・9:16・16:9に切り抜き'],
+    ['動画ループ','video-loop/','2回・3回繰り返してつないだMP4に'],
   ]],
   ['audio','音声',[
     ['音声ノイズ除去','noise-removal/','環境ノイズをAIで除去してMP3出力'],
@@ -611,6 +645,7 @@ const TOOL_CATS=[
     ['音量正規化','audio-normalize/','ラウドネスを統一してMP3出力'],
     ['音声フェード','audio-fade/','フェードイン・アウトを秒数指定'],
     ['音声ピッチ変更','audio-pitch/','声の高さを高く・低く変更'],
+    ['音声逆再生','audio-reverse/','後ろから再生する逆再生MP3に'],
   ]],
   ['image','画像',[
     ['背景透過','background-removal/','AIで切り抜いて透過PNGに'],
@@ -634,6 +669,7 @@ const TOOL_CATS=[
     ['画像の角丸・円形切り抜き','image-round/','透過PNGでアイコン作成に'],
     ['SVGをPNGに変換','svg-to-png/','幅指定でPNGにラスタライズ'],
     ['GIF圧縮','gif-compressor/','fps・幅削減で軽量化、削減率表示'],
+    ['画像拡大','image-upscale/','2倍・3倍に拡大（補間＋シャープ風、AI超解像ではありません）'],
   ]],
   ['pdf','PDF',[
     ['PDF結合','pdf-merge/','複数PDFを1つにまとめる'],
@@ -643,12 +679,13 @@ const TOOL_CATS=[
     ['PDFをPNGに変換','pdf-to-png/','各ページをPNG画像に'],
     ['PDFをJPGに変換','pdf-to-jpg/','各ページをJPG画像に'],
     ['PDFをテキストに変換','pdf-to-text/','全ページのテキストを抽出してTXTに'],
+    ['PDFに透かし','pdf-watermark/','全ページに斜め・半透明の透かし文字'],
     ['画像をPDFに変換','image-to-pdf/','画像をPDFファイルに'],
   ]],
   ['other','その他・開発者向け',[
     ['QRコード作成','qr-code/','URL・テキストからQRコードを作成'],
     ['ZIP作成','zip-creator/','複数ファイルをまとめてZIPに'],
-    ['開発者向けツール','dev-tools/','JSON整形・Base64・CSV⇔JSON・パスワード生成・カラーコード・正規表現・Markdownなど'],
+    ['開発者向けツール','dev-tools/','JSON整形・Base64・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現・Markdownなど'],
   ]],
 ];
 let activeCat='video';
@@ -676,7 +713,7 @@ const SEARCH_ITEMS=[
   ['OCR文字起こし','ocr/','ocr 文字起こし 画像 テキスト txt'],
   ['音声ノイズ除去','noise-removal/','ノイズ 除去 音声 mp3 環境音'],
   ['画像圧縮','image-compressor/','画像 圧縮 写真 軽量化 jpg 可逆圧縮 不可逆圧縮 ロスレス lossless png webp 品質'],
-  ['開発者向けツール','dev-tools/','json base64 画像 base64 画像base64 data uri データuri url ハッシュ sha uuid 文字数 開発者 エンコード デコード csv パスワード カラーコード 正規表現 unix タイムスタンプ markdown ダミーテキスト 単位変換'],
+  ['開発者向けツール','dev-tools/','json base64 画像 base64 画像base64 data uri データuri url ハッシュ sha uuid 文字数 開発者 エンコード デコード csv パスワード カラーコード 正規表現 unix タイムスタンプ markdown ダミーテキスト 単位変換 カラーピッカー スポイト 色取得 差分 diff 比較'],
   ['PNGをJPGに変換','png-to-jpg/','png jpg jpeg 画像'],
   ['JPGをPNGに変換','jpg-to-png/','jpg jpeg png 画像'],
   ['HEICをJPGに変換','heic-to-jpg/','heic heif jpg iphone 写真'],
@@ -724,7 +761,11 @@ const SEARCH_ITEMS=[
   ['音声ピッチ変更','audio-pitch/','音声 ピッチ 声 高さ 変更 pitch mp3'],
   ['動画切り抜き','video-crop/','動画 切り抜き クロップ 9:16 1:1 縦型 sns'],
   ['PDFをテキストに変換','pdf-to-text/','pdf テキスト 抽出 txt 文字'],
-  ['GIF圧縮','gif-compressor/','gif 圧縮 軽量化 fps 容量'], 
+  ['GIF圧縮','gif-compressor/','gif 圧縮 軽量化 fps 容量'],
+  ['画像拡大','image-upscale/','画像 拡大 2倍 3倍 アップスケール upscale 高解像度 png'],
+  ['音声逆再生','audio-reverse/','音声 逆再生 リバース reverse mp3 巻き戻し'],
+  ['動画ループ','video-loop/','動画 ループ 繰り返し リピート loop mp4'],
+  ['PDFに透かし','pdf-watermark/','pdf 透かし ウォーターマーク watermark confidential 機密'],
 ];
 const normQ=q=>q.toLowerCase().replace(/[\s　]+/g,'');
 $('#toolSearch').addEventListener('input',e=>{
@@ -773,7 +814,7 @@ function addFiles(files){
     if(!cat){toast(`未対応の形式です: ${file.name}`);continue}
     const targets=targetsFor(ext);
     const target=presetTarget&&targets.includes(presetTarget)?presetTarget:targets[0];
-    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:28,bitrate:192,text:'',textPos:'bottom',textColor:'#ffffff',textSize:'medium',textStroke:true,filter:'sepia',opacity:0.35,gifFps:12,gifWidth:480,fadeIn:2,fadeOut:2,pitch:1.25,shape:'round',radius:'medium'});
+    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:28,bitrate:192,text:'',textPos:'bottom',textColor:'#ffffff',textSize:'medium',textStroke:true,filter:'sepia',opacity:0.35,gifFps:12,gifWidth:480,fadeIn:2,fadeOut:2,pitch:1.25,shape:'round',radius:'medium',scale:2,loopCount:2,wmText:'CONFIDENTIAL',wmOpacity:0.2,wmColor:'gray'});
     added++;
   }
   if(added){render();updateSelectorFromJobs();$('#selector').scrollIntoView({behavior:'smooth'});}
@@ -805,7 +846,7 @@ function render(){
       ${j.target==='vspeed'?`<div class="params"><label>速度</label><select data-rate="${j.id}"><option value="0.5" ${j.rate===0.5?'selected':''}>0.5倍</option><option value="1.5" ${j.rate===1.5?'selected':''}>1.5倍</option><option value="2" ${j.rate===2?'selected':''}>2倍</option></select></div>`:''}
       ${j.target==='compress'?`<div class="params"><label>圧縮方式</label><select data-compmode="${j.id}"><option value="lossy" ${j.compMode==='lossy'?'selected':''}>不可逆圧縮（小さく）</option><option value="lossless" ${j.compMode==='lossless'?'selected':''}>可逆圧縮（画質そのまま・PNG）</option></select>${j.compMode==='lossy'?`<label>形式</label><select data-compfmt="${j.id}"><option value="jpg" ${j.compFormat==='jpg'?'selected':''}>JPG</option><option value="webp" ${j.compFormat==='webp'?'selected':''}>WebP</option></select><label>品質</label><input type="range" min="10" max="100" step="1" value="${j.quality}" data-quality="${j.id}" style="width:110px"><span data-qualityval="${j.id}">${j.quality}</span>`:''}</div>`:''}
       ${j.target==='v720'?`<div class="params"><label>画質</label><select data-crf="${j.id}"><option value="18" ${j.crf===18?'selected':''}>高画質（CRF18）</option><option value="28" ${j.crf===28?'selected':''}>標準（CRF28）</option><option value="35" ${j.crf===35?'selected':''}>軽量（CRF35）</option></select></div>`:''}
-      ${['mp3','m4a','ogg','volume','speed','atrim','denoise','normalize','fade','pitch'].includes(j.target)?`<div class="params"><label>ビットレート</label><select data-bitrate="${j.id}"><option value="128" ${j.bitrate===128?'selected':''}>128kbps（軽量）</option><option value="192" ${j.bitrate===192?'selected':''}>192kbps（標準）</option><option value="320" ${j.bitrate===320?'selected':''}>320kbps（高音質）</option></select></div>`:''}
+      ${['mp3','m4a','ogg','volume','speed','atrim','denoise','normalize','fade','pitch','areverse'].includes(j.target)?`<div class="params"><label>ビットレート</label><select data-bitrate="${j.id}"><option value="128" ${j.bitrate===128?'selected':''}>128kbps（軽量）</option><option value="192" ${j.bitrate===192?'selected':''}>192kbps（標準）</option><option value="320" ${j.bitrate===320?'selected':''}>320kbps（高音質）</option></select></div>`:''}
       ${j.target==='imgtext'?`<div class="params"><label>文字</label><input type="text" class="pages" value="${escHtml(j.text)}" placeholder="入れる文字" data-text="${j.id}" style="width:160px"><label>位置</label><select data-textpos="${j.id}"><option value="top" ${j.textPos==='top'?'selected':''}>上</option><option value="center" ${j.textPos==='center'?'selected':''}>中央</option><option value="bottom" ${j.textPos==='bottom'?'selected':''}>下</option></select><label>色</label><input type="color" value="${j.textColor}" data-textcolor="${j.id}" style="width:48px"><label>サイズ</label><select data-textsize="${j.id}"><option value="small" ${j.textSize==='small'?'selected':''}>小</option><option value="medium" ${j.textSize==='medium'?'selected':''}>中</option><option value="large" ${j.textSize==='large'?'selected':''}>大</option></select><label>縁取り</label><select data-textstroke="${j.id}"><option value="on" ${j.textStroke?'selected':''}>あり</option><option value="off" ${!j.textStroke?'selected':''}>なし</option></select></div>`:''}
       ${j.target==='watermark'?`<div class="params"><label>透かし文字</label><input type="text" class="pages" value="${escHtml(j.text)}" placeholder="透かし文字" data-text="${j.id}" style="width:160px"><label>透明度</label><input type="range" min="5" max="100" step="1" value="${Math.round(j.opacity*100)}" data-opacity="${j.id}" style="width:90px"><label>配置</label><select data-textpos="${j.id}"><option value="center" ${j.textPos==='center'?'selected':''}>中央</option><option value="bottom-right" ${j.textPos==='bottom-right'?'selected':''}>右下</option><option value="tile" ${j.textPos==='tile'?'selected':''}>繰り返し</option></select><label>色</label><select data-textcolor="${j.id}"><option value="#ffffff" ${j.textColor==='#ffffff'?'selected':''}>白</option><option value="#000000" ${j.textColor==='#000000'?'selected':''}>黒</option></select></div>`:''}
       ${j.target==='imgfilter'?`<div class="params"><label>フィルター</label><select data-filter="${j.id}"><option value="sepia" ${j.filter==='sepia'?'selected':''}>セピア</option><option value="gray" ${j.filter==='gray'?'selected':''}>白黒</option><option value="vivid" ${j.filter==='vivid'?'selected':''}>鮮やか</option><option value="softblur" ${j.filter==='softblur'?'selected':''}>ぼかし（弱）</option><option value="sharp" ${j.filter==='sharp'?'selected':''}>シャープ風</option><option value="invert" ${j.filter==='invert'?'selected':''}>色反転</option></select></div>`:''}
@@ -815,6 +856,9 @@ function render(){
       ${j.target==='fade'?`<div class="params"><label>フェードイン秒</label><input type="number" min="0" max="30" step="0.5" value="${j.fadeIn}" data-fadein="${j.id}"><label>アウト秒</label><input type="number" min="0" max="30" step="0.5" value="${j.fadeOut}" data-fadeout="${j.id}"></div>`:''}
       ${j.target==='pitch'?`<div class="params"><label>ピッチ</label><select data-pitch="${j.id}"><option value="1.25" ${j.pitch===1.25?'selected':''}>高く1.25倍</option><option value="1.1" ${j.pitch===1.1?'selected':''}>少し高く1.1倍</option><option value="0.9" ${j.pitch===0.9?'selected':''}>少し低く0.9倍</option><option value="0.8" ${j.pitch===0.8?'selected':''}>低く0.8倍</option></select></div>`:''}
       ${j.target==='vcrop'?`<div class="params"><label>比率</label><select data-ratio="${j.id}"><option value="9:16" ${j.ratio==='9:16'?'selected':''}>9:16縦型</option><option value="1:1" ${j.ratio==='1:1'?'selected':''}>1:1正方形</option><option value="16:9" ${j.ratio==='16:9'?'selected':''}>16:9横型</option></select></div>`:''}
+      ${j.target==='upscale'?`<div class="params"><label>拡大倍率</label><select data-scale="${j.id}"><option value="2" ${j.scale===2?'selected':''}>2倍</option><option value="3" ${j.scale===3?'selected':''}>3倍</option></select></div>`:''}
+      ${j.target==='vloop'?`<div class="params"><label>繰り返し</label><select data-loopcount="${j.id}"><option value="2" ${j.loopCount===2?'selected':''}>2回</option><option value="3" ${j.loopCount===3?'selected':''}>3回</option></select></div>`:''}
+      ${j.target==='pdfwm'?`<div class="params"><label>透かし文字</label><input type="text" class="pages" value="${escHtml(j.wmText)}" placeholder="CONFIDENTIAL" data-wmtext="${j.id}" style="width:170px"><label>濃さ</label><select data-wmopacity="${j.id}"><option value="0.1" ${j.wmOpacity===0.1?'selected':''}>薄い</option><option value="0.2" ${j.wmOpacity===0.2?'selected':''}>標準</option><option value="0.35" ${j.wmOpacity===0.35?'selected':''}>濃い</option></select><label>色</label><select data-wmcolor="${j.id}"><option value="gray" ${j.wmColor==='gray'?'selected':''}>グレー</option><option value="red" ${j.wmColor==='red'?'selected':''}>赤</option><option value="blue" ${j.wmColor==='blue'?'selected':''}>青</option></select></div>`:''}
       ${j.target==='iresize'?`<div class="params"><label>幅px</label><input type="number" min="16" max="10000" step="1" value="${j.width}" data-width="${j.id}"><label>形式</label><select data-fmt="${j.id}"><option value="png" ${j.fmt==='png'?'selected':''}>PNG</option><option value="jpg" ${j.fmt==='jpg'?'selected':''}>JPG</option></select></div>`:''}
       <span class="st ${j.status}">${statusText}</span>
       ${dl}
@@ -853,6 +897,11 @@ function render(){
   document.querySelectorAll('[data-fadein]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.fadein).fadeIn=parseFloat(inp.value)||0});
   document.querySelectorAll('[data-fadeout]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.fadeout).fadeOut=parseFloat(inp.value)||0});
   document.querySelectorAll('[data-pitch]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.pitch).pitch=parseFloat(inp.value)||1.25});
+  document.querySelectorAll('[data-scale]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.scale).scale=parseInt(inp.value,10)||2});
+  document.querySelectorAll('[data-loopcount]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.loopcount).loopCount=parseInt(inp.value,10)||2});
+  document.querySelectorAll('[data-wmtext]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.wmtext).wmText=inp.value});
+  document.querySelectorAll('[data-wmopacity]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.wmopacity).wmOpacity=parseFloat(inp.value)||0.2});
+  document.querySelectorAll('[data-wmcolor]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.wmcolor).wmColor=inp.value});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{jobs=jobs.filter(x=>x.id!=b.dataset.del);render();updateSelectorFromJobs()});
   document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{
     const [id,i]=b.dataset.dl.split(':');const r=jobs.find(x=>x.id==id).results[i];
@@ -905,7 +954,7 @@ async function getFFmpeg(onProgress){
 async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;render()});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3'}[job.target]||job.target;
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
   const isTrim=['vtrim','atrim'].includes(job.target);
@@ -915,7 +964,8 @@ async function convertMedia(job){
     if(!(en>st))throw new Error('終了秒は開始秒より大きくしてください');
     trimDur=en-st;job._trimStart=st;
   }
-  const args=isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
+  const loopN=[2,3].includes(Number(job.loopCount))?Number(job.loopCount):2;
+  const args=job.target==='vloop'?['-stream_loop',String(loopN-1),'-i',inName]:isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
   const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
   const crf=['18','28','35'].includes(String(job.crf))?String(job.crf):'28';
   if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
@@ -948,6 +998,8 @@ async function convertMedia(job){
   if(job.target==='pitch'){const f=[0.8,0.9,1.1,1.25].includes(Number(job.pitch))?Number(job.pitch):1.25;
     args.push('-vn','-af',`aresample=44100,asetrate=44100*${f},aresample=44100,atempo=${(1/f).toFixed(4)}`,'-b:a',br+'k');}
   if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
+  if(job.target==='areverse')args.push('-vn','-af','areverse','-b:a',br+'k');
+  if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -965,12 +1017,15 @@ async function convertMedia(job){
       const r=Number(job.rate)||1.5;
       code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
     }
+    if(code!==0&&job.target==='vloop'){
+      code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+    }
   }
   if(code!==0)throw new Error('変換に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -1171,6 +1226,25 @@ async function loadBitmap(file){
   }
   return createImageBitmap(file);
 }
+/* シャープ風フィルタ: アンシャープマスク相当の畳み込みで輪郭を少し強調する */
+function sharpenCanvas(ctx,w,h){
+  if(w*h>20000000)return; // 大きすぎる画像はメモリ保護のため省略
+  const src=ctx.getImageData(0,0,w,h),d=src.data;
+  const out=ctx.createImageData(w,h),o=out.data;
+  const a=0.35,center=1+4*a;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      const xl=x>0?i-4:i,xr=x<w-1?i+4:i;
+      const yu=y>0?i-w*4:i,yd=y<h-1?i+w*4:i;
+      for(let c=0;c<3;c++){
+        o[i+c]=Math.max(0,Math.min(255,center*d[i+c]-a*(d[xl+c]+d[xr+c]+d[yu+c]+d[yd+c])));
+      }
+      o[i+3]=d[i+3];
+    }
+  }
+  ctx.putImageData(out,0,0);
+}
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
   if(job.target==='pdf'){
@@ -1199,6 +1273,7 @@ async function convertImage(job){
   if(job.target==='imground'&&job.shape==='circle'){const s=Math.min(w,h);sx=Math.round((w-s)/2);sy=Math.round((h-s)/2);sw=sh=s;w=h=s}
   if(job.target==='svgtopng'){const tw=Math.max(16,Math.min(8000,Math.round(Number(job.width)||1024)));h=Math.max(1,Math.round(h*tw/w));w=tw}
   if(job.target==='rotate'){const t=w;w=h;h=t}
+  if(job.target==='upscale'){const f=[2,3].includes(Number(job.scale))?Number(job.scale):2;const nf=Math.max(1,Math.min(f,8000/Math.max(w,h)));w=Math.round(w*nf);h=Math.round(h*nf)}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
   if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.fmt==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
@@ -1213,6 +1288,11 @@ async function convertImage(job){
     else{ctx.moveTo(rad,0);ctx.arcTo(w,0,w,h,rad);ctx.arcTo(w,h,0,h,rad);ctx.arcTo(0,h,0,0,rad);ctx.arcTo(0,0,w,0,rad);ctx.closePath()}
     ctx.clip();
     ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+  }else if(job.target==='upscale'){
+    // canvas補間（高品質）で拡大してからシャープ風フィルタをかける。AI超解像ではない
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+    sharpenCanvas(ctx,w,h);
   }else if(job.target==='imgfilter'){
     const F={sepia:'sepia(1)',gray:'grayscale(1)',vivid:'saturate(1.8) contrast(1.1)',softblur:'blur(2px)',sharp:'contrast(1.25) saturate(1.2) brightness(1.02)',invert:'invert(1)'}[job.filter]||'sepia(1)';
     ctx.filter=F;
@@ -1291,10 +1371,10 @@ async function convertImage(job){
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
   }
-  const mime=job.target==='iresize'?(job.fmt==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png'}[job.target];
+  const mime=job.target==='iresize'?(job.fmt==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix=job.target==='iresize'?'_resized.'+(job.fmt==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.fmt==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){
@@ -1397,6 +1477,34 @@ async function convertPdfExtract(job){
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_extracted.pdf'}];
 }
 
+/* PDFに透かし文字 (pdf-lib): 全ページに斜め・半透明のテキストを重ねる。
+   標準フォント(Helvetica)は英数字・記号のみ対応のため、日本語はエラーにする */
+async function convertPdfWatermark(job){
+  const text=String(job.wmText||'CONFIDENTIAL').trim();
+  if(!text)throw new Error('透かし文字を入力してください');
+  if(!/^[\x20-\x7E]+$/.test(text))throw new Error('透かし文字は英数字・記号のみ対応しています（例: CONFIDENTIAL）');
+  const {PDFDocument,StandardFonts,rgb,degrees}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const font=await doc.embedFont(StandardFonts.HelveticaBold);
+  const opacity=Math.max(0.05,Math.min(0.6,Number(job.wmOpacity)||0.2));
+  const color={gray:rgb(0.35,0.35,0.35),red:rgb(0.85,0.15,0.15),blue:rgb(0.1,0.3,0.85)}[job.wmColor]||rgb(0.35,0.35,0.35);
+  const pages=doc.getPages();
+  for(let i=0;i<pages.length;i++){
+    const page=pages[i],{width,height}=page.getSize();
+    let size=100;
+    const tw=font.widthOfTextAtSize(text,size);
+    size=Math.max(18,Math.min(160,size*(Math.hypot(width,height)*0.62)/tw));
+    const w2=font.widthOfTextAtSize(text,size),h2=size*0.72;
+    const rad=-30*Math.PI/180;
+    const cx=width/2,cy=height/2;
+    const ox=cx-(w2/2*Math.cos(rad)-h2/2*Math.sin(rad));
+    const oy=cy-(w2/2*Math.sin(rad)+h2/2*Math.cos(rad));
+    page.drawText(text,{x:ox,y:oy,size,font,color,opacity,rotate:degrees(-30)});
+    job.progress=(i+1)/pages.length*0.9;render();
+  }
+  const bytes=await doc.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_watermark.pdf'}];
+}
 async function convertPdfCompress(job){
   const {PDFDocument}=await getPdfLib();
   const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
@@ -1490,6 +1598,7 @@ async function convertJob(job){
     else if(job.target==='merge')job.results=await convertPdfMerge(job);
     else if(job.target==='pdfpages')job.results=await convertPdfExtract(job);
     else if(job.target==='pdfcompress')job.results=await convertPdfCompress(job);
+    else if(job.target==='pdfwm')job.results=await convertPdfWatermark(job);
     else if(job.cat==='pdf')job.results=await convertPdf(job);
     else if(job.cat==='archive')job.results=await extractZip(job);
     else if(job.target==='denoise')job.results=await convertDenoise(job);
@@ -1501,14 +1610,17 @@ async function convertJob(job){
   render();
 }
 $('#convertAll').onclick=async()=>{
+  if(window.cpAskNotify)cpAskNotify();
   const btn=$('#convertAll');btn.disabled=true;
   for(const job of jobs)if(job.status!=='done')await convertJob(job);
   btn.disabled=false;
   const ok=jobs.filter(j=>j.status==='done').length;
   toast(`変換完了: ${ok} / ${jobs.length} 件`);
+  if(ok>0&&window.cpNotifyDone)cpNotifyDone(`変換が完了しました（${ok} / ${jobs.length} 件）`);
 };
 render();
 </script>
+<script src="assets/cp-ui.js"></script>
 <script src="assets/i18n.js"></script>
 </body>
 </html>

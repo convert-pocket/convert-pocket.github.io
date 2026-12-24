@@ -231,6 +231,34 @@
     "kind": "special"
   },
   {
+    "slug": "image-upscale",
+    "path": "image-upscale/index.html",
+    "url": "https://convert-pocket.github.io/image-upscale/",
+    "title": "画像拡大（2倍・3倍）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-reverse",
+    "path": "audio-reverse/index.html",
+    "url": "https://convert-pocket.github.io/audio-reverse/",
+    "title": "音声逆再生",
+    "kind": "special"
+  },
+  {
+    "slug": "video-loop",
+    "path": "video-loop/index.html",
+    "url": "https://convert-pocket.github.io/video-loop/",
+    "title": "動画ループ（繰り返し結合）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-watermark",
+    "path": "pdf-watermark/index.html",
+    "url": "https://convert-pocket.github.io/pdf-watermark/",
+    "title": "PDFに透かし文字",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

@@ -49,7 +49,11 @@
     '当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは':'This site uses cookies for Google Analytics. Your file contents are never sent. See our',
     'をご覧ください。':'for details.',
     '画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。':'From image, audio, video and PDF conversion to background removal and noise reduction. Everything runs in your browser — no uploads, full privacy. No limits, no sign-up, commercial use OK.',
-    'サポートへのお問い合わせ:':'Support:'
+    'サポートへのお問い合わせ:':'Support:',
+    '最近使った変換':'Recently used',
+    'この端末で最近使った変換・ツールです。クリックすると専用ページへ移動します。':'Recently used tools on this device. Click to open the dedicated page.',
+    '画像拡大':'Image Upscaler','音声逆再生':'Audio Reverser','動画ループ':'Video Looper','PDFに透かし':'PDF Watermark',
+    '拡大する':'Upscale','逆再生する':'Reverse','ループ動画を作る':'Make loop video','透かしを入れる':'Add watermark'
   };
   var originals=new WeakMap();
   function translateNode(node,lang){
@@ -87,7 +91,7 @@
       var btn=document.createElement('button');
       btn.id='langToggle';btn.type='button';btn.textContent='EN';
       btn.setAttribute('aria-label','Switch language');
-      btn.style.cssText='border:1px solid var(--line,#e2e8f0);background:#fff;border-radius:999px;padding:5px 13px;font-weight:700;font-size:13px;cursor:pointer;color:inherit;font-family:inherit;flex:none';
+      btn.style.cssText='border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);border-radius:999px;padding:5px 13px;font-weight:700;font-size:13px;cursor:pointer;color:inherit;font-family:inherit;flex:none';
       btn.onclick=function(){
         setLang(document.documentElement.lang==='en'?'ja':'en',true);
       };

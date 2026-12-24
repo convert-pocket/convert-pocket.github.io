@@ -37,7 +37,7 @@ async function getFFmpeg(onProgress){
 async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3'}[job.target]||job.target;
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
   const isTrim=['vtrim','atrim'].includes(job.target);
@@ -47,7 +47,8 @@ async function convertMedia(job){
     if(!(en>st))throw new Error('終了秒は開始秒より大きくしてください');
     trimDur=en-st;job._trimStart=st;
   }
-  const args=isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
+  const loopN=[2,3].includes(Number(job.loopCount))?Number(job.loopCount):2;
+  const args=job.target==='vloop'?['-stream_loop',String(loopN-1),'-i',inName]:isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
   const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
   const crf=['18','28','35'].includes(String(job.crf))?String(job.crf):'28';
   if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
@@ -80,6 +81,8 @@ async function convertMedia(job){
   if(job.target==='pitch'){const f=[0.8,0.9,1.1,1.25].includes(Number(job.pitch))?Number(job.pitch):1.25;
     args.push('-vn','-af',`aresample=44100,asetrate=44100*${f},aresample=44100,atempo=${(1/f).toFixed(4)}`,'-b:a',br+'k');}
   if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
+  if(job.target==='areverse')args.push('-vn','-af','areverse','-b:a',br+'k');
+  if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -98,12 +101,16 @@ async function convertMedia(job){
       const r=Number(job.rate)||1.5;
       code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
     }
+    if(code!==0&&job.target==='vloop'){
+      // 音声トラックがない動画は無音で再試行
+      code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+    }
   }
   if(code!==0)throw new Error('変換に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -323,6 +330,25 @@ async function loadBitmap(file){
   }
   return createImageBitmap(file);
 }
+/* シャープ風フィルタ: アンシャープマスク相当の畳み込みで輪郭を少し強調する */
+function sharpenCanvas(ctx,w,h){
+  if(w*h>20000000)return; // 大きすぎる画像はメモリ保護のため省略
+  const src=ctx.getImageData(0,0,w,h),d=src.data;
+  const out=ctx.createImageData(w,h),o=out.data;
+  const a=0.35,center=1+4*a;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      const xl=x>0?i-4:i,xr=x<w-1?i+4:i;
+      const yu=y>0?i-w*4:i,yd=y<h-1?i+w*4:i;
+      for(let c=0;c<3;c++){
+        o[i+c]=Math.max(0,Math.min(255,center*d[i+c]-a*(d[xl+c]+d[xr+c]+d[yu+c]+d[yd+c])));
+      }
+      o[i+3]=d[i+3];
+    }
+  }
+  ctx.putImageData(out,0,0);
+}
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
   if(job.target==='pdf'){
@@ -351,6 +377,7 @@ async function convertImage(job){
   if(job.target==='imground'&&job.shape==='circle'){const s=Math.min(w,h);sx=Math.round((w-s)/2);sy=Math.round((h-s)/2);sw=sh=s;w=h=s}
   if(job.target==='svgtopng'){const tw=Math.max(16,Math.min(8000,Math.round(Number(job.width)||1024)));h=Math.max(1,Math.round(h*tw/w));w=tw}
   if(job.target==='rotate'){const t=w;w=h;h=t}
+  if(job.target==='upscale'){const f=[2,3].includes(Number(job.scale))?Number(job.scale):2;const nf=Math.max(1,Math.min(f,8000/Math.max(w,h)));w=Math.round(w*nf);h=Math.round(h*nf)}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
   if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.format==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
@@ -365,6 +392,11 @@ async function convertImage(job){
     else{ctx.moveTo(rad,0);ctx.arcTo(w,0,w,h,rad);ctx.arcTo(w,h,0,h,rad);ctx.arcTo(0,h,0,0,rad);ctx.arcTo(0,0,w,0,rad);ctx.closePath()}
     ctx.clip();
     ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+  }else if(job.target==='upscale'){
+    // canvas補間（高品質）で拡大してからシャープ風フィルタをかける。AI超解像ではない
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+    sharpenCanvas(ctx,w,h);
   }else if(job.target==='imgfilter'){
     const F={sepia:'sepia(1)',gray:'grayscale(1)',vivid:'saturate(1.8) contrast(1.1)',softblur:'blur(2px)',sharp:'contrast(1.25) saturate(1.2) brightness(1.02)',invert:'invert(1)'}[job.filter]||'sepia(1)';
     ctx.filter=F;
@@ -444,10 +476,10 @@ async function convertImage(job){
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
   }
-  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png'}[job.target];
+  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){
@@ -548,6 +580,36 @@ async function convertPdfExtract(job){
 
 /* PDF圧縮 (pdf-lib): メタデータ除去＋オブジェクトストリーム圧縮で再保存する。
    画像の再圧縮は行わないため、削減率はPDFの作りによる（表示側で削減率を出す） */
+/* PDFに透かし文字 (pdf-lib): 全ページに斜め・半透明のテキストを重ねる。
+   標準フォント(Helvetica)は英数字・記号のみ対応のため、日本語はエラーにする */
+async function convertPdfWatermark(job){
+  const text=String(job.wmText||'CONFIDENTIAL').trim();
+  if(!text)throw new Error('透かし文字を入力してください');
+  if(!/^[\x20-\x7E]+$/.test(text))throw new Error('透かし文字は英数字・記号のみ対応しています（例: CONFIDENTIAL）');
+  const {PDFDocument,StandardFonts,rgb,degrees}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const font=await doc.embedFont(StandardFonts.HelveticaBold);
+  const opacity=Math.max(0.05,Math.min(0.6,Number(job.wmOpacity)||0.2));
+  const color={gray:rgb(0.35,0.35,0.35),red:rgb(0.85,0.15,0.15),blue:rgb(0.1,0.3,0.85)}[job.wmColor]||rgb(0.35,0.35,0.35);
+  const pages=doc.getPages();
+  for(let i=0;i<pages.length;i++){
+    const page=pages[i],{width,height}=page.getSize();
+    // 斜め配置でページ内に収まる文字サイズにする
+    let size=100;
+    const tw=font.widthOfTextAtSize(text,size);
+    size=Math.max(18,Math.min(160,size*(Math.hypot(width,height)*0.62)/tw));
+    const w2=font.widthOfTextAtSize(text,size),h2=size*0.72;
+    const rad=-30*Math.PI/180;
+    // 回転後の中心がページ中心に来るよう描画原点を補正する
+    const cx=width/2,cy=height/2;
+    const ox=cx-(w2/2*Math.cos(rad)-h2/2*Math.sin(rad));
+    const oy=cy-(w2/2*Math.sin(rad)+h2/2*Math.cos(rad));
+    page.drawText(text,{x:ox,y:oy,size,font,color,opacity,rotate:degrees(-30)});
+    job.progress=(i+1)/pages.length*0.9;notifyProgress(job);
+  }
+  const bytes=await doc.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_watermark.pdf'}];
+}
 async function convertPdfCompress(job){
   const {PDFDocument}=await getPdfLib();
   const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
@@ -632,7 +694,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='ocr')return convertOcr(job);
@@ -646,6 +708,7 @@ export async function convertFile(file,target,opts={}){
   if(target==='denoise')return convertDenoise(job);
   if(target==='amerge')return convertAudioMerge(job);
   if(target==='pdftext')return convertPdfText(job);
+  if(target==='pdfwm')return convertPdfWatermark(job);
   if(ext==='gif'&&(target==='mp4'||target==='gifcompress'))return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);

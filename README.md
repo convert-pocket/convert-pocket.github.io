@@ -24,20 +24,24 @@
 - [動画圧縮](https://convert-pocket.github.io/video-compressor/)（1080/720/480p、削減率表示）
 - [動画フレーム抽出](https://convert-pocket.github.io/video-to-frames/)（FPS指定、ZIP一括）
 - [MP4→MP3](https://convert-pocket.github.io/mp4-to-mp3/) / [MP4→GIF](https://convert-pocket.github.io/mp4-to-gif/) / [MOV→MP4](https://convert-pocket.github.io/mov-to-mp4/) など
+- [動画ループ](https://convert-pocket.github.io/video-loop/)（2回・3回繰り返し結合）
 
 ### 画像
 - [背景透過](https://convert-pocket.github.io/background-removal/)（AI切り抜き）
 - [OCR 文字起こし](https://convert-pocket.github.io/ocr/)（日本語+英語）
 - [画像圧縮](https://convert-pocket.github.io/image-compressor/) / [HEIC→JPG](https://convert-pocket.github.io/heic-to-jpg/) / EXIF削除・回転・モノクロ
+- [画像拡大](https://convert-pocket.github.io/image-upscale/)（2倍・3倍、補間＋シャープ風フィルタ）
 
 ### 音声
 - [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
 - MP3/WAV/OGG/M4A/FLAC 相互変換、音量アップ、速度変更
+- [音声逆再生](https://convert-pocket.github.io/audio-reverse/)
 
 ### PDF・その他
 - [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
+- [PDFに透かし](https://convert-pocket.github.io/pdf-watermark/)（全ページに斜め・半透明の透かし文字）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/)
-- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、ハッシュ、UUID、文字数カウント）
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、ハッシュ、UUID、文字数カウントなど）
 
 ## 特徴
 
@@ -45,6 +49,7 @@
 - **回数・容量制限なし** — 何回でも、まとめて処理もOK（ZIP一括ダウンロード）
 - **ペースト対応** — Ctrl+V でファイルを貼り付けてすぐ変換
 - **個別ページ** — 変換ごとに専用URL。検索から直接その変換へ
+- **ダークモード・最近使った変換・完了通知・PWA対応** — ホーム画面への追加とオフライン表示にも対応
 
 ## リポジトリ構成
 

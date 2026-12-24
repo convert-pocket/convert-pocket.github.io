@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <title>プライバシーポリシー - 変換ポケット</title>
 <meta name="description" content="変換ポケットのプライバシーポリシーとCookieの取り扱いについて。">
 <style>
@@ -14,6 +18,14 @@ h1{font-size:28px;margin:8px 0 4px}h2{font-size:19px;margin:32px 0 8px;border-le
 p,li{font-size:15px}.date{color:#64748b;font-size:14px}
 footer{background:#0f172a;color:#cbd5e1;padding:32px 20px;text-align:center}
 footer a{color:#e2e8f0;margin:0 10px;text-decoration:none}footer a:hover{text-decoration:underline}
+
+html[data-theme="dark"] body{background:#0b1220;color:#e2e8f0}
+html[data-theme="dark"] header{background:#111c30;border-bottom-color:#22314d}
+html[data-theme="dark"] .logo{color:#e2e8f0}
+html[data-theme="dark"] main{background:#111c30}
+html[data-theme="dark"] .date{color:#94a3b8}
+html[data-theme="dark"] footer{background:#020617}
+html[data-theme="dark"] a{color:#93c5fd}
 </style>
 </head>
 <body>
@@ -60,5 +72,7 @@ footer a{color:#e2e8f0;margin:0 10px;text-decoration:none}footer a:hover{text-de
 <a href="./">トップ</a><a href="terms.html">利用規約</a><a href="privacy.html">プライバシーポリシー</a><a href="licenses.html">ライセンス表記</a>
 <p>ファイルはあなたの端末の中だけで変換されます。</p>
 </footer>
+<script src="assets/cp-ui.js"></script>
+<script src="assets/i18n.js"></script>
 </body>
 </html>

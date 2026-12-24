@@ -3,8 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>開発者向けツール（JSON整形・CSV⇔JSON・パスワード生成・カラーコード・正規表現） - 無料・ブラウザ内処理 | 変換ポケット</title>
-<meta name="description" content="JSON整形・検証、CSV⇔JSON変換、パスワード生成、カラーコード変換（HEX/RGB/HSL）、正規表現テスター、UNIXタイムスタンプ変換、Markdownプレビュー、ダミーテキスト生成、単位変換、画像⇔Base64、ハッシュ生成、UUID生成をブラウザの中で。入力内容は送信されません。無料・登録不要。">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<title>開発者向けツール（JSON整形・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現） - 無料・ブラウザ内処理 | 変換ポケット</title>
+<meta name="description" content="JSON整形・検証、CSV⇔JSON変換、パスワード生成、カラーコード変換（HEX/RGB/HSL）、画像カラーピッカー（スポイト）、テキスト差分比較、正規表現テスター、UNIXタイムスタンプ変換、Markdownプレビュー、ダミーテキスト生成、単位変換、画像⇔Base64、ハッシュ生成、UUID生成をブラウザの中で。入力内容は送信されません。無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/dev-tools/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
@@ -166,6 +170,46 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .mdPreview blockquote{border-left:4px solid var(--line);padding-left:14px;color:var(--sub);margin:.6em 0}
 .regexHit{background:#fef08a;border-radius:3px;padding:0 1px}
 .regexOut{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;white-space:pre-wrap;overflow-wrap:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;min-height:70px}
+
+.pickCanvas{display:none;max-width:100%;margin:16px auto 0;border:1px solid var(--line);border-radius:12px;cursor:crosshair}
+.pickSwatch{width:64px;height:64px;border:1px solid var(--line);border-radius:14px;flex:none;background:#fff}
+.pickHist{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pickHist button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;cursor:pointer;padding:0}
+.diffOut{border:1px solid var(--line);border-radius:12px;background:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;overflow:auto;max-height:520px;margin-top:6px}
+.diffOut .dl{display:flex;white-space:pre-wrap;word-break:break-all}
+.diffOut .ln{flex:none;width:52px;text-align:right;padding:1px 8px;color:var(--sub);user-select:none;border-right:1px solid var(--line)}
+.diffOut .tx{flex:1;padding:1px 10px}
+.diffOut .add{background:#dcfce7}
+.diffOut .del{background:#fee2e2}
+.diffOut .add .tx::before{content:'+ ';font-weight:800;color:#166534}
+.diffOut .del .tx::before{content:'- ';font-weight:800;color:#991b1b}
+html[data-theme="dark"] .diffOut{background:var(--card)}
+html[data-theme="dark"] .diffOut .add{background:#14532d}
+html[data-theme="dark"] .diffOut .del{background:#7f1d1d}
+html[data-theme="dark"] .diffOut .add .tx::before{color:#bbf7d0}
+html[data-theme="dark"] .diffOut .del .tx::before{color:#fecaca}
+
+/* ===== ダークモード ===== */
+html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
+html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .mega,html[data-theme="dark"] .ghLink,html[data-theme="dark"] .moreBtn,html[data-theme="dark"] .jobsBar .applyBtn,html[data-theme="dark"] .selTabs button,html[data-theme="dark"] .catTabs button,html[data-theme="dark"] .devTabs button,html[data-theme="dark"] .qrTabs button{background:var(--card)}
+html[data-theme="dark"] .drop{border-color:#1d4ed8}
+html[data-theme="dark"] .drop.over,html[data-theme="dark"] .framesDrop.over{background:#13233f}
+html[data-theme="dark"] .mega a:hover,html[data-theme="dark"] .jobsBar .applyBtn:hover,html[data-theme="dark"] .moreBtn:hover{background:#16263f}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--card);color:var(--ink)}
+html[data-theme="dark"] .job select,html[data-theme="dark"] .job .params input{background:#0f1c33;border-color:#1e3a5f}
+html[data-theme="dark"] .pair .fmt,html[data-theme="dark"] .job .fmtBadge{background:#16263f;color:#93c5fd}
+html[data-theme="dark"] .pair .usecount{background:#451a03;color:#fcd34d}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,#0f1e38,#0b1220 70%)}
+html[data-theme="dark"] .trust span{background:var(--card)}
+html[data-theme="dark"] .actions{background:rgba(17,28,48,.95)}
+html[data-theme="dark"] .frameItem,html[data-theme="dark"] .mdPreview,html[data-theme="dark"] .regexOut{background:var(--card)}
+html[data-theme="dark"] .mdPreview code{background:#1e293b}
+html[data-theme="dark"] .regexHit{background:#854d0e;color:#fef9c3}
+html[data-theme="dark"] .imgB64Preview{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/20px 20px}
+html[data-theme="dark"] .toast{background:#e2e8f0;color:#0f172a}
+html[data-theme="dark"] footer{background:#020617}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
@@ -177,7 +221,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../zip-creator/">ZIP作成</a>
 <a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
@@ -190,7 +234,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
 <div class="hero">
   <h1>開発者向けツール</h1>
-  <p>JSON整形・CSV⇔JSON・パスワード生成・カラーコード・正規表現・Markdown・単位変換など。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
+  <p>JSON整形・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現・Markdown・単位変換など。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>入力内容は送信なし</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>無料・登録不要</span>
@@ -215,6 +259,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <button type="button" data-tab="markdown">Markdownプレビュー</button>
     <button type="button" data-tab="dummy">ダミーテキスト生成</button>
     <button type="button" data-tab="unit">単位変換</button>
+    <button type="button" data-tab="picker">画像カラーピッカー</button>
+    <button type="button" data-tab="diff">テキスト差分比較</button>
   </div>
 
   <div class="toolBox devPanel on" id="panel-json">
@@ -450,6 +496,45 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     </div>
   </div>
 
+  <div class="toolBox devPanel" id="panel-picker">
+    <div class="drop imgB64Drop" id="pickDrop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+      <h2>画像をここにドロップ</h2>
+      <p>クリックでファイル選択、Ctrl+Vで貼り付けもできます。画像はアップロードされません</p>
+      <input type="file" id="pickInput" accept="image/*" hidden>
+    </div>
+    <canvas class="pickCanvas" id="pickCanvas"></canvas>
+    <p class="imgB64Meta" id="pickMeta">画像を選ぶとここに表示されます。画像の上をクリック（タップ）すると、その場所の色を取得します。</p>
+    <div class="devRow" style="align-items:center">
+      <span class="pickSwatch" id="pickSwatch" title="取得した色"></span>
+      <span style="flex:1;min-width:180px"><label for="pickHex" style="margin-top:0">HEX</label><input type="text" id="pickHex" readonly placeholder="#2563eb"></span>
+      <button class="btn ghost" data-copy="pickHex" type="button">HEXをコピー</button>
+    </div>
+    <div class="devRow">
+      <span style="flex:1;min-width:180px"><label for="pickRgb" style="margin-top:0">RGB</label><input type="text" id="pickRgb" readonly placeholder="rgb(37, 99, 235)"></span>
+      <button class="btn ghost" data-copy="pickRgb" type="button">RGBをコピー</button>
+      <span style="flex:1;min-width:180px"><label for="pickHsl" style="margin-top:0">HSL</label><input type="text" id="pickHsl" readonly placeholder="hsl(221, 83%, 53%)"></span>
+      <button class="btn ghost" data-copy="pickHsl" type="button">HSLをコピー</button>
+    </div>
+    <label>取得履歴（クリックでHEXをコピー）</label>
+    <div class="pickHist" id="pickHist"></div>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-diff">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+      <span><label for="diffA" style="margin-top:0">テキストA（変更前）</label><textarea id="diffA" rows="9" placeholder="変更前のテキスト"></textarea></span>
+      <span><label for="diffB" style="margin-top:0">テキストB（変更後）</label><textarea id="diffB" rows="9" placeholder="変更後のテキスト"></textarea></span>
+    </div>
+    <div class="devRow">
+      <button class="btn" id="diffGo" type="button">差分を比較する</button>
+      <button class="btn ghost" id="diffSwap" type="button">AとBを入れ替え</button>
+      <span class="devOk" id="diffStat" style="margin-top:0"></span>
+    </div>
+    <p class="devErr" id="diffErr"></p>
+    <label>差分結果（行単位）</label>
+    <div class="diffOut" id="diffOut"><div class="dl"><span class="ln"></span><span class="tx" style="color:var(--sub)">比較結果がここに表示されます</span></div></div>
+  </div>
+
   <section>
     <h2>関連ツール・変換</h2>
     <p class="lead">こちらも無料・アップロード不要で使えます。</p>
@@ -469,6 +554,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <details><summary>画像をBase64（data URI）に変換できますか？</summary><p>はい。「画像Base64」タブで画像をドロップすると、data URI（data:image/png;base64,...）とBase64文字列を生成します。逆にBase64やdata URIを貼り付ければ、画像プレビューとダウンロードができます。画像が送信されることはありません。</p></details>
     <details><summary>CSVとJSONの変換はできますか？</summary><p>はい。「CSV⇔JSON」タブで、ヘッダー行のあるCSVをJSON配列に、JSON配列をCSVに変換できます。引用符で囲まれたカンマ入りフィールドにも対応しています。</p></details>
     <details><summary>生成したパスワードは安全ですか？</summary><p>ブラウザの暗号用乱数（crypto.getRandomValues）で生成し、送信されることはありません。長さ・個数・記号の有無を指定できます。</p></details>
+    <details><summary>画像から色を取得できますか？</summary><p>はい。「画像カラーピッカー」タブで画像を読み込み、取得したい場所をクリックするとHEX・RGB・HSLのカラーコードが表示されます。画像が送信されることはありません。</p></details>
+    <details><summary>テキストの差分比較はできますか？</summary><p>はい。「テキスト差分比較」タブに変更前・変更後のテキストを入れると、行単位で追加・削除された行を色分け表示します。</p></details>
     <details><summary>ハッシュ生成はどの方式に対応していますか？</summary><p>SHA-1・SHA-256・SHA-512に対応しています。ブラウザ標準のWeb Crypto APIで計算します。</p></details>
   </section>
 </div>
@@ -516,6 +603,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a href="../audio-pitch/">音声ピッチ変更</a>
       <a href="../video-crop/">動画切り抜き</a>
       <a href="../pdf-to-text/">PDFをテキストに変換</a>
+      <a href="../image-upscale/">画像拡大</a>
+      <a href="../audio-reverse/">音声逆再生</a>
+      <a href="../video-loop/">動画ループ</a>
+      <a href="../pdf-watermark/">PDFに透かし</a>
       <a href="../qr-code/">QRコード作成</a>
       <a href="../dev-tools/">開発者向けツール</a>
     </div>
@@ -964,7 +1055,112 @@ function unitRun(){
 $('#unitCat').addEventListener('change',unitFill);
 ['unitVal','unitFrom','unitTo'].forEach(id=>$('#'+id).addEventListener('input',unitRun));
 unitFill();
+
+/* 画像カラーピッカー（スポイト） */
+const pickCanvas=$('#pickCanvas'),pickCtx=pickCanvas.getContext('2d',{willReadFrequently:true});
+let pickLoaded=false;
+function pickLoad(file){
+  if(!file||!file.type.startsWith('image/')){toast('画像ファイルを選んでください');return;}
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+    URL.revokeObjectURL(url);
+    const maxW=1000,scale=Math.min(1,maxW/img.naturalWidth);
+    pickCanvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    pickCanvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    pickCtx.drawImage(img,0,0,pickCanvas.width,pickCanvas.height);
+    pickCanvas.style.display='block';
+    pickLoaded=true;
+    $('#pickMeta').textContent=file.name+'（'+img.naturalWidth+'×'+img.naturalHeight+'px）— 色を取りたい場所をクリックしてください';
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('画像を読み取れませんでした');};
+  img.src=url;
+}
+const pickDrop=$('#pickDrop'),pickInput=$('#pickInput');
+pickDrop.onclick=e=>{if(e.target.tagName!=='INPUT')pickInput.click();};
+pickInput.onchange=()=>{pickLoad(pickInput.files[0]);pickInput.value='';};
+['dragover','dragenter'].forEach(ev=>pickDrop.addEventListener(ev,e=>{e.preventDefault();pickDrop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>pickDrop.addEventListener(ev,e=>{e.preventDefault();pickDrop.classList.remove('over');}));
+pickDrop.addEventListener('drop',e=>pickLoad(e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{
+  if(!$('#panel-picker').classList.contains('on'))return;
+  const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>x.type.startsWith('image/'));
+  if(f){e.preventDefault();pickLoad(f);}
+});
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2;
+  if(max===min)return[0,0,Math.round(l*100)];
+  const d=max-min,s=l>0.5?d/(2-max-min):d/(max+min);
+  let h;
+  if(max===r)h=((g-b)/d+(g<b?6:0));
+  else if(max===g)h=(b-r)/d+2;
+  else h=(r-g)/d+4;
+  return[Math.round(h*60),Math.round(s*100),Math.round(l*100)];
+}
+function pickShow(r,g,b){
+  const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+  const [h,s2,l]=rgbToHsl(r,g,b);
+  $('#pickHex').value=hex;
+  $('#pickRgb').value='rgb('+r+', '+g+', '+b+')';
+  $('#pickHsl').value='hsl('+h+', '+s2+'%, '+l+'%)';
+  $('#pickSwatch').style.background=hex;
+  const hist=$('#pickHist');
+  if(![...hist.children].some(c=>c.title===hex)){
+    const chip=document.createElement('button');
+    chip.type='button';chip.style.background=hex;chip.title=hex;
+    chip.setAttribute('aria-label',hex+'をコピー');
+    chip.onclick=async()=>{try{await navigator.clipboard.writeText(hex);toast(hex+' をコピーしました');}catch(e){toast(hex);}};
+    hist.prepend(chip);
+    while(hist.children.length>24)hist.lastChild.remove();
+  }
+}
+pickCanvas.addEventListener('click',e=>{
+  if(!pickLoaded)return;
+  const rect=pickCanvas.getBoundingClientRect();
+  const x=Math.min(pickCanvas.width-1,Math.max(0,Math.floor((e.clientX-rect.left)*pickCanvas.width/rect.width)));
+  const y=Math.min(pickCanvas.height-1,Math.max(0,Math.floor((e.clientY-rect.top)*pickCanvas.height/rect.height)));
+  const d=pickCtx.getImageData(x,y,1,1).data;
+  pickShow(d[0],d[1],d[2]);
+});
+/* テキスト差分比較（行単位・LCS） */
+function diffLines(a,b){
+  const n=a.length,m=b.length;
+  const dp=Array.from({length:n+1},()=>new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const out=[];let i=0,j=0;
+  while(i<n&&j<m){
+    if(a[i]===b[j]){out.push([' ',a[i],i+1,j+1]);i++;j++;}
+    else if(dp[i+1][j]>=dp[i][j+1]){out.push(['-',a[i],i+1,null]);i++;}
+    else{out.push(['+',b[j],null,j+1]);j++;}
+  }
+  while(i<n){out.push(['-',a[i],i+1,null]);i++;}
+  while(j<m){out.push(['+',b[j],null,j+1]);j++;}
+  return out;
+}
+function diffRun(){
+  const err=$('#diffErr');err.textContent='';
+  const a=$('#diffA').value.split('\n'),b=$('#diffB').value.split('\n');
+  if(a.length>2000||b.length>2000){err.textContent='各テキスト2000行まで対応しています';return;}
+  const rows=diffLines(a,b);
+  const added=rows.filter(r=>r[0]==='+').length,removed=rows.filter(r=>r[0]==='-').length;
+  $('#diffStat').textContent=added===0&&removed===0?'差分はありません':('+'+added+' 行 / -'+removed+' 行');
+  $('#diffOut').innerHTML=rows.map(([t,text,la,lb])=>{
+    const cls=t==='+'?'add':t==='-'?'del':'';
+    const ln=(la==null?'':la)+' / '+(lb==null?'':lb);
+    return '<div class="dl '+cls+'"><span class="ln">'+ln+'</span><span class="tx">'+escHtmlDev(text||' ')+'</span></div>';
+  }).join('');
+}
+$('#diffGo').onclick=diffRun;
+$('#diffSwap').onclick=()=>{
+  const t=$('#diffA').value;$('#diffA').value=$('#diffB').value;$('#diffB').value=t;diffRun();
+};
+['diffA','diffB'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  if($('#diffA').value&&$('#diffB').value)diffRun();
+}));
 </script>
+<script src="../assets/cp-ui.js"></script>
 <script src="../assets/i18n.js"></script>
 </body>
 </html>
