@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>開発者向けツール（JSON整形・画像Base64・ハッシュ・UUID） - 無料・ブラウザ内処理 | 変換ポケット</title>
-<meta name="description" content="JSON整形・検証、画像⇔Base64変換（data URI生成・画像復元）、テキストのBase64エンコード/デコード、URLエンコード、SHA-256などのハッシュ生成、UUID生成、文字数カウントをブラウザの中で。入力内容は送信されません。無料・登録不要。">
+<title>開発者向けツール（JSON整形・CSV⇔JSON・パスワード生成・カラーコード・正規表現） - 無料・ブラウザ内処理 | 変換ポケット</title>
+<meta name="description" content="JSON整形・検証、CSV⇔JSON変換、パスワード生成、カラーコード変換（HEX/RGB/HSL）、正規表現テスター、UNIXタイムスタンプ変換、Markdownプレビュー、ダミーテキスト生成、単位変換、画像⇔Base64、ハッシュ生成、UUID生成をブラウザの中で。入力内容は送信されません。無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/dev-tools/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
@@ -152,6 +152,20 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .imgB64Preview{display:none;max-width:100%;max-height:320px;margin:16px auto 0;border:1px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#f1f5f9 0% 25%,#fff 0% 50%) 0 0/20px 20px}
 .imgB64Meta{color:var(--sub);font-size:13.5px;font-weight:700;margin-top:10px;text-align:center;word-break:break-all}
 .charCount{color:var(--sub);font-size:12.5px;font-weight:700}
+.devPanel input[type=color]{width:72px;height:46px;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.devPanel select{padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:#fff}
+.devCheck{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
+.devCheck input{width:18px;height:18px;accent-color:var(--blue)}
+.colorPreview{height:110px;border:1px solid var(--line);border-radius:14px;margin-top:14px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.mdPreview{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff;min-height:160px;margin-top:6px;overflow-wrap:break-word}
+.mdPreview h1{font-size:26px;margin:.4em 0}.mdPreview h2{font-size:21px;margin:.5em 0}.mdPreview h3{font-size:17px;margin:.5em 0}
+.mdPreview p{margin:.5em 0}.mdPreview ul,.mdPreview ol{margin:.5em 0 .5em 1.4em}
+.mdPreview code{background:#f1f5f9;border-radius:5px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.mdPreview pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow:auto;margin:.6em 0}
+.mdPreview pre code{background:none;color:inherit;padding:0}
+.mdPreview blockquote{border-left:4px solid var(--line);padding-left:14px;color:var(--sub);margin:.6em 0}
+.regexHit{background:#fef08a;border-radius:3px;padding:0 1px}
+.regexOut{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;white-space:pre-wrap;overflow-wrap:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;min-height:70px}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
@@ -163,7 +177,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-crop/">画像切り抜き</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../zip-creator/">ZIP作成</a>
 <a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
@@ -176,7 +190,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
 <div class="hero">
   <h1>開発者向けツール</h1>
-  <p>JSON整形・画像Base64・URLエンコード・ハッシュ生成・UUID生成・文字数カウント。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
+  <p>JSON整形・CSV⇔JSON・パスワード生成・カラーコード・正規表現・Markdown・単位変換など。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>入力内容は送信なし</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>無料・登録不要</span>
@@ -193,6 +207,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <button type="button" data-tab="hash">ハッシュ生成</button>
     <button type="button" data-tab="uuid">UUID生成</button>
     <button type="button" data-tab="count">文字数カウント</button>
+    <button type="button" data-tab="csvjson">CSV⇔JSON</button>
+    <button type="button" data-tab="password">パスワード生成</button>
+    <button type="button" data-tab="color">カラーコード変換</button>
+    <button type="button" data-tab="regex">正規表現テスター</button>
+    <button type="button" data-tab="unixtime">UNIXタイムスタンプ</button>
+    <button type="button" data-tab="markdown">Markdownプレビュー</button>
+    <button type="button" data-tab="dummy">ダミーテキスト生成</button>
+    <button type="button" data-tab="unit">単位変換</button>
   </div>
 
   <div class="toolBox devPanel on" id="panel-json">
@@ -305,6 +327,129 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     </div>
   </div>
 
+
+  <div class="toolBox devPanel" id="panel-csvjson">
+    <label for="csvIn">CSV入力（1行目がヘッダー）</label>
+    <textarea id="csvIn" rows="6" placeholder="name,age,city&#10;山田,30,東京&#10;佐藤,25,大阪"></textarea>
+    <div class="devRow">
+      <button class="btn" id="csvToJson" type="button">CSV → JSON</button>
+      <button class="btn ghost" id="jsonToCsv" type="button">JSON → CSV</button>
+      <button class="btn ghost" data-copy="csvOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="csvErr"></p>
+    <label for="csvOut">結果（JSON→CSVの場合はここにJSONを入れてください）</label>
+    <textarea id="csvOut" rows="8" placeholder='[{"name":"山田","age":"30","city":"東京"}]'></textarea>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-password">
+    <div class="devRow" style="margin-top:0">
+      <span><label for="pwLen" style="margin-top:0">長さ（4〜128）</label><input type="number" id="pwLen" value="16" min="4" max="128" style="max-width:130px"></span>
+      <span><label for="pwCount" style="margin-top:0">個数（1〜100）</label><input type="number" id="pwCount" value="5" min="1" max="100" style="max-width:130px"></span>
+      <label class="devCheck"><input type="checkbox" id="pwSymbol" checked>記号を含む</label>
+      <label class="devCheck"><input type="checkbox" id="pwAmbiguous">紛らわしい文字（l,1,O,0など）を除く</label>
+    </div>
+    <div class="devRow">
+      <button class="btn" id="pwGo" type="button">パスワードを生成</button>
+      <button class="btn ghost" data-copy="pwOut" type="button">結果をコピー</button>
+    </div>
+    <p class="status">生成はブラウザの暗号用乱数（crypto.getRandomValues）で行われ、送信されることはありません。</p>
+    <label for="pwOut">生成されたパスワード</label>
+    <textarea id="pwOut" rows="6" readonly></textarea>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-color">
+    <div class="devRow" style="margin-top:0;align-items:flex-end">
+      <span><label for="colorPick" style="margin-top:0">カラーピッカー</label><input type="color" id="colorPick" value="#2563eb"></span>
+      <span style="flex:1;min-width:150px"><label for="colorHex" style="margin-top:0">HEX</label><input type="text" id="colorHex" value="#2563eb"></span>
+      <span style="flex:1;min-width:170px"><label for="colorRgb" style="margin-top:0">RGB</label><input type="text" id="colorRgb" value="rgb(37, 99, 235)"></span>
+      <span style="flex:1;min-width:190px"><label for="colorHsl" style="margin-top:0">HSL</label><input type="text" id="colorHsl" value="hsl(221, 83%, 53%)"></span>
+    </div>
+    <p class="devErr" id="colorErr"></p>
+    <div class="colorPreview" id="colorPreview">#2563eb</div>
+    <div class="devRow">
+      <button class="btn ghost" data-copy="colorHex" type="button">HEXをコピー</button>
+      <button class="btn ghost" data-copy="colorRgb" type="button">RGBをコピー</button>
+      <button class="btn ghost" data-copy="colorHsl" type="button">HSLをコピー</button>
+    </div>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-regex">
+    <label for="rePattern">正規表現パターン</label>
+    <input type="text" id="rePattern" placeholder="例: \d{4}-\d{2}-\d{2}" style="width:100%">
+    <div class="devRow">
+      <label class="devCheck"><input type="checkbox" id="reFlagG" checked>g（全体）</label>
+      <label class="devCheck"><input type="checkbox" id="reFlagI">i（大文字小文字を区別しない）</label>
+      <label class="devCheck"><input type="checkbox" id="reFlagM">m（複数行）</label>
+      <label class="devCheck"><input type="checkbox" id="reFlagS">s（.が改行にも一致）</label>
+    </div>
+    <label for="reText">テスト文字列</label>
+    <textarea id="reText" rows="5" placeholder="マッチさせたい文字列を入力"></textarea>
+    <p class="devErr" id="reErr"></p>
+    <p class="devOk" id="reCount"></p>
+    <label>ハイライト結果</label>
+    <div class="regexOut" id="reOut"></div>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-unixtime">
+    <label for="unixIn">UNIXタイムスタンプ（秒またはミリ秒）</label>
+    <div class="devRow" style="margin-top:0">
+      <input type="text" id="unixIn" placeholder="例: 1766620800" style="flex:1;min-width:200px">
+      <button class="btn" id="unixToDate" type="button">日時に変換</button>
+      <button class="btn ghost" id="unixNow" type="button">現在時刻を入れる</button>
+    </div>
+    <label for="dateIn">日時（ローカルタイム）</label>
+    <div class="devRow" style="margin-top:0">
+      <input type="datetime-local" id="dateIn" step="1" style="flex:1;min-width:220px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:#fff">
+      <button class="btn" id="dateToUnix" type="button">タイムスタンプに変換</button>
+    </div>
+    <p class="devErr" id="unixErr"></p>
+    <label for="unixOut">結果</label>
+    <textarea id="unixOut" rows="5" readonly></textarea>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-markdown">
+    <label for="mdIn">Markdown入力（入力と同時にプレビュー）</label>
+    <textarea id="mdIn" rows="9" placeholder="# 見出し&#10;&#10;**太字**と*斜体*、[リンク](https://example.com/)&#10;&#10;- リスト1&#10;- リスト2"></textarea>
+    <label>プレビュー</label>
+    <div class="mdPreview" id="mdOut"></div>
+    <p class="status">見出し・太字・斜体・リンク・リスト・引用・コード・コードブロックに対応した簡易プレビューです。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-dummy">
+    <div class="devRow" style="margin-top:0">
+      <span><label for="dummyCount" style="margin-top:0">段落数（1〜20）</label><input type="number" id="dummyCount" value="3" min="1" max="20" style="max-width:130px"></span>
+      <span><label for="dummyLang" style="margin-top:0">種類</label>
+        <select id="dummyLang"><option value="ja" selected>日本語（ダミー文）</option><option value="lorem">Lorem ipsum</option></select>
+      </span>
+    </div>
+    <div class="devRow">
+      <button class="btn" id="dummyGo" type="button">ダミーテキストを生成</button>
+      <button class="btn ghost" data-copy="dummyOut" type="button">結果をコピー</button>
+    </div>
+    <label for="dummyOut">生成されたテキスト</label>
+    <textarea id="dummyOut" rows="9" readonly></textarea>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-unit">
+    <div class="devRow" style="margin-top:0;align-items:flex-end">
+      <span><label for="unitCat" style="margin-top:0">カテゴリ</label>
+        <select id="unitCat">
+          <option value="length" selected>長さ</option>
+          <option value="weight">重さ</option>
+          <option value="temp">温度</option>
+          <option value="data">データ容量</option>
+        </select>
+      </span>
+      <span style="flex:1;min-width:150px"><label for="unitVal" style="margin-top:0">値</label><input type="number" id="unitVal" value="1" step="any" style="width:100%"></span>
+      <span><label for="unitFrom" style="margin-top:0">変換元</label><select id="unitFrom"></select></span>
+      <span><label for="unitTo" style="margin-top:0">変換先</label><select id="unitTo"></select></span>
+    </div>
+    <p class="devErr" id="unitErr"></p>
+    <div class="statGrid">
+      <div class="stat"><div class="v" id="unitResult" style="font-size:21px;word-break:break-all">-</div><div class="k" id="unitResultLabel">変換結果</div></div>
+    </div>
+  </div>
+
   <section>
     <h2>関連ツール・変換</h2>
     <p class="lead">こちらも無料・アップロード不要で使えます。</p>
@@ -322,6 +467,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <details><summary>入力内容は送信されますか？</summary><p>いいえ。すべての処理はブラウザの中で行われ、入力したテキストやJSONがサーバーに送られることはありません。</p></details>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
     <details><summary>画像をBase64（data URI）に変換できますか？</summary><p>はい。「画像Base64」タブで画像をドロップすると、data URI（data:image/png;base64,...）とBase64文字列を生成します。逆にBase64やdata URIを貼り付ければ、画像プレビューとダウンロードができます。画像が送信されることはありません。</p></details>
+    <details><summary>CSVとJSONの変換はできますか？</summary><p>はい。「CSV⇔JSON」タブで、ヘッダー行のあるCSVをJSON配列に、JSON配列をCSVに変換できます。引用符で囲まれたカンマ入りフィールドにも対応しています。</p></details>
+    <details><summary>生成したパスワードは安全ですか？</summary><p>ブラウザの暗号用乱数（crypto.getRandomValues）で生成し、送信されることはありません。長さ・個数・記号の有無を指定できます。</p></details>
     <details><summary>ハッシュ生成はどの方式に対応していますか？</summary><p>SHA-1・SHA-256・SHA-512に対応しています。ブラウザ標準のWeb Crypto APIで計算します。</p></details>
   </section>
 </div>
@@ -358,6 +505,17 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a href="../pdf-rotate/">PDF回転</a>
       <a href="../zip-creator/">ZIP作成</a>
       <a href="../audio-to-video/">音声＋画像→動画</a>
+      <a href="../image-text/">画像に文字入れ</a>
+      <a href="../image-filter/">画像フィルター</a>
+      <a href="../image-watermark/">画像に透かし</a>
+      <a href="../image-round/">画像の角丸・円形切り抜き</a>
+      <a href="../svg-to-png/">SVGをPNGに変換</a>
+      <a href="../gif-compressor/">GIF圧縮</a>
+      <a href="../audio-normalize/">音量正規化</a>
+      <a href="../audio-fade/">音声フェード</a>
+      <a href="../audio-pitch/">音声ピッチ変更</a>
+      <a href="../video-crop/">動画切り抜き</a>
+      <a href="../pdf-to-text/">PDFをテキストに変換</a>
       <a href="../qr-code/">QRコード作成</a>
       <a href="../dev-tools/">開発者向けツール</a>
     </div>
@@ -531,6 +689,281 @@ $('#countIn').addEventListener('input',e=>{
   $('#stLines').textContent=t?t.split('\n').length:0;
   $('#stBytes').textContent=new TextEncoder().encode(t).length;
 });
+/* CSV⇔JSON */
+function parseCsv(text){
+  const rows=[];let row=[],field='',inQ=false;
+  const src=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  for(let i=0;i<src.length;i++){
+    const c=src[i];
+    if(inQ){
+      if(c==='"'){if(src[i+1]==='"'){field+='"';i++;}else inQ=false;}
+      else field+=c;
+    }else if(c==='"'&&field===''){inQ=true;}
+    else if(c===','){row.push(field);field='';}
+    else if(c==='\n'){row.push(field);field='';rows.push(row);row=[];}
+    else field+=c;
+  }
+  if(field!==''||row.length){row.push(field);rows.push(row);}
+  return rows.filter(r=>r.length>1||r[0]!=='');
+}
+function csvEscape(v){
+  const s=v===null||v===undefined?'':String(v);
+  return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+$('#csvToJson').onclick=()=>{
+  const err=$('#csvErr');err.textContent='';
+  const rows=parseCsv($('#csvIn').value);
+  if(rows.length<2){err.textContent='ヘッダー行とデータ行のあるCSVを入力してください';return;}
+  const head=rows[0];
+  const arr=rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=r[i]!==undefined?r[i]:'');return o;});
+  $('#csvOut').value=JSON.stringify(arr,null,2);
+};
+$('#jsonToCsv').onclick=()=>{
+  const err=$('#csvErr');err.textContent='';
+  try{
+    const data=JSON.parse($('#csvOut').value);
+    if(!Array.isArray(data)||!data.length)throw new Error('JSON配列を入力してください');
+    let csv;
+    if(Array.isArray(data[0])){
+      csv=data.map(r=>r.map(csvEscape).join(',')).join('\n');
+    }else{
+      const keys=[...new Set(data.flatMap(o=>Object.keys(o)))];
+      csv=[keys.map(csvEscape).join(','),...data.map(o=>keys.map(k=>csvEscape(o[k])).join(','))].join('\n');
+    }
+    $('#csvIn').value=csv;
+    err.innerHTML='<span class="devOk">CSVに変換しました（上の入力欄に表示）</span>';
+  }catch(e){err.textContent='JSONエラー: '+e.message;}
+};
+/* パスワード生成 */
+$('#pwGo').onclick=()=>{
+  const len=Math.min(128,Math.max(4,parseInt($('#pwLen').value)||16));
+  const count=Math.min(100,Math.max(1,parseInt($('#pwCount').value)||1));
+  let pool='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  if($('#pwSymbol').checked)pool+='!@#$%^&*()-_=+[]{}<>?';
+  if($('#pwAmbiguous').checked)pool=pool.replace(/[lI1O0o]/g,'');
+  const out=[];
+  for(let n=0;n<count;n++){
+    let pw='';
+    while(pw.length<len){
+      const buf=crypto.getRandomValues(new Uint8Array(len*2));
+      for(const b of buf){
+        if(b>=Math.floor(256/pool.length)*pool.length)continue;
+        pw+=pool[b%pool.length];
+        if(pw.length>=len)break;
+      }
+    }
+    out.push(pw);
+  }
+  $('#pwOut').value=out.join('\n');
+};
+$('#pwGo').click();
+/* カラーコード変換 */
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0;const l=(mx+mn)/2;
+  const d=mx-mn,s=d===0?0:d/(1-Math.abs(2*l-1));
+  if(d!==0){
+    if(mx===r)h=60*(((g-b)/d)%6);
+    else if(mx===g)h=60*((b-r)/d+2);
+    else h=60*((r-g)/d+4);
+  }
+  if(h<0)h+=360;
+  return[Math.round(h),Math.round(s*100),Math.round(l*100)];
+}
+function hslToRgb(h,s,l){
+  s/=100;l/=100;h=((h%360)+360)%360;
+  const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];
+  else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];
+  else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
+  return[Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+function setColor(r,g,b,except){
+  const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+  const [h,s,l]=rgbToHsl(r,g,b);
+  if(except!=='hex')$('#colorHex').value=hex;
+  if(except!=='rgb')$('#colorRgb').value=`rgb(${r}, ${g}, ${b})`;
+  if(except!=='hsl')$('#colorHsl').value=`hsl(${h}, ${s}%, ${l}%)`;
+  $('#colorPick').value=hex;
+  const pv=$('#colorPreview');
+  pv.style.background=hex;pv.textContent=hex;
+  pv.style.color=(0.299*r+0.587*g+0.114*b)>150?'#0f172a':'#ffffff';
+  $('#colorErr').textContent='';
+}
+$('#colorPick').addEventListener('input',e=>{
+  const m=e.target.value.match(/^#([0-9a-f]{6})$/i);
+  if(m)setColor(parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16));
+});
+$('#colorHex').addEventListener('input',e=>{
+  const m=e.target.value.trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+  if(!m){$('#colorErr').textContent='HEXは #2563eb の形式で入力してください';return;}
+  let hex=m[1];if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');
+  setColor(parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16),'hex');
+});
+$('#colorRgb').addEventListener('input',e=>{
+  const m=e.target.value.trim().match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);
+  if(!m){$('#colorErr').textContent='RGBは rgb(37, 99, 235) の形式で入力してください';return;}
+  setColor(Math.min(255,+m[1]),Math.min(255,+m[2]),Math.min(255,+m[3]),'rgb');
+});
+$('#colorHsl').addEventListener('input',e=>{
+  const m=e.target.value.trim().match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/i);
+  if(!m){$('#colorErr').textContent='HSLは hsl(221, 83%, 53%) の形式で入力してください';return;}
+  const [r,g,b]=hslToRgb(+m[1],Math.min(100,+m[2]),Math.min(100,+m[3]));
+  setColor(r,g,b,'hsl');
+});
+setColor(37,99,235);
+/* 正規表現テスター */
+const escHtmlDev=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function regexRun(){
+  const err=$('#reErr'),out=$('#reOut'),cnt=$('#reCount');
+  err.textContent='';cnt.textContent='';
+  const pat=$('#rePattern').value,text=$('#reText').value;
+  if(!pat){out.textContent=text;return;}
+  const flags=($('#reFlagG').checked?'g':'')+($('#reFlagI').checked?'i':'')+($('#reFlagM').checked?'m':'')+($('#reFlagS').checked?'s':'');
+  let re;
+  try{re=new RegExp(pat,flags);}
+  catch(e){err.textContent='正規表現エラー: '+e.message;out.textContent=text;return;}
+  let html='',last=0,n=0;
+  if(flags.includes('g')){
+    for(const m of text.matchAll(re)){
+      html+=escHtmlDev(text.slice(last,m.index))+'<span class="regexHit">'+escHtmlDev(m[0]||'(空)')+'</span>';
+      last=m.index+m[0].length;n++;
+      if(m[0]==='')last++;
+      if(n>1000)break;
+    }
+  }else{
+    const m=text.match(re);
+    if(m){html=escHtmlDev(text.slice(0,m.index))+'<span class="regexHit">'+escHtmlDev(m[0])+'</span>';last=m.index+m[0].length;n=1;}
+  }
+  html+=escHtmlDev(text.slice(last));
+  out.innerHTML=html;
+  cnt.textContent=n+' 件マッチしました';
+}
+['rePattern','reText'].forEach(id=>$('#'+id).addEventListener('input',regexRun));
+['reFlagG','reFlagI','reFlagM','reFlagS'].forEach(id=>$('#'+id).addEventListener('change',regexRun));
+/* UNIXタイムスタンプ */
+function fmtDate(d){
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+$('#unixNow').onclick=()=>{$('#unixIn').value=Math.floor(Date.now()/1000);$('#unixToDate').click();};
+$('#unixToDate').onclick=()=>{
+  const err=$('#unixErr');err.textContent='';
+  const raw=$('#unixIn').value.trim();
+  if(!/^-?\d+$/.test(raw)){err.textContent='整数のタイムスタンプを入力してください';return;}
+  let v=Number(raw);
+  const isMs=Math.abs(v)>=1e12;
+  const d=new Date(isMs?v:v*1000);
+  if(isNaN(d.getTime())){err.textContent='日時に変換できませんでした';return;}
+  $('#unixOut').value=
+    '入力: '+raw+(isMs?'（ミリ秒として解釈）':'（秒として解釈）')+'\n'+
+    'ローカルタイム: '+fmtDate(d)+'\n'+
+    'UTC: '+d.toISOString().replace('T',' ').slice(0,19)+'\n'+
+    '秒: '+Math.floor(d.getTime()/1000)+'\n'+
+    'ミリ秒: '+d.getTime();
+};
+$('#dateToUnix').onclick=()=>{
+  const err=$('#unixErr');err.textContent='';
+  const v=$('#dateIn').value;
+  if(!v){err.textContent='日時を入力してください';return;}
+  const d=new Date(v);
+  if(isNaN(d.getTime())){err.textContent='日時に変換できませんでした';return;}
+  $('#unixIn').value=Math.floor(d.getTime()/1000);
+  $('#unixOut').value=
+    'ローカルタイム: '+fmtDate(d)+'\n'+
+    'UTC: '+d.toISOString().replace('T',' ').slice(0,19)+'\n'+
+    '秒: '+Math.floor(d.getTime()/1000)+'\n'+
+    'ミリ秒: '+d.getTime();
+};
+/* Markdownプレビュー（簡易・HTMLエスケープ後に変換） */
+function mdInline(s){
+  return s
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function mdRender(){
+  const src=$('#mdIn').value;
+  const lines=src.split('\n');
+  let html='',inCode=false,inUl=false,inOl=false;
+  const closeLists=()=>{if(inUl){html+='</ul>';inUl=false;}if(inOl){html+='</ol>';inOl=false;}};
+  for(const raw of lines){
+    if(/^```/.test(raw)){closeLists();html+=inCode?'</code></pre>':'<pre><code>';inCode=!inCode;continue;}
+    if(inCode){html+=escHtmlDev(raw)+'\n';continue;}
+    const line=escHtmlDev(raw);
+    let m;
+    if(m=line.match(/^(#{1,3})\s+(.*)$/)){closeLists();html+='<h'+m[1].length+'>'+mdInline(m[2])+'</h'+m[1].length+'>';}
+    else if(m=line.match(/^&gt;\s?(.*)$/)){closeLists();html+='<blockquote>'+mdInline(m[1])+'</blockquote>';}
+    else if(m=line.match(/^[-*]\s+(.*)$/)){if(inOl){html+='</ol>';inOl=false;}if(!inUl){html+='<ul>';inUl=true;}html+='<li>'+mdInline(m[1])+'</li>';}
+    else if(m=line.match(/^\d+[.)]\s+(.*)$/)){if(inUl){html+='</ul>';inUl=false;}if(!inOl){html+='<ol>';inOl=true;}html+='<li>'+mdInline(m[1])+'</li>';}
+    else if(line.trim()===''){closeLists();}
+    else{closeLists();html+='<p>'+mdInline(line)+'</p>';}
+  }
+  closeLists();
+  if(inCode)html+='</code></pre>';
+  $('#mdOut').innerHTML=html||'<p style="color:var(--sub)">プレビューがここに表示されます</p>';
+}
+$('#mdIn').addEventListener('input',mdRender);
+mdRender();
+/* ダミーテキスト生成 */
+const DUMMY_JA=[
+  'これはダミーテキストです。レイアウトや文字の見え方を確認するために使われます。実際の文章が入るまでの仮の文章として、デザインの確認に役立ちます。',
+  '文章の長さや行間のバランスを確かめるため、意味を持たないテキストを配置しています。フォントの大きさや色によって、読みやすさは大きく変わります。',
+  'サンプルテキストは、完成イメージを共有するための大切な材料です。見出しと本文の関係、余白の取り方などを、実際のコンテンツなしで検討できます。',
+  'ここに本文が入ります。段落ごとのまとまりや、改行の位置によって印象が変わるため、複数の段落を用意して確認することをおすすめします。',
+  '仮の文章を使うことで、内容に引っ張られずにデザインそのものを評価できます。色や配置、視線の流れに注目して確認してみてください。',
+  'テキストの量が増えた場合や、逆に少なくなった場合の見え方も想定しておくと安心です。実際のデータが入ったときの崩れを防ぐことができます。',
+];
+const DUMMY_LOREM='Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+$('#dummyGo').onclick=()=>{
+  const n=Math.min(20,Math.max(1,parseInt($('#dummyCount').value)||1));
+  const paras=[];
+  for(let i=0;i<n;i++){
+    paras.push($('#dummyLang').value==='lorem'?DUMMY_LOREM:DUMMY_JA[i%DUMMY_JA.length]);
+  }
+  $('#dummyOut').value=paras.join('\n\n');
+};
+$('#dummyGo').click();
+/* 単位変換 */
+const UNITS={
+  length:{label:'長さ',units:{mm:0.001,cm:0.01,m:1,km:1000,'インチ':0.0254,'フィート':0.3048,'ヤード':0.9144,'マイル':1609.344}},
+  weight:{label:'重さ',units:{mg:0.001,g:1,kg:1000,t:1000000,'オンス':28.349523125,'ポンド':453.59237}},
+  data:{label:'データ容量',units:{B:1,KB:1000,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:1048576,GiB:1073741824,TiB:1099511627776}},
+  temp:{label:'温度',units:{'℃':1,'℉':1,K:1}},
+};
+function unitFill(){
+  const cat=$('#unitCat').value;
+  const keys=Object.keys(UNITS[cat].units);
+  const from=$('#unitFrom'),to=$('#unitTo');
+  from.innerHTML=keys.map(k=>'<option value="'+k+'">'+k+'</option>').join('');
+  to.innerHTML=keys.map(k=>'<option value="'+k+'">'+k+'</option>').join('');
+  from.value=keys.includes('m')?'m':keys.includes('kg')?'kg':keys.includes('℃')?'℃':keys.includes('MB')?'MB':keys[0];
+  to.value=keys.includes('cm')?'cm':keys.includes('g')?'g':keys.includes('℉')?'℉':keys.includes('KB')?'KB':keys[1]||keys[0];
+  unitRun();
+}
+function unitRun(){
+  const cat=$('#unitCat').value,from=$('#unitFrom').value,to=$('#unitTo').value;
+  const v=parseFloat($('#unitVal').value);
+  const err=$('#unitErr');err.textContent='';
+  if(isNaN(v)){$('#unitResult').textContent='-';err.textContent='数値を入力してください';return;}
+  let result;
+  if(cat==='temp'){
+    const c=from==='℃'?v:from==='℉'?(v-32)*5/9:v-273.15;
+    result=to==='℃'?c:to==='℉'?c*9/5+32:c+273.15;
+  }else{
+    result=v*UNITS[cat].units[from]/UNITS[cat].units[to];
+  }
+  const disp=Math.abs(result)!==0&&(Math.abs(result)>=1e12||Math.abs(result)<1e-6)
+    ?result.toExponential(6)
+    :String(Math.round(result*1e8)/1e8);
+  $('#unitResult').textContent=disp+' '+to;
+  $('#unitResultLabel').textContent=v+' '+from+' =';
+}
+$('#unitCat').addEventListener('change',unitFill);
+['unitVal','unitFrom','unitTo'].forEach(id=>$('#'+id).addEventListener('input',unitRun));
+unitFill();
 </script>
 <script src="../assets/i18n.js"></script>
 </body>

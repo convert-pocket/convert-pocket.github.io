@@ -52,7 +52,7 @@
     "slug": "image-compressor",
     "path": "image-compressor/index.html",
     "url": "https://convert-pocket.github.io/image-compressor/",
-    "title": "画像圧縮",
+    "title": "画像圧縮（可逆・不可逆）",
     "kind": "special"
   },
   {
@@ -151,6 +151,83 @@
     "path": "audio-to-video/index.html",
     "url": "https://convert-pocket.github.io/audio-to-video/",
     "title": "音声＋画像からMP4動画作成",
+    "kind": "special"
+  },
+  {
+    "slug": "image-text",
+    "path": "image-text/index.html",
+    "url": "https://convert-pocket.github.io/image-text/",
+    "title": "画像に文字入れ",
+    "kind": "special"
+  },
+  {
+    "slug": "image-filter",
+    "path": "image-filter/index.html",
+    "url": "https://convert-pocket.github.io/image-filter/",
+    "title": "画像フィルター（セピア・白黒・反転など）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-watermark",
+    "path": "image-watermark/index.html",
+    "url": "https://convert-pocket.github.io/image-watermark/",
+    "title": "画像に透かし（ウォーターマーク）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-round",
+    "path": "image-round/index.html",
+    "url": "https://convert-pocket.github.io/image-round/",
+    "title": "画像の角丸・円形切り抜き",
+    "kind": "special"
+  },
+  {
+    "slug": "svg-to-png",
+    "path": "svg-to-png/index.html",
+    "url": "https://convert-pocket.github.io/svg-to-png/",
+    "title": "SVGをPNGに変換",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-normalize",
+    "path": "audio-normalize/index.html",
+    "url": "https://convert-pocket.github.io/audio-normalize/",
+    "title": "音量正規化（ラウドネス統一）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-fade",
+    "path": "audio-fade/index.html",
+    "url": "https://convert-pocket.github.io/audio-fade/",
+    "title": "音声フェードイン・フェードアウト",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-pitch",
+    "path": "audio-pitch/index.html",
+    "url": "https://convert-pocket.github.io/audio-pitch/",
+    "title": "音声ピッチ変更（声の高さ変更）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-crop",
+    "path": "video-crop/index.html",
+    "url": "https://convert-pocket.github.io/video-crop/",
+    "title": "動画切り抜き（1:1・9:16・16:9）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-to-text",
+    "path": "pdf-to-text/index.html",
+    "url": "https://convert-pocket.github.io/pdf-to-text/",
+    "title": "PDFをテキストに変換（抽出）",
+    "kind": "special"
+  },
+  {
+    "slug": "gif-compressor",
+    "path": "gif-compressor/index.html",
+    "url": "https://convert-pocket.github.io/gif-compressor/",
+    "title": "GIF圧縮",
     "kind": "special"
   },
   {
