@@ -228,6 +228,7 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 </script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
 </head>
 <body>
 <header><div class="nav">
@@ -348,6 +349,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。回数・容量の制限もありません。</p></details>
     <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラム（Canvas / ffmpeg.wasm など）で行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
     <details><summary>対応形式を教えてください</summary><p>画像（PNG・JPG・WebP・HEICなど）、音声（MP3・WAVなど）、動画（MP4・MOVなど）、PDF、ZIPに対応しています。WordやExcelの変換は現在対応していません。</p></details>
+    <details><summary>可逆圧縮と不可逆圧縮の違いは？</summary><p>可逆圧縮（ロスレス）は画質を一切落とさずに容量を減らす方式で、PNG出力になります。写真ではあまり小さくならないこともあります。不可逆圧縮は画質を少し落とす代わりに大きく小さくできる方式で、JPG/WebPと品質（10〜100）を選べます。Web掲載や送付用には不可逆、劣化させたくない素材には可逆がおすすめです。</p></details>
     <details><summary>背景透過はどんな画像に向いていますか？</summary><p>人物や商品など、主役がはっきりした写真が得意です。AIモデル（初回のみ数十MB）をブラウザに読み込んで処理し、透過PNGを出力します。</p></details>
     <details><summary>ノイズ除去はどんな音に効きますか？</summary><p>エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去し、MP3で出力することもできます。</p></details>
     <details><summary>大きな動画の変換が遅いのですが</summary><p>変換はあなたの端末の性能で実行されるため、長い動画や4K動画は時間がかかります。動画圧縮ツールで先に軽くするのもおすすめです。</p></details>
@@ -452,7 +454,7 @@ function targetsFor(ext){
   if(c==='archive')return['extract'];
   return[];
 }
-const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（JPG）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（JPG）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）'};
+const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（JPG）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）'};
 const POPULAR_TARGETS=['mp3','jpg','png','mp4','pdf','webp','gif','denoise','bgremove','ocr','compress','v720','merge'];
 const CAT_STYLE={
   image:{c:'#db2777',label:'画像',icon:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'},
@@ -568,7 +570,7 @@ updateSelectorFromJobs();
 /* ===== カテゴリ別ツール一覧 ===== */
 const TOOL_CATS=[
   ['video','動画',[
-    ['動画圧縮','video-compressor/','720pなどに圧縮して容量を軽量化'],
+    ['動画圧縮','video-compressor/','720pなどに圧縮して容量を軽量化。高画質CRF18・標準・軽量から選択可'],
     ['動画トリミング','video-trimmer/','開始・終了秒で必要な部分を切り取り'],
     ['動画フレーム抽出','video-to-frames/','静止画フレームを連番JPGで抽出'],
     ['動画回転','video-rotate/','右90°・左90°に回転して向きを修正'],
@@ -596,7 +598,7 @@ const TOOL_CATS=[
   ['image','画像',[
     ['背景透過','background-removal/','AIで切り抜いて透過PNGに'],
     ['OCR文字起こし','ocr/','画像の文字をテキストに'],
-    ['画像圧縮','image-compressor/','容量を軽量化してJPG出力'],
+    ['画像圧縮','image-compressor/','可逆圧縮（ロスレス・PNG）と不可逆圧縮（JPG/WebP・品質指定）を選んで容量を軽量化'],
     ['画像ぼかし','image-blur/','全体にぼかしをかけてPNG出力'],
     ['画像リサイズ','image-resize/','幅px指定で縦横比を保って大きさ変更'],
     ['画像切り抜き','image-crop/','中央を正方形・16:9などで切り抜き'],
@@ -642,14 +644,14 @@ renderCatTools();
 
 /* ===== ツール検索 ===== */
 const SEARCH_ITEMS=[
-  ['動画圧縮','video-compressor/','動画 圧縮 720p 480p 1080p 軽量化 mp4 mov'],
+  ['動画圧縮','video-compressor/','動画 圧縮 720p 480p 1080p 軽量化 mp4 mov 高画質 crf 可逆 不可逆'],
   ['動画フレーム抽出','video-to-frames/','動画 フレーム 静止画 連番 jpg 切り出し fps'],
   ['PDF結合','pdf-merge/','pdf 結合 まとめる マージ'],
   ['QRコード作成','qr-code/','qr コード url テキスト'],
   ['背景透過','background-removal/','背景 透過 切り抜き ai png 透明'],
   ['OCR文字起こし','ocr/','ocr 文字起こし 画像 テキスト txt'],
   ['音声ノイズ除去','noise-removal/','ノイズ 除去 音声 mp3 環境音'],
-  ['画像圧縮','image-compressor/','画像 圧縮 写真 軽量化 jpg'],
+  ['画像圧縮','image-compressor/','画像 圧縮 写真 軽量化 jpg 可逆圧縮 不可逆圧縮 ロスレス lossless png webp 品質'],
   ['開発者向けツール','dev-tools/','json base64 画像 base64 画像base64 data uri データuri url ハッシュ sha uuid 文字数 開発者 エンコード デコード'],
   ['PNGをJPGに変換','png-to-jpg/','png jpg jpeg 画像'],
   ['JPGをPNGに変換','jpg-to-png/','jpg jpeg png 画像'],
@@ -736,7 +738,7 @@ function addFiles(files){
     if(!cat){toast(`未対応の形式です: ${file.name}`);continue}
     const targets=targetsFor(ext);
     const target=presetTarget&&targets.includes(presetTarget)?presetTarget:targets[0];
-    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90});
+    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:28,bitrate:192});
     added++;
   }
   if(added){render();updateSelectorFromJobs();$('#selector').scrollIntoView({behavior:'smooth'});}
@@ -756,7 +758,7 @@ function render(){
     const dl=j.status==='done'?j.results.map((r,i)=>`<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${j.results.length>1?escHtml(r.name):'ダウンロード'}</button>`).join(' '):'';
     return `<div class="job">
       <div class="ic" style="background:${st.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${st.icon}</svg></div>
-      <div class="meta"><div class="name">${escHtml(j.file.name)}<span class="fmtBadge">${j.ext.toUpperCase()}</span></div><div class="sub">${st.label} ・ ${fmtSize(j.file.size)}${j.error?' ・ '+escHtml(j.error):''}</div>
+      <div class="meta"><div class="name">${escHtml(j.file.name)}<span class="fmtBadge">${j.ext.toUpperCase()}</span></div><div class="sub">${st.label} ・ ${fmtSize(j.file.size)}${j.status==='done'&&j.results.length?` → ${fmtSize(j.results.reduce((a,r)=>a+r.blob.size,0))}${j.file.size>j.results.reduce((a,r)=>a+r.blob.size,0)?`（${Math.round((1-j.results.reduce((a,r)=>a+r.blob.size,0)/j.file.size)*100)}%削減）`:''}`:''}${j.error?' ・ '+escHtml(j.error):''}</div>
       <div class="bar" style="display:${j.status==='working'?'block':'none'}"><i style="width:${Math.round(j.progress*100)}%"></i></div></div>
       <div class="targetWrap"><label>変換先</label><span class="arrow">→</span><select data-sel="${j.id}" aria-label="変換先" ${j.status==='working'?'disabled':''}>${opts}</select></div>
       ${['vtrim','atrim'].includes(j.target)?`<div class="params"><label>開始秒</label><input type="number" min="0" step="0.1" value="${j.start}" data-start="${j.id}"><label>終了秒</label><input type="number" min="0" step="0.1" value="${j.end}" data-end="${j.id}"></div>`:''}
@@ -766,6 +768,9 @@ function render(){
       ${j.target==='imggif'?`<div class="params"><label>表示秒</label><input type="number" min="0.1" max="10" step="0.1" value="${j.interval}" data-interval="${j.id}" style="width:80px"></div>`:''}
       ${j.target==='pdfrotate'?`<div class="params"><label>角度</label><select data-angle="${j.id}"><option value="90" ${j.angle===90?'selected':''}>90度</option><option value="180" ${j.angle===180?'selected':''}>180度</option><option value="270" ${j.angle===270?'selected':''}>270度</option></select></div>`:''}
       ${j.target==='vspeed'?`<div class="params"><label>速度</label><select data-rate="${j.id}"><option value="0.5" ${j.rate===0.5?'selected':''}>0.5倍</option><option value="1.5" ${j.rate===1.5?'selected':''}>1.5倍</option><option value="2" ${j.rate===2?'selected':''}>2倍</option></select></div>`:''}
+      ${j.target==='compress'?`<div class="params"><label>圧縮方式</label><select data-compmode="${j.id}"><option value="lossy" ${j.compMode==='lossy'?'selected':''}>不可逆圧縮（小さく）</option><option value="lossless" ${j.compMode==='lossless'?'selected':''}>可逆圧縮（画質そのまま・PNG）</option></select>${j.compMode==='lossy'?`<label>形式</label><select data-compfmt="${j.id}"><option value="jpg" ${j.compFormat==='jpg'?'selected':''}>JPG</option><option value="webp" ${j.compFormat==='webp'?'selected':''}>WebP</option></select><label>品質</label><input type="range" min="10" max="100" step="1" value="${j.quality}" data-quality="${j.id}" style="width:110px"><span data-qualityval="${j.id}">${j.quality}</span>`:''}</div>`:''}
+      ${j.target==='v720'?`<div class="params"><label>画質</label><select data-crf="${j.id}"><option value="18" ${j.crf===18?'selected':''}>高画質（CRF18）</option><option value="28" ${j.crf===28?'selected':''}>標準（CRF28）</option><option value="35" ${j.crf===35?'selected':''}>軽量（CRF35）</option></select></div>`:''}
+      ${['mp3','m4a','ogg','volume','speed','atrim','denoise'].includes(j.target)?`<div class="params"><label>ビットレート</label><select data-bitrate="${j.id}"><option value="128" ${j.bitrate===128?'selected':''}>128kbps（軽量）</option><option value="192" ${j.bitrate===192?'selected':''}>192kbps（標準）</option><option value="320" ${j.bitrate===320?'selected':''}>320kbps（高音質）</option></select></div>`:''}
       ${j.target==='iresize'?`<div class="params"><label>幅px</label><input type="number" min="16" max="10000" step="1" value="${j.width}" data-width="${j.id}"><label>形式</label><select data-fmt="${j.id}"><option value="png" ${j.fmt==='png'?'selected':''}>PNG</option><option value="jpg" ${j.fmt==='jpg'?'selected':''}>JPG</option></select></div>`:''}
       <span class="st ${j.status}">${statusText}</span>
       ${dl}
@@ -785,6 +790,11 @@ function render(){
   document.querySelectorAll('[data-rate]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.rate).rate=parseFloat(inp.value)||1.5});
   document.querySelectorAll('[data-interval]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.interval).interval=parseFloat(inp.value)||0.5});
   document.querySelectorAll('[data-angle]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.angle).angle=parseInt(inp.value,10)||90});
+  document.querySelectorAll('[data-compmode]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.compmode).compMode=inp.value;render()});
+  document.querySelectorAll('[data-compfmt]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.compfmt).compFormat=inp.value});
+  document.querySelectorAll('[data-quality]').forEach(inp=>inp.oninput=()=>{jobs.find(x=>x.id==inp.dataset.quality).quality=parseInt(inp.value,10)||75;const v=document.querySelector('[data-qualityval="'+inp.dataset.quality+'"]');if(v)v.textContent=inp.value});
+  document.querySelectorAll('[data-crf]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.crf).crf=parseInt(inp.value,10)||28});
+  document.querySelectorAll('[data-bitrate]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.bitrate).bitrate=parseInt(inp.value,10)||192});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{jobs=jobs.filter(x=>x.id!=b.dataset.del);render();updateSelectorFromJobs()});
   document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{
     const [id,i]=b.dataset.dl.split(':');const r=jobs.find(x=>x.id==id).results[i];
@@ -848,20 +858,23 @@ async function convertMedia(job){
     trimDur=en-st;job._trimStart=st;
   }
   const args=isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
+  const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
+  const crf=['18','28','35'].includes(String(job.crf))?String(job.crf):'28';
   if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
-  if(job.target==='atrim')args.push('-vn','-b:a','192k');
+  if(job.target==='atrim')args.push('-vn','-b:a',br+'k');
   if(job.target==='gif')args.push('-vf','fps=12,scale=640:-1:flags=lanczos');
-  if(job.target==='mp3')args.push('-vn','-b:a','192k');
-  if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a','192k');
+  if(job.target==='mp3')args.push('-vn','-b:a',br+'k');
+  if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a',br+'k');
   if(job.target==='wav')args.push('-vn');
+  if(job.target==='ogg')args.push('-vn','-c:a','libvorbis','-b:a',br+'k');
   if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
   else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
   if(job.target==='vrotate'){const tr=job.dir==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   if(job.target==='webm')args.push('-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus');
-  if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a','192k');
-  if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a','192k');
+  if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a',br+'k');
+  if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a',br+'k');
   if(job.target==='mute')args.push('-an','-c:v','libx264','-preset','fast','-crf','23');
-  if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf','28','-c:a','aac','-b:a','128k','-movflags','+faststart')}
+  if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-b:a','128k','-movflags','+faststart')}
   if(job.target==='thumb')args.push('-vf','thumbnail','-frames:v','1');
   if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   args.push(outName);
@@ -954,7 +967,7 @@ async function convertDenoise(job){
   // WAV化してMP3にエンコード
   ffProgress=p=>{job.progress=0.8+p*0.2;render()};
   await ff.writeFile('denoised.wav',new Uint8Array(await encodeWav16(out,48000).arrayBuffer()));
-  code=await ff.exec(['-i','denoised.wav','-b:a','192k','out.mp3']);
+  code=await ff.exec(['-i','denoised.wav','-b:a',(['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192')+'k','out.mp3']);
   if(code!==0)throw new Error('MP3への変換に失敗しました');
   const data=await ff.readFile('out.mp3');
   for(const f of[inName,'raw.pcm','denoised.wav','out.mp3'])try{await ff.deleteFile(f)}catch(e){}
@@ -1046,6 +1059,27 @@ async function convertZipCreate(job){
   for(const j of group){if(j===job)continue;j.status='done';j.progress=1;j.results=[];j.error='ZIPに含まれます（archive.zip）';}
   return[{blob,name:'archive.zip'}];
 }
+/* ===== 可逆圧縮のPNG最適化 (@jsquash/oxipng) =====
+   @jsquash/oxipng: Jamie Sinclair (Apache-2.0) https://github.com/jamsinclair/jSquash
+   中身のoxipngはMIT。ピクセルを一切変えずにPNGの符号化だけを最適化する。
+   optimize_alphaは透明ピクセルのRGBを書き換えるため使わない（完全なピクセル一致のため）。
+   読み込みに失敗した場合はcanvasのPNGをそのまま使う（それでも可逆） */
+let oxipngMod=null;
+async function optimisePngLossless(blob){
+  try{
+    if(!oxipngMod){
+      const base='https://cdn.jsdelivr.net/npm/@jsquash/oxipng@2.3.0/codec/pkg';
+      const mod=await import(base+'/squoosh_oxipng.js');
+      await mod.default(base+'/squoosh_oxipng_bg.wasm');
+      oxipngMod=mod;
+    }
+    const data=new Uint8Array(await blob.arrayBuffer());
+    const out=oxipngMod.optimise(data,2,false,false);
+    return new Blob([out],{type:'image/png'});
+  }catch(e){
+    return blob;
+  }
+}
 async function loadBitmap(file){
   if(['heic','heif'].includes(extOf(file.name))){
     const out=await heic2any({blob:file,toType:'image/png'});
@@ -1081,7 +1115,7 @@ async function convertImage(job){
   if(job.target==='rotate'){const t=w;w=h;h=t}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
-  if(['jpg','bmp','compress','noexif'].includes(job.target)||(job.target==='iresize'&&job.fmt==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+  if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.fmt==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
   if(job.target==='rotate'){
     // 右回り（時計回り）に90°回転
     ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0);
@@ -1098,10 +1132,25 @@ async function convertImage(job){
     for(let i=0;i<d.length;i+=4){const g=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);d[i]=d[i+1]=d[i+2]=g}
     ctx.putImageData(img,0,0);
   }
-  const mime=job.target==='iresize'?(job.fmt==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',compress:'image/jpeg',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png'}[job.target];
-  const blob=await new Promise(r=>c.toBlob(r,mime,job.target==='compress'?0.55:0.92));
+  if(job.target==='compress'){
+    // 可逆圧縮: PNGでピクセルをそのまま保持し、oxipngで符号化だけ最適化する
+    // 不可逆圧縮: JPG/WebPで品質(10-100)を指定して小さくする（画質は少し落ちる）
+    if(job.compMode==='lossless'){
+      const png=await new Promise(r=>c.toBlob(r,'image/png'));
+      if(!png)throw new Error('この形式への変換はブラウザが対応していません');
+      const blob=await optimisePngLossless(png);
+      return[{blob,name:baseOf(job.file.name)+'_lossless.png'}];
+    }
+    const fmt=job.compFormat==='webp'?'webp':'jpg';
+    const q=Math.max(10,Math.min(100,Number(job.quality)||75))/100;
+    const blob=await new Promise(r=>c.toBlob(r,fmt==='webp'?'image/webp':'image/jpeg',q));
+    if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
+    return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
+  }
+  const mime=job.target==='iresize'?(job.fmt==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png'}[job.target];
+  const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix=job.target==='iresize'?'_resized.'+(job.fmt==='jpg'?'jpg':'png'):{compress:'_compressed.jpg',resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.fmt==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){

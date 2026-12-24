@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>画像圧縮 - 無料・アップロード不要 | 変換ポケット</title>
-<meta name="description" content="写真や画像を圧縮して容量を軽量化（JPG出力）。アップロード不要、ブラウザ内処理、無料・登録不要。">
+<title>画像圧縮（可逆・不可逆） - 無料・アップロード不要 | 変換ポケット</title>
+<meta name="description" content="可逆圧縮（ロスレス・PNG、画質そのまま）と不可逆圧縮（JPG/WebP、品質10〜100指定）を選んで画像を軽量化。アップロード不要、ブラウザ内処理、無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/image-compressor/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
-<meta property="og:title" content="画像圧縮 - 変換ポケット">
-<meta property="og:description" content="写真や画像を圧縮して容量を軽量化（JPG出力）。アップロード不要、ブラウザ内処理、無料・登録不要。">
+<meta property="og:title" content="画像圧縮（可逆・不可逆） - 変換ポケット">
+<meta property="og:description" content="可逆圧縮（ロスレス・PNG、画質そのまま）と不可逆圧縮（JPG/WebP、品質10〜100指定）を選んで画像を軽量化。アップロード不要、ブラウザ内処理、無料・登録不要。">
 <meta property="og:url" content="https://convert-pocket.github.io/image-compressor/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M28 38h34l-8-8M72 62H38l8 8' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット 画像圧縮","url":"https://convert-pocket.github.io/image-compressor/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"写真や画像を圧縮して容量を軽量化（JPG出力）。アップロード不要、ブラウザ内処理、無料・登録不要。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット 画像圧縮（可逆・不可逆）","url":"https://convert-pocket.github.io/image-compressor/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"可逆圧縮（ロスレス・PNG、画質そのまま）と不可逆圧縮（JPG/WebP、品質10〜100指定）を選んで画像を軽量化。アップロード不要、ブラウザ内処理、無料・登録不要。"}</script>
 <style>
 :root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -148,6 +148,7 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 </script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
 </head>
 <body>
 <header><div class="nav">
@@ -165,7 +166,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
 <div class="hero">
   <h1>画像圧縮ツール</h1>
-  <p>画像を圧縮してファイルサイズを小さくします。Web掲載やメール添付の前にどうぞ。</p>
+  <p>画質を落とさない可逆圧縮（PNG）と、小さくできる不可逆圧縮（JPG/WebP・品質指定）を選べます。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>アップロードなし</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>回数・容量制限なし</span>
@@ -178,17 +179,32 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
   <div class="toolBox">
     <div class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
-      <h2 id="dropTitle">PNG / JPG / JPEG / WEBP / HEIC / HEIF / BMP ファイルをここにドロップ</h2>
-      <p>複数ファイルもまとめてOK。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <h2 id="dropTitle">画像ファイルをここにドロップ</h2>
+      <p>PNG / JPG / WebP / HEIC などに対応。複数まとめてOK。Ctrl+Vで貼り付けもできます</p>
       <button class="btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>ファイルを選択</button>
-      <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.heic,.heif,.bmp" multiple hidden>
+      <input type="file" id="fileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.heic,.heif,.bmp" multiple hidden>
     </div>
     <div class="fileList" id="fileList"></div>
     <div class="ctl">
-      <button class="btn" id="go" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>変換する</button>
+      <div class="field"><label for="compMode">圧縮方式</label>
+        <select id="compMode">
+          <option value="lossy" selected>不可逆圧縮（小さく・JPG/WebP）</option>
+          <option value="lossless">可逆圧縮（画質そのまま・PNG）</option>
+        </select>
+      </div>
+      <div class="field" id="compFmtField"><label for="compFormat">出力形式</label>
+        <select id="compFormat">
+          <option value="jpg" selected>JPG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </div>
+      <div class="field" id="qualityField"><label for="quality">品質 <span id="qualityVal">75</span></label>
+        <input type="range" id="quality" min="10" max="100" step="1" value="75" style="width:180px">
+      </div>
+      <button class="btn" id="go" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>圧縮する</button>
       <button class="btn ghost" id="zipAll" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>ZIPでまとめてダウンロード</button>
     </div>
-    <p class="status" id="status">ファイルを選んで「変換する」を押してください。</p>
+    <p class="status" id="status">画像を選んで圧縮方式を指定してください。可逆圧縮は画質そのままでPNG出力、不可逆圧縮は品質を下げるほど小さくなります。</p>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div class="results" id="results"></div>
   </div>
@@ -222,9 +238,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
   <section>
     <h2>よくある質問</h2>
     <p class="lead"></p>
+    <details><summary>可逆圧縮と不可逆圧縮の違いは？</summary><p>可逆圧縮（ロスレス）は画質を一切落とさずPNGで出力します。写真ではあまり小さくならないこともあります。不可逆圧縮は画質を少し落とす代わりに大きく小さくでき、JPG/WebPと品質（10〜100）を選べます。</p></details>
     <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラムで行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
-    <details><summary>他の形式の変換もできますか？</summary><p>トップページの変換ポケットでは、画像・音声・動画・PDFのさまざまな変換に対応しています。</p></details>
   </section>
 </div>
 
@@ -318,8 +334,15 @@ function wireDrop(dropEl,inputEl,onFiles){
   });
 }
 
-const FROM=["png","jpg","jpeg","webp","heic","heif","bmp"],TARGET="compress";
+const FROM=["png","jpg","jpeg","webp","heic","heif","bmp"];
 let files=[],results=[];
+function syncMode(){
+  const lossy=$('#compMode').value==='lossy';
+  $('#compFmtField').style.display=lossy?'':'none';
+  $('#qualityField').style.display=lossy?'':'none';
+}
+$('#compMode').onchange=syncMode;syncMode();
+$('#quality').oninput=()=>{$('#qualityVal').textContent=$('#quality').value};
 wireDrop($('#drop'),$('#fileInput'),fs=>{
   for(const f of fs){
     const ext=(f.name.split('.').pop()||'').toLowerCase();
@@ -332,42 +355,46 @@ function renderFiles(){
   $('#fileList').innerHTML=files.map((f,i)=>'<div class="fileRow"><span class="name">'+escHtml(f.name)+'</span><span class="sub">'+fmtSize(f.size)+'</span><span class="sp"></span><button class="iconbtn" data-del="'+i+'" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>').join('');
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.del,1);renderFiles()});
   $('#go').disabled=!files.length;
-  if(files.length)setStatus(files.length+' 件のファイルを選択中。「変換する」を押してください。');
+  if(files.length)setStatus(files.length+' 件の画像を選択中。圧縮方式を選んで「圧縮する」を押してください。');
 }
 $('#go').onclick=async()=>{
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  const compMode=$('#compMode').value;
+  let ok=0,before=0,after=0;
   for(let i=0;i<files.length;i++){
-    setStatus('変換中… '+(i+1)+' / '+files.length+' 件目');
+    setStatus('圧縮中… '+(i+1)+' / '+files.length+' 件目'+(compMode==='lossless'?'（可逆圧縮の最適化には少し時間がかかります）':''));
     try{
-      const out=await convertFile(files[i],TARGET,{
+      const out=await convertFile(files[i],'compress',{
         onProgress:p=>setProgress((i+p)/files.length),
         onStatus:m=>setStatus(m),
+        compMode,compFormat:$('#compFormat').value,quality:$('#quality').value,
       });
       for(const r of out){
-        results.push(r);
+        results.push(r);before+=files[i].size;after+=r.blob.size;
+        const ratio=files[i].size?Math.round((1-r.blob.size/files[i].size)*100):0;
         const row=document.createElement('div');row.className='fileRow';
-        row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+        row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(files[i].size)+' → '+fmtSize(r.blob.size)+(ratio>0?'（'+ratio+'%削減）':ratio<0?'（'+(-ratio)+'%増加）':'（同じ容量）')+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>ダウンロード';b.onclick=()=>download(r.blob,r.name);
         row.appendChild(b);$('#results').appendChild(row);
       }
       ok++;
-      if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>'+TARGET});
+      if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
     }catch(e){
-      setStatus('エラー: '+(e.message||'変換に失敗しました'));
-      toast(e.message||'変換に失敗しました');
+      setStatus('エラー: '+(e.message||'圧縮に失敗しました'));
+      toast(e.message||'圧縮に失敗しました');
     }
   }
   hideProgress();
-  setStatus(ok+' / '+files.length+' 件の変換が完了しました。');
+  const totalRatio=before?Math.round((1-after/before)*100):0;
+  setStatus(ok+' / '+files.length+' 件の圧縮が完了しました。合計 '+fmtSize(before)+' → '+fmtSize(after)+(totalRatio>0?'（'+totalRatio+'%削減）':''));
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
 $('#zipAll').onclick=async()=>{
   const zip=new JSZip();
   for(const r of results)zip.file(r.name,r.blob);
-  download(await zip.generateAsync({type:'blob'}),'converted.zip');
+  download(await zip.generateAsync({type:'blob'}),'compressed.zip');
 };
 </script>
 <script src="../assets/i18n.js"></script>

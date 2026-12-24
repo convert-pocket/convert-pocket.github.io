@@ -148,6 +148,7 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 </script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
 </head>
 <body>
 <header><div class="nav">
@@ -185,6 +186,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     </div>
     <div class="fileList" id="fileList"></div>
     <div class="ctl">
+      
       <button class="btn" id="go" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>変換する</button>
       <button class="btn ghost" id="zipAll" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>ZIPでまとめてダウンロード</button>
     </div>
@@ -342,6 +344,7 @@ $('#go').onclick=async()=>{
       const out=await convertFile(files[i],TARGET,{
         onProgress:p=>setProgress((i+p)/files.length),
         onStatus:m=>setStatus(m),
+        bitrate:document.querySelector('#bitrate')?document.querySelector('#bitrate').value:undefined,
       });
       for(const r of out){
         results.push(r);

@@ -48,20 +48,23 @@ async function convertMedia(job){
     trimDur=en-st;job._trimStart=st;
   }
   const args=isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
+  const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
+  const crf=['18','28','35'].includes(String(job.crf))?String(job.crf):'28';
   if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
-  if(job.target==='atrim')args.push('-vn','-b:a','192k');
+  if(job.target==='atrim')args.push('-vn','-b:a',br+'k');
   if(job.target==='gif')args.push('-vf','fps=12,scale=640:-1:flags=lanczos');
-  if(job.target==='mp3')args.push('-vn','-b:a','192k');
-  if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a','192k');
+  if(job.target==='mp3')args.push('-vn','-b:a',br+'k');
+  if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a',br+'k');
   if(job.target==='wav')args.push('-vn');
+  if(job.target==='ogg')args.push('-vn','-c:a','libvorbis','-b:a',br+'k');
   if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
   else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
   if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   if(job.target==='webm')args.push('-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus');
-  if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a','192k');
-  if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a','192k');
+  if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a',br+'k');
+  if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a',br+'k');
   if(job.target==='mute')args.push('-an','-c:v','libx264','-preset','fast','-crf','23');
-  if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf','28','-c:a','aac','-b:a','128k','-movflags','+faststart')}
+  if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-b:a','128k','-movflags','+faststart')}
   if(job.target==='thumb')args.push('-vf','thumbnail','-frames:v','1');
   if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   args.push(outName);
@@ -155,7 +158,7 @@ async function convertDenoise(job){
   // WAV化してMP3にエンコード
   ffProgress=p=>{job.progress=0.8+p*0.2;notifyProgress(job)};
   await ff.writeFile('denoised.wav',new Uint8Array(await encodeWav16(out,48000).arrayBuffer()));
-  code=await ff.exec(['-i','denoised.wav','-b:a','192k','out.mp3']);
+  code=await ff.exec(['-i','denoised.wav','-b:a',(['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192')+'k','out.mp3']);
   if(code!==0)throw new Error('MP3への変換に失敗しました');
   const data=await ff.readFile('out.mp3');
   for(const f of[inName,'raw.pcm','denoised.wav','out.mp3'])try{await ff.deleteFile(f)}catch(e){}
@@ -265,6 +268,27 @@ async function convertAudioToVideo(job){
   for(const f of[imgName,audName,'out.mp4'])try{await ff.deleteFile(f)}catch(e){}
   return[{blob:new Blob([data.buffer],{type:'video/mp4'}),name:baseOf(job.file.name)+'.mp4'}];
 }
+/* ===== 可逆圧縮のPNG最適化 (@jsquash/oxipng) =====
+   @jsquash/oxipng: Jamie Sinclair (Apache-2.0) https://github.com/jamsinclair/jSquash
+   中身のoxipngはMIT。ピクセルを一切変えずにPNGの符号化だけを最適化する。
+   optimize_alphaは透明ピクセルのRGBを書き換えるため使わない（完全なピクセル一致のため）。
+   読み込みに失敗した場合はcanvasのPNGをそのまま使う（それでも可逆） */
+let oxipngMod=null;
+async function optimisePngLossless(blob){
+  try{
+    if(!oxipngMod){
+      const base='https://cdn.jsdelivr.net/npm/@jsquash/oxipng@2.3.0/codec/pkg';
+      const mod=await import(base+'/squoosh_oxipng.js');
+      await mod.default(base+'/squoosh_oxipng_bg.wasm');
+      oxipngMod=mod;
+    }
+    const data=new Uint8Array(await blob.arrayBuffer());
+    const out=oxipngMod.optimise(data,2,false,false);
+    return new Blob([out],{type:'image/png'});
+  }catch(e){
+    return blob;
+  }
+}
 async function loadBitmap(file){
   if(['heic','heif'].includes(extOf(file.name))){
     const out=await heic2any({blob:file,toType:'image/png'});
@@ -300,7 +324,7 @@ async function convertImage(job){
   if(job.target==='rotate'){const t=w;w=h;h=t}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
-  if(['jpg','bmp','compress','noexif'].includes(job.target)||(job.target==='iresize'&&job.format==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+  if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.format==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
   if(job.target==='rotate'){
     // 右回り（時計回り）に90°回転
     ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0);
@@ -318,10 +342,25 @@ async function convertImage(job){
     for(let i=0;i<d.length;i+=4){const g=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);d[i]=d[i+1]=d[i+2]=g}
     ctx.putImageData(img,0,0);
   }
-  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',compress:'image/jpeg',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png'}[job.target];
-  const blob=await new Promise(r=>c.toBlob(r,mime,job.target==='compress'?0.55:0.92));
+  if(job.target==='compress'){
+    // 可逆圧縮: PNGでピクセルをそのまま保持し、oxipngで符号化だけ最適化する
+    // 不可逆圧縮: JPG/WebPで品質(10-100)を指定して小さくする（画質は少し落ちる）
+    if(job.compMode==='lossless'){
+      const png=await new Promise(r=>c.toBlob(r,'image/png'));
+      if(!png)throw new Error('この形式への変換はブラウザが対応していません');
+      const blob=await optimisePngLossless(png);
+      return[{blob,name:baseOf(job.file.name)+'_lossless.png'}];
+    }
+    const fmt=job.compFormat==='webp'?'webp':'jpg';
+    const q=Math.max(10,Math.min(100,Number(job.quality)||75))/100;
+    const blob=await new Promise(r=>c.toBlob(r,fmt==='webp'?'image/webp':'image/jpeg',q));
+    if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
+    return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
+  }
+  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png'}[job.target];
+  const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{compress:'_compressed.jpg',resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){
@@ -484,7 +523,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='ocr')return convertOcr(job);
