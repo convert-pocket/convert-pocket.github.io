@@ -541,7 +541,7 @@ const CATS=[
   ['v720','動画圧縮・サムネイル','動画を720pに圧縮して軽量化、または1フレームを画像として切り出します。',['MP4','720p','PNG']],
   ['frames','動画フレーム抽出','動画から静止画フレームを連番JPGで切り出します。サムネイル選びや資料作りに。',['MP4','WebM','JPG','ZIP']],
   ['qr','QRコード作成','URLやテキストからQRコードを作ってPNGでダウンロードできます。下のツールからどうぞ。',['QR','PNG']],
-  ['dev','開発者向けツール','JSON整形・Base64・URLエンコード・ハッシュ・UUID・文字数カウント。',['JSON','Base64','SHA-256','UUID']],
+  ['dev','開発者向けツール','JSON整形・画像Base64・URLエンコード・ハッシュ・UUID・文字数カウント。',['JSON','画像Base64','SHA-256','UUID']],
   ['archive','アーカイブ','ZIPの展開と、変換結果のZIP一括ダウンロード。',['ZIP']],
 ];
 $('#catGrid').innerHTML=CATS.map(([k,t,d,chips])=>`<div class="cat"><div class="ic" style="background:${CAT_STYLE[k].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${CAT_STYLE[k].icon}</svg></div><h3>${t}</h3><p>${d}</p><div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div></div>`).join('');
@@ -557,7 +557,7 @@ const SEARCH_ITEMS=[
   ['OCR文字起こし','ocr.html','ocr 文字起こし 画像 テキスト txt'],
   ['音声ノイズ除去','noise-removal.html','ノイズ 除去 音声 mp3 環境音'],
   ['画像圧縮','image-compressor.html','画像 圧縮 写真 軽量化 jpg'],
-  ['開発者向けツール','dev-tools.html','json base64 url ハッシュ sha uuid 文字数 開発者 エンコード デコード'],
+  ['開発者向けツール','dev-tools.html','json base64 画像 base64 画像base64 data uri データuri url ハッシュ sha uuid 文字数 開発者 エンコード デコード'],
   ['PNGをJPGに変換','png-to-jpg.html','png jpg jpeg 画像'],
   ['JPGをPNGに変換','jpg-to-png.html','jpg jpeg png 画像'],
   ['HEICをJPGに変換','heic-to-jpg.html','heic heif jpg iphone 写真'],

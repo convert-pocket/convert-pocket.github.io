@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>開発者向けツール（JSON整形・Base64・ハッシュ・UUID） - 無料・ブラウザ内処理 | 変換ポケット</title>
-<meta name="description" content="JSON整形・検証、Base64エンコード/デコード、URLエンコード、SHA-256などのハッシュ生成、UUID生成、文字数カウントをブラウザの中で。入力内容は送信されません。無料・登録不要。">
+<title>開発者向けツール（JSON整形・画像Base64・ハッシュ・UUID） - 無料・ブラウザ内処理 | 変換ポケット</title>
+<meta name="description" content="JSON整形・検証、画像⇔Base64変換（data URI生成・画像復元）、テキストのBase64エンコード/デコード、URLエンコード、SHA-256などのハッシュ生成、UUID生成、文字数カウントをブラウザの中で。入力内容は送信されません。無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/dev-tools.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
 <meta property="og:title" content="開発者向けツール - 変換ポケット">
-<meta property="og:description" content="JSON整形・Base64・URLエンコード・ハッシュ・UUID・文字数カウント。すべてブラウザ内処理、入力内容は送信されません。">
+<meta property="og:description" content="JSON整形・画像Base64・URLエンコード・ハッシュ・UUID・文字数カウント。すべてブラウザ内処理、入力内容は送信されません。">
 <meta property="og:url" content="https://convert-pocket.github.io/dev-tools.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M28 38h34l-8-8M72 62H38l8 8' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット 開発者向けツール","url":"https://convert-pocket.github.io/dev-tools.html","applicationCategory":"DeveloperApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"JSON整形、Base64、URLエンコード、ハッシュ生成、UUID生成、文字数カウントをブラウザ内で実行する無料ツール。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット 開発者向けツール","url":"https://convert-pocket.github.io/dev-tools.html","applicationCategory":"DeveloperApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"JSON整形、画像⇔Base64変換、URLエンコード、ハッシュ生成、UUID生成、文字数カウントをブラウザ内で実行する無料ツール。"}</script>
 <style>
 :root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -146,6 +146,12 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:16px;text-align:center}
 .stat .v{font-size:26px;font-weight:800;color:var(--blue2)}
 .stat .k{font-size:12.5px;color:var(--sub);font-weight:700}
+
+.imgB64Drop{padding:30px 20px}
+.imgB64Drop svg{width:42px;height:42px}
+.imgB64Preview{display:none;max-width:100%;max-height:320px;margin:16px auto 0;border:1px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#f1f5f9 0% 25%,#fff 0% 50%) 0 0/20px 20px}
+.imgB64Meta{color:var(--sub);font-size:13.5px;font-weight:700;margin-top:10px;text-align:center;word-break:break-all}
+.charCount{color:var(--sub);font-size:12.5px;font-weight:700}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
@@ -169,7 +175,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
 <div class="hero">
   <h1>開発者向けツール</h1>
-  <p>JSON整形・Base64・URLエンコード・ハッシュ生成・UUID生成・文字数カウント。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
+  <p>JSON整形・画像Base64・URLエンコード・ハッシュ生成・UUID生成・文字数カウント。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>入力内容は送信なし</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>無料・登録不要</span>
@@ -180,7 +186,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 <div class="wrap">
   <div class="devTabs" id="devTabs">
     <button type="button" data-tab="json" class="on">JSON整形</button>
-    <button type="button" data-tab="b64">Base64</button>
+    <button type="button" data-tab="b64">Base64（テキスト）</button>
+    <button type="button" data-tab="imgb64">画像Base64</button>
     <button type="button" data-tab="url">URLエンコード</button>
     <button type="button" data-tab="hash">ハッシュ生成</button>
     <button type="button" data-tab="uuid">UUID生成</button>
@@ -211,6 +218,41 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <p class="devErr" id="b64Err"></p>
     <label for="b64Out">結果</label>
     <textarea id="b64Out" rows="5" readonly></textarea>
+  </div>
+
+
+  <div class="toolBox devPanel" id="panel-imgb64">
+    <label>画像 → Base64 / data URI</label>
+    <div class="drop imgB64Drop" id="imgB64Drop" role="button" tabindex="0" aria-label="画像ファイルを選択">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+      <h2>画像をここにドロップ</h2>
+      <p>PNG / JPG / GIF / WebP / SVG などに対応。クリックして選択もできます</p>
+      <button class="btn" type="button" id="imgB64Select">画像を選択</button>
+      <input type="file" id="imgB64File" accept="image/*" hidden>
+    </div>
+    <img class="imgB64Preview" id="imgB64Preview" alt="選択した画像のプレビュー">
+    <p class="imgB64Meta" id="imgB64Meta"></p>
+    <label for="imgB64DataUri">data URI <span class="charCount" id="imgB64DataUriCount"></span></label>
+    <textarea id="imgB64DataUri" rows="4" readonly placeholder="data:image/png;base64,..."></textarea>
+    <div class="devRow">
+      <button class="btn ghost" data-copy="imgB64DataUri" type="button">data URIをコピー</button>
+    </div>
+    <label for="imgB64Out">Base64文字列のみ <span class="charCount" id="imgB64OutCount"></span></label>
+    <textarea id="imgB64Out" rows="4" readonly placeholder="Base64文字列"></textarea>
+    <div class="devRow">
+      <button class="btn ghost" data-copy="imgB64Out" type="button">Base64をコピー</button>
+    </div>
+    <p class="devErr" id="imgB64Err"></p>
+
+    <label for="imgB64In" style="margin-top:28px">Base64 / data URI → 画像</label>
+    <textarea id="imgB64In" rows="4" placeholder="data:image/png;base64,... またはBase64文字列を貼り付け"></textarea>
+    <div class="devRow">
+      <button class="btn" id="imgB64Decode" type="button">画像を表示</button>
+      <a class="btn ghost" id="imgB64Download" href="#" download="image.png" style="display:none">画像をダウンロード</a>
+    </div>
+    <p class="devErr" id="imgB64DecErr"></p>
+    <img class="imgB64Preview" id="imgB64DecPreview" alt="Base64から復元した画像のプレビュー">
+    <p class="imgB64Meta" id="imgB64DecMeta"></p>
   </div>
 
   <div class="toolBox devPanel" id="panel-url">
@@ -278,6 +320,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <p class="lead"></p>
     <details><summary>入力内容は送信されますか？</summary><p>いいえ。すべての処理はブラウザの中で行われ、入力したテキストやJSONがサーバーに送られることはありません。</p></details>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
+    <details><summary>画像をBase64（data URI）に変換できますか？</summary><p>はい。「画像Base64」タブで画像をドロップすると、data URI（data:image/png;base64,...）とBase64文字列を生成します。逆にBase64やdata URIを貼り付ければ、画像プレビューとダウンロードができます。画像が送信されることはありません。</p></details>
     <details><summary>ハッシュ生成はどの方式に対応していますか？</summary><p>SHA-1・SHA-256・SHA-512に対応しています。ブラウザ標準のWeb Crypto APIで計算します。</p></details>
   </section>
 </div>
@@ -363,6 +406,78 @@ $('#b64Dec').onclick=()=>{const err=$('#b64Err');err.textContent='';
     const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
     $('#b64Out').value=new TextDecoder().decode(bytes);
   }catch(e){$('#b64Out').value='';err.textContent='Base64として読み取れませんでした';}};
+
+/* 画像⇔Base64 */
+(function(){
+  const drop=$('#imgB64Drop'),fileInput=$('#imgB64File');
+  function fmtSize(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';}
+  function setCounts(){
+    const du=$('#imgB64DataUri').value,b=$('#imgB64Out').value;
+    $('#imgB64DataUriCount').textContent=du?'（'+du.length.toLocaleString()+'文字）':'';
+    $('#imgB64OutCount').textContent=b?'（'+b.length.toLocaleString()+'文字）':'';
+  }
+  function handleFile(file){
+    const err=$('#imgB64Err');err.textContent='';
+    if(!file)return;
+    if(file.type&&!file.type.startsWith('image/')){err.textContent='画像ファイルを選んでください';return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const dataUri=String(reader.result||'');
+      const comma=dataUri.indexOf(',');
+      $('#imgB64DataUri').value=dataUri;
+      $('#imgB64Out').value=comma>=0?dataUri.slice(comma+1):'';
+      const img=$('#imgB64Preview');
+      img.onload=()=>{$('#imgB64Meta').textContent=file.name+' ・ '+(file.type||'image')+' ・ '+fmtSize(file.size)+' ・ '+img.naturalWidth+'×'+img.naturalHeight+'px';};
+      img.src=dataUri;img.style.display='block';
+      setCounts();
+    };
+    reader.onerror=()=>{err.textContent='画像を読み取れませんでした';};
+    reader.readAsDataURL(file);
+  }
+  drop.addEventListener('click',e=>{if(e.target!==fileInput)fileInput.click();});
+  drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}});
+  fileInput.addEventListener('change',()=>{handleFile(fileInput.files[0]);fileInput.value='';});
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+  document.addEventListener('paste',e=>{
+    if(!$('#panel-imgb64').classList.contains('on'))return;
+    const f=[...(e.clipboardData?e.clipboardData.files:[])].find(x=>x.type.startsWith('image/'));
+    if(f)handleFile(f);
+  });
+
+  function detectMime(b64){
+    if(b64.startsWith('iVBORw0KGgo'))return['image/png','png'];
+    if(b64.startsWith('/9j/'))return['image/jpeg','jpg'];
+    if(b64.startsWith('R0lGOD'))return['image/gif','gif'];
+    if(b64.startsWith('UklGR'))return['image/webp','webp'];
+    if(b64.startsWith('PHN2Zy')||b64.startsWith('PD94bW'))return['image/svg+xml','svg'];
+    if(b64.startsWith('Qk'))return['image/bmp','bmp'];
+    return['image/png','png'];
+  }
+  function decode(){
+    const err=$('#imgB64DecErr');err.textContent='';
+    const raw=$('#imgB64In').value.trim().replace(/\s/g,'');
+    const img=$('#imgB64DecPreview'),dl=$('#imgB64Download');
+    if(!raw){err.textContent='Base64またはdata URIを貼り付けてください';return;}
+    let dataUri,ext='png';
+    const m=raw.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if(m){dataUri=raw;ext=(m[1].split('/')[1]||'png').replace('jpeg','jpg').replace('svg+xml','svg');}
+    else if(/^[A-Za-z0-9+/]+={0,2}$/.test(raw)){
+      const [mime,e]=detectMime(raw);ext=e;dataUri='data:'+mime+';base64,'+raw;
+    }else{err.textContent='Base64またはdata URIとして読み取れませんでした';img.style.display='none';dl.style.display='none';return;}
+    img.onload=()=>{
+      img.style.display='block';
+      dl.href=dataUri;dl.download='image.'+ext;dl.style.display='inline-flex';
+      $('#imgB64DecMeta').textContent=img.naturalWidth+'×'+img.naturalHeight+'px ・ '+raw.length.toLocaleString()+'文字';
+    };
+    img.onerror=()=>{err.textContent='画像として表示できませんでした。Base64が正しいか確認してください';img.style.display='none';dl.style.display='none';$('#imgB64DecMeta').textContent='';};
+    img.src=dataUri;
+  }
+  $('#imgB64Decode').onclick=decode;
+  $('#imgB64In').addEventListener('paste',()=>setTimeout(decode,0));
+})();
+
 /* URL */
 $('#urlEnc').onclick=()=>{$('#urlErr').textContent='';$('#urlOut').value=encodeURIComponent($('#urlIn').value);};
 $('#urlDec').onclick=()=>{const err=$('#urlErr');err.textContent='';
