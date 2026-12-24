@@ -185,6 +185,25 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 .moreBtn svg{width:16px;height:16px;transition:.2s}
 .moreBtn.open svg{transform:rotate(180deg)}
 .hiddenCard{display:none!important}
+
+/* ===== すべてのツール メガメニュー ===== */
+.allTools{position:relative;flex:none}
+.allTools>button{display:inline-flex;align-items:center;gap:5px;background:none;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:8px 4px}
+.allTools>button svg{width:15px;height:15px;color:var(--sub);transition:.2s}
+.allTools:hover>button,.allTools.open>button{color:var(--blue)}
+.allTools:hover>button svg,.allTools.open>button svg{transform:rotate(180deg);color:var(--blue)}
+.allTools::after{content:'';position:absolute;left:-10px;right:-10px;top:100%;height:16px}
+.mega{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-27%,8px);width:min(940px,94vw);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.16);padding:24px 26px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 22px;opacity:0;visibility:hidden;pointer-events:none;transition:.18s;z-index:60;text-align:left}
+.allTools:hover .mega,.allTools:focus-within .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-27%,0)}
+.allTools.suppressed .mega{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.allTools.open .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-27%,0)}
+.mega h4{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.08em;margin:2px 0 8px;padding:0 8px}
+.mega a{display:block;padding:6px 8px;border-radius:8px;color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.45}
+.mega a:hover{background:#eff6ff;color:var(--blue2)}
+.mega a small{display:block;color:var(--sub);font-size:11.5px;font-weight:500}
+@media(max-width:760px){.mega{position:fixed;left:10px;right:10px;top:62px;width:auto;transform:translateY(8px);grid-template-columns:1fr 1fr;max-height:78vh;overflow:auto;padding:18px}
+.allTools.open .mega{transform:translateY(0)}
+.badge-free{display:none}.nav{gap:14px}}
 @media(max-width:640px){.nav nav{display:none}.ghLink span{display:none}.job .st{text-align:left}.qrPreview{margin:0 auto}}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
@@ -197,9 +216,15 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <body>
 <header><div class="nav">
   <a class="logo" href="#"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <nav><a href="#selector">変換を選ぶ</a><a href="#popular">人気の変換</a><a href="#cats">カテゴリ</a><a href="#tools">便利ツール</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="video-compressor.html">動画圧縮</a><a href="video-to-frames.html">フレーム抽出</a><a href="mp4-to-mp3.html">MP4 → MP3</a><a href="mp4-to-gif.html">MP4 → GIF</a><a href="mov-to-mp4.html">MOV → MP4</a><a href="webm-to-mp4.html">WebM → MP4</a><a href="mp4-to-webm.html">MP4 → WebM</a><a href="avi-to-mp4.html">AVI → MP4</a></div><div><h4>画像</h4><a href="background-removal.html">背景透過</a><a href="ocr.html">OCR（文字起こし）</a><a href="image-compressor.html">画像圧縮</a><a href="heic-to-jpg.html">HEIC → JPG</a><a href="png-to-jpg.html">PNG → JPG</a><a href="jpg-to-png.html">JPG → PNG</a><a href="png-to-webp.html">PNG → WebP</a><a href="jpg-to-webp.html">JPG → WebP</a><a href="webp-to-png.html">WebP → PNG</a><a href="webp-to-jpg.html">WebP → JPG</a></div><div><h4>音声</h4><a href="noise-removal.html">音声ノイズ除去</a><a href="mp3-to-wav.html">MP3 → WAV</a><a href="wav-to-mp3.html">WAV → MP3</a><a href="m4a-to-mp3.html">M4A → MP3</a><a href="flac-to-mp3.html">FLAC → MP3</a><a href="mp3-to-m4a.html">MP3 → M4A</a><a href="mov-to-mp3.html">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="pdf-merge.html">PDF結合</a><a href="image-to-pdf.html">画像 → PDF</a><a href="pdf-to-png.html">PDF → PNG</a><a href="pdf-to-jpg.html">PDF → JPG</a><a href="qr-code.html">QRコード作成</a></div><div><h4>開発者向け</h4><a href="dev-tools.html">開発者向けツール</a></div></div></div>
+  <nav><a href="#popular">人気の変換</a><a href="#cats">カテゴリ</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
   <div class="sp"></div><a class="ghLink" href="https://github.com/convert-pocket/convert-pocket.github.io" target="_blank" rel="noopener" title="GitHubでソースを見る" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a><span class="badge-free">登録不要・無料</span>
 </div></header>
+<script>
+document.addEventListener('click',function(e){var p=document.getElementById('allTools');if(p&&!p.contains(e.target)){p.classList.remove('open');var b=p.querySelector('button');if(b)b.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=document.getElementById('allTools');if(p)p.classList.remove('open')}});
+</script>
+
 
 <div class="hero">
   <h1>ファイル変換、<span class="hl">アップロードなし</span>で。</h1>
@@ -279,22 +304,6 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
     <div class="moreWrap"><button class="moreBtn" id="catMore" type="button">もっと見る<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button></div>
   </section>
 
-  <section id="tools">
-    <h2>便利ツール</h2>
-    <p class="lead">よく使う機能は専用ページでも使えます。すべてブラウザ内処理・無料・登録不要です。</p>
-    <div class="grid" id="toolGrid">
-      <a class="pair toolCard" href="video-compressor.html"><span class="fmt">動画圧縮</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>720pに軽量化</span></a>
-      <a class="pair toolCard" href="video-to-frames.html"><span class="fmt">フレーム抽出</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>動画→連番JPG</span></a>
-      <a class="pair toolCard" href="pdf-merge.html"><span class="fmt">PDF結合</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>複数PDFを1つに</span></a>
-      <a class="pair toolCard" href="qr-code.html"><span class="fmt">QRコード作成</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>URL・テキストから</span></a>
-      <a class="pair toolCard" href="background-removal.html"><span class="fmt">背景透過</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>AI切り抜きPNG</span></a>
-      <a class="pair toolCard" href="ocr.html"><span class="fmt">OCR文字起こし</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>画像→テキスト</span></a>
-      <a class="pair toolCard" href="noise-removal.html"><span class="fmt">ノイズ除去</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>音声→MP3</span></a>
-      <a class="pair toolCard" href="dev-tools.html"><span class="fmt">開発者向けツール</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>JSON・Base64・ハッシュ</span></a>
-      <a class="pair toolCard" href="image-compressor.html"><span class="fmt">画像圧縮</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>写真を軽量化</span></a>
-    </div>
-    <div class="moreWrap"><button class="moreBtn" id="toolMore" type="button">もっと見る<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button></div>
-  </section>
 
   <section id="how">
     <h2>使い方</h2>
@@ -596,7 +605,6 @@ function setupMore(gridSel,btnSel,initial){
   apply();
 }
 setupMore('#catGrid','#catMore',8);
-setupMore('#toolGrid','#toolMore',8);
 
 $('#bulkApply').onclick=()=>{
   const to=$('#bulkTarget').value;if(!to)return;
