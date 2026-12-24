@@ -1,0 +1,212 @@
+[
+  {
+    "slug": "video-compressor",
+    "path": "video-compressor.html",
+    "url": "https://convert-pocket.github.io/video-compressor.html",
+    "title": "動画圧縮（720p）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-to-frames",
+    "path": "video-to-frames.html",
+    "url": "https://convert-pocket.github.io/video-to-frames.html",
+    "title": "動画フレーム抽出",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-merge",
+    "path": "pdf-merge.html",
+    "url": "https://convert-pocket.github.io/pdf-merge.html",
+    "title": "PDF結合",
+    "kind": "special"
+  },
+  {
+    "slug": "qr-code",
+    "path": "qr-code.html",
+    "url": "https://convert-pocket.github.io/qr-code.html",
+    "title": "QRコード作成",
+    "kind": "special"
+  },
+  {
+    "slug": "background-removal",
+    "path": "background-removal.html",
+    "url": "https://convert-pocket.github.io/background-removal.html",
+    "title": "背景透過（切り抜き）",
+    "kind": "special"
+  },
+  {
+    "slug": "ocr",
+    "path": "ocr.html",
+    "url": "https://convert-pocket.github.io/ocr.html",
+    "title": "OCR（画像から文字起こし）",
+    "kind": "special"
+  },
+  {
+    "slug": "noise-removal",
+    "path": "noise-removal.html",
+    "url": "https://convert-pocket.github.io/noise-removal.html",
+    "title": "音声ノイズ除去",
+    "kind": "special"
+  },
+  {
+    "slug": "image-compressor",
+    "path": "image-compressor.html",
+    "url": "https://convert-pocket.github.io/image-compressor.html",
+    "title": "画像圧縮",
+    "kind": "special"
+  },
+  {
+    "slug": "png-to-jpg",
+    "path": "png-to-jpg.html",
+    "url": "https://convert-pocket.github.io/png-to-jpg.html",
+    "title": "PNGをJPGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "jpg-to-png",
+    "path": "jpg-to-png.html",
+    "url": "https://convert-pocket.github.io/jpg-to-png.html",
+    "title": "JPGをPNGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "heic-to-jpg",
+    "path": "heic-to-jpg.html",
+    "url": "https://convert-pocket.github.io/heic-to-jpg.html",
+    "title": "HEICをJPGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "png-to-webp",
+    "path": "png-to-webp.html",
+    "url": "https://convert-pocket.github.io/png-to-webp.html",
+    "title": "PNGをWebPに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "jpg-to-webp",
+    "path": "jpg-to-webp.html",
+    "url": "https://convert-pocket.github.io/jpg-to-webp.html",
+    "title": "JPGをWebPに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "webp-to-png",
+    "path": "webp-to-png.html",
+    "url": "https://convert-pocket.github.io/webp-to-png.html",
+    "title": "WebPをPNGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "webp-to-jpg",
+    "path": "webp-to-jpg.html",
+    "url": "https://convert-pocket.github.io/webp-to-jpg.html",
+    "title": "WebPをJPGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "image-to-pdf",
+    "path": "image-to-pdf.html",
+    "url": "https://convert-pocket.github.io/image-to-pdf.html",
+    "title": "画像をPDFに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "pdf-to-png",
+    "path": "pdf-to-png.html",
+    "url": "https://convert-pocket.github.io/pdf-to-png.html",
+    "title": "PDFをPNGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "pdf-to-jpg",
+    "path": "pdf-to-jpg.html",
+    "url": "https://convert-pocket.github.io/pdf-to-jpg.html",
+    "title": "PDFをJPGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "mp4-to-mp3",
+    "path": "mp4-to-mp3.html",
+    "url": "https://convert-pocket.github.io/mp4-to-mp3.html",
+    "title": "MP4をMP3に変換（音声抽出）",
+    "kind": "pair"
+  },
+  {
+    "slug": "mp4-to-gif",
+    "path": "mp4-to-gif.html",
+    "url": "https://convert-pocket.github.io/mp4-to-gif.html",
+    "title": "MP4をGIFに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "mov-to-mp4",
+    "path": "mov-to-mp4.html",
+    "url": "https://convert-pocket.github.io/mov-to-mp4.html",
+    "title": "MOVをMP4に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "webm-to-mp4",
+    "path": "webm-to-mp4.html",
+    "url": "https://convert-pocket.github.io/webm-to-mp4.html",
+    "title": "WebMをMP4に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "mp4-to-webm",
+    "path": "mp4-to-webm.html",
+    "url": "https://convert-pocket.github.io/mp4-to-webm.html",
+    "title": "MP4をWebMに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "mov-to-mp3",
+    "path": "mov-to-mp3.html",
+    "url": "https://convert-pocket.github.io/mov-to-mp3.html",
+    "title": "MOVをMP3に変換（音声抽出）",
+    "kind": "pair"
+  },
+  {
+    "slug": "avi-to-mp4",
+    "path": "avi-to-mp4.html",
+    "url": "https://convert-pocket.github.io/avi-to-mp4.html",
+    "title": "AVIをMP4に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "mp3-to-wav",
+    "path": "mp3-to-wav.html",
+    "url": "https://convert-pocket.github.io/mp3-to-wav.html",
+    "title": "MP3をWAVに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "wav-to-mp3",
+    "path": "wav-to-mp3.html",
+    "url": "https://convert-pocket.github.io/wav-to-mp3.html",
+    "title": "WAVをMP3に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "m4a-to-mp3",
+    "path": "m4a-to-mp3.html",
+    "url": "https://convert-pocket.github.io/m4a-to-mp3.html",
+    "title": "M4AをMP3に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "flac-to-mp3",
+    "path": "flac-to-mp3.html",
+    "url": "https://convert-pocket.github.io/flac-to-mp3.html",
+    "title": "FLACをMP3に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "mp3-to-m4a",
+    "path": "mp3-to-m4a.html",
+    "url": "https://convert-pocket.github.io/mp3-to-m4a.html",
+    "title": "MP3をM4Aに変換",
+    "kind": "pair"
+  }
+]
