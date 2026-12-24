@@ -343,7 +343,7 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .allTools:hover>button,.allTools.open>button{color:var(--blue)}
 .allTools:hover>button svg,.allTools.open>button svg{transform:rotate(180deg);color:var(--blue)}
 .allTools::after{content:'';position:absolute;left:-10px;right:-10px;top:100%;height:16px}
-.mega{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-27%,8px);width:min(940px,94vw);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.16);padding:24px 26px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 22px;opacity:0;visibility:hidden;pointer-events:none;transition:.18s;z-index:60;text-align:left}
+.mega{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-27%,8px);width:min(940px,94vw);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.16);padding:24px 26px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 22px;opacity:0;visibility:hidden;pointer-events:none;transition:.18s;z-index:60;text-align:left;max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .allTools:hover .mega,.allTools:focus-within .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-27%,0)}
 .allTools.suppressed .mega{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 .allTools.open .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-27%,0)}
