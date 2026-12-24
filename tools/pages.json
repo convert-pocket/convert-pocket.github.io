@@ -56,6 +56,34 @@
     "kind": "special"
   },
   {
+    "slug": "video-trimmer",
+    "path": "video-trimmer/index.html",
+    "url": "https://convert-pocket.github.io/video-trimmer/",
+    "title": "動画トリミング（切り取り）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-trimmer",
+    "path": "audio-trimmer/index.html",
+    "url": "https://convert-pocket.github.io/audio-trimmer/",
+    "title": "音声トリミング（切り取り）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-blur",
+    "path": "image-blur/index.html",
+    "url": "https://convert-pocket.github.io/image-blur/",
+    "title": "画像ぼかし",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-extract",
+    "path": "pdf-extract/index.html",
+    "url": "https://convert-pocket.github.io/pdf-extract/",
+    "title": "PDFページ抽出",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

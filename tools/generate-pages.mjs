@@ -41,6 +41,18 @@ const PAGES=[
   {slug:'image-compressor',kind:'special',tool:'pair',cat:'image',from:['png','jpg','jpeg','webp','heic','heif','bmp'],target:'compress',title:'画像圧縮',h1:'画像圧縮ツール',
    desc:'写真や画像を圧縮して容量を軽量化（JPG出力）。アップロード不要、ブラウザ内処理、無料・登録不要。',
    lead:'画像を圧縮してファイルサイズを小さくします。Web掲載やメール添付の前にどうぞ。'},
+  {slug:'video-trimmer',kind:'special',tool:'vtrim',cat:'video',title:'動画トリミング（切り取り）',h1:'動画トリミングツール',
+   desc:'動画の開始秒と終了秒を指定して必要な部分だけをMP4で切り取り。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'開始秒と終了秒を指定して、動画の必要な部分だけを切り取ります。動画はサーバーにアップロードされません。'},
+  {slug:'audio-trimmer',kind:'special',tool:'atrim',cat:'audio',title:'音声トリミング（切り取り）',h1:'音声トリミングツール',
+   desc:'音声の開始秒と終了秒を指定して必要な部分だけをMP3で切り取り。着信音やサンプル作成に。アップロード不要・無料・登録不要。',
+   lead:'開始秒と終了秒を指定して、音声の必要な部分だけをMP3で切り取ります。ファイルはサーバーに送られません。'},
+  {slug:'image-blur',kind:'special',tool:'pair',cat:'image',from:['png','jpg','jpeg','webp','heic','heif','bmp'],target:'blur',title:'画像ぼかし',h1:'画像ぼかしツール',
+   desc:'画像全体にぼかしをかけてPNG出力。顔や個人情報が写った写真の共有前に。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'画像全体にぼかしをかけてPNGで出力します。共有前のプライバシー加工にどうぞ。'},
+  {slug:'pdf-extract',kind:'special',tool:'pdfextract',cat:'pdf',title:'PDFページ抽出',h1:'PDFページ抽出ツール',
+   desc:'PDFから必要なページだけを指定して新しいPDFに抽出（例: 1-3,5）。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'ページ範囲を指定して、必要なページだけのPDFを作ります。ファイルはサーバーに送られません。'},
   // --- 画像ペア ---
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
@@ -88,6 +100,9 @@ function faqs(p){
   if(p.slug==='pdf-merge')base.unshift(['順番は変えられますか？','はい。追加したPDFは上下ボタンで並び替えでき、その順番で結合されます。']);
   if(p.slug==='qr-code')base.unshift(['入力内容は送信されますか？','いいえ。QRコードの生成もブラウザの中で行われ、入力したURLやテキストがサーバーに送られることはありません。日本語にも対応しています。']);
   if(p.slug==='background-removal')base.unshift(['どんな画像に向いていますか？','人物や商品など、主役がはっきりした写真が得意です。AIモデル（初回のみ数十MB）をブラウザに読み込んで処理します。']);
+  if(p.slug==='video-trimmer'||p.slug==='audio-trimmer')base.unshift(['秒の指定方法は？','開始秒と終了秒を数字で入力してください（小数も可）。例: 5秒から12.5秒までなら開始5・終了12.5です。']);
+  if(p.slug==='pdf-extract')base.unshift(['ページの指定方法は？','「1-3,5」のように、範囲とカンマ区切りで指定できます。存在しないページ番号は自動で除かれます。']);
+  if(p.slug==='image-blur')base.unshift(['ぼかしの強さは変えられますか？','画像サイズに応じて自動で強いぼかしがかかります。顔や文字が判読できない程度の強さです。']);
   if(p.slug==='noise-removal')base.unshift(['どんな音に効きますか？','エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去することもできます。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -135,6 +150,7 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 .ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:20px}
 .ctl .field{display:flex;flex-direction:column;gap:6px}
 .ctl label{font-weight:700;font-size:13.5px;color:var(--sub)}
+.ctl input{padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:#fff;width:130px}
 .ctl select{padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:#fff}
 .status{color:var(--sub);font-size:14px;margin-top:16px;min-height:1.6em}
 .bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px;display:none}
@@ -407,6 +423,42 @@ function specialBody(p){
       </div>
     </div>
   </div>`;
+  if(p.tool==='vtrim'||p.tool==='atrim'){
+    const isV=p.tool==='vtrim';
+    return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">${isV?'動画':'音声'}ファイルをここにドロップ</h2>
+      <p>${isV?'MP4 / MOV / WebM / MKV など':'MP3 / WAV / M4A / FLAC など'}に対応。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="${isV?'video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v':'audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac'}" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="startSec">開始秒</label><input type="number" id="startSec" value="0" min="0" step="0.1"></div>
+      <div class="field"><label for="endSec">終了秒</label><input type="number" id="endSec" value="10" min="0" step="0.1"></div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}切り取る</button>
+    </div>
+    <p class="status" id="status">${isV?'動画':'音声'}を選んで、開始秒と終了秒を指定してください。初回はエンジンの読み込みに少し時間がかかります。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  }
+  if(p.tool==='pdfextract')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">PDFファイルをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="pages">抽出するページ（例: 1-3,5）</label><input type="text" id="pages" value="1" style="width:200px"></div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}ページを抽出</button>
+    </div>
+    <p class="status" id="status">PDFを選んで、抽出したいページを指定してください。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
   return pairBody(p);
 }
 
@@ -624,6 +676,83 @@ $('#qrText').addEventListener('input',()=>{clearTimeout(qrTimer);qrTimer=setTime
 $('#qrDl').onclick=()=>{if(qrReady)$('#qrCanvas').toBlob(b=>download(b,'qrcode.png'),'image/png')};
 new IntersectionObserver((es,ob)=>{if(es.some(e=>e.isIntersecting)){ob.disconnect();makeQr()}},{threshold:0.2}).observe($('#qrCanvas'));
 <\/script>`;
+  if(p.tool==='vtrim'||p.tool==='atrim'){
+    const isV=p.tool==='vtrim';
+    return `
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null;
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  const okExt=${isV?"['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp']":"['mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff']"};
+  if(!okExt.includes(ext)&&!fs[0].type.startsWith('${isV?'video/':'audio/'}')){toast('対応していない形式です: '+fs[0].name);return}
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  $('#go').disabled=false;
+  setStatus('開始秒と終了秒を指定して「切り取る」を押してください。');
+});
+$('#go').onclick=async()=>{
+  if(!file)return;
+  const start=parseFloat($('#startSec').value),end=parseFloat($('#endSec').value);
+  if(!(end>start)){toast('終了秒は開始秒より大きくしてください');return}
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('切り取り中…');
+    const out=await convertFile(file,'${p.tool}',{start,end,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const r=out[0];
+    setStatus('切り取り完了: '+start+'秒 〜 '+end+'秒');
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+r.name+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+    row.appendChild(b);$('#results').appendChild(row);
+    if(window.gtag)gtag('event','conversion',{conversion_pair:'${isV?'video':'audio'}>${p.tool}'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'切り取りに失敗しました'));toast(e.message||'切り取りに失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
+  }
+  if(p.tool==='pdfextract')return `
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null;
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  if(!fs[0].name.toLowerCase().endsWith('.pdf')){toast('PDFファイルを選んでください: '+fs[0].name);return}
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  $('#go').disabled=false;
+  setStatus('抽出したいページを指定して「ページを抽出」を押してください。');
+});
+$('#go').onclick=async()=>{
+  if(!file)return;
+  const pages=$('#pages').value.trim();
+  if(!pages){toast('ページを指定してください（例: 1-3,5）');return}
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('抽出中…');
+    const out=await convertFile(file,'pdfpages',{pages,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const r=out[0];
+    setStatus('ページ抽出が完了しました。');
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+r.name+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+    row.appendChild(b);$('#results').appendChild(row);
+    if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfpages'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'抽出に失敗しました'));toast(e.message||'抽出に失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
   return pairScript(p);
 }
 
@@ -663,7 +792,7 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
@@ -730,6 +859,10 @@ ${faq}
       <a href="../background-removal/">背景透過</a>
       <a href="../ocr/">OCR（文字起こし）</a>
       <a href="../pdf-merge/">PDF結合</a>
+      <a href="../video-trimmer/">動画トリミング</a>
+      <a href="../audio-trimmer/">音声トリミング</a>
+      <a href="../image-blur/">画像ぼかし</a>
+      <a href="../pdf-extract/">PDFページ抽出</a>
       <a href="../qr-code/">QRコード作成</a>
       <a href="../dev-tools/">開発者向けツール</a>
     </div>

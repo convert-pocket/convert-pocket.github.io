@@ -36,10 +36,19 @@ async function getFFmpeg(onProgress){
 async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png'}[job.target]||job.target;
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
-  const args=['-i',inName];
+  const isTrim=['vtrim','atrim'].includes(job.target);
+  let trimDur=0;
+  if(isTrim){
+    const st=Math.max(0,Number(job.start)||0),en=Number(job.end);
+    if(!(en>st))throw new Error('終了秒は開始秒より大きくしてください');
+    trimDur=en-st;job._trimStart=st;
+  }
+  const args=isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
+  if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
+  if(job.target==='atrim')args.push('-vn','-b:a','192k');
   if(job.target==='gif')args.push('-vf','fps=12,scale=640:-1:flags=lanczos');
   if(job.target==='mp3')args.push('-vn','-b:a','192k');
   if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a','192k');
@@ -65,7 +74,7 @@ async function convertMedia(job){
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -171,6 +180,12 @@ async function convertImage(job){
   if(job.target==='rotate'){
     // 右回り（時計回り）に90°回転
     ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0);
+  }else if(job.target==='blur'){
+    // ぼかし（モザイク代わりのプライバシー加工）。端が透けないよう少し拡大して描く
+    const r=Math.max(6,Math.round(Math.min(w,h)*0.02));
+    ctx.filter=`blur(${r}px)`;
+    ctx.drawImage(bmp,-r*2,-r*2,w+r*4,h+r*4);
+    ctx.filter='none';
   }else{
     ctx.drawImage(bmp,0,0,w,h);
   }
@@ -179,10 +194,10 @@ async function convertImage(job){
     for(let i=0;i<d.length;i+=4){const g=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);d[i]=d[i+1]=d[i+2]=g}
     ctx.putImageData(img,0,0);
   }
-  const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',compress:'image/jpeg',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg'}[job.target];
+  const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',compress:'image/jpeg',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,job.target==='compress'?0.55:0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix={compress:'_compressed.jpg',resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg'}[job.target];
+  const suffix={compress:'_compressed.jpg',resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){
@@ -234,6 +249,29 @@ async function convertPdfMerge(job){
   }
   const bytes=await merged.save();
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:'merged.pdf'}];
+}
+/* PDFページ抽出 (pdf-lib): opts.pages 例 '1-3,5' */
+function parsePageRanges(str,total){
+  const out=[];
+  for(const part of String(str||'').split(',').map(x=>x.trim()).filter(Boolean)){
+    const m=part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)out.push(i);}
+    else if(/^\d+$/.test(part))out.push(+part);
+    else throw new Error('ページ指定の形式が正しくありません（例: 1-3,5）');
+  }
+  const pages=[...new Set(out)].filter(p=>p>=1&&p<=total);
+  if(!pages.length)throw new Error('抽出できるページがありません（全'+total+'ページ）');
+  return pages;
+}
+async function convertPdfExtract(job){
+  const {PDFDocument}=await getPdfLib();
+  const src=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const pages=parsePageRanges(job.pages,src.getPageCount());
+  const out=await PDFDocument.create();
+  const copied=await out.copyPages(src,pages.map(p=>p-1));
+  for(const p of copied)out.addPage(p);
+  const bytes=await out.save();
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_extracted.pdf'}];
 }
 async function extractZip(job){
   const zip=await JSZip.loadAsync(job.file);
@@ -311,11 +349,12 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='ocr')return convertOcr(job);
   if(target==='merge')return convertPdfMerge(job);
+  if(target==='pdfpages')return convertPdfExtract(job);
   if(target==='denoise')return convertDenoise(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);
