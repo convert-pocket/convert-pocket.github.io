@@ -1,26 +1,82 @@
+<div align="center">
+
+<img src="assets/readme-banner.jpg" alt="変換ポケット" width="720">
+
 # 変換ポケット
 
-ブラウザ内で完結する無料ファイル変換ツール。https://convert-pocket.github.io/
+**ブラウザ内で完結する無料ファイル変換ツール**
+
+[![サイト](https://img.shields.io/badge/サイト-convert--pocket.github.io-2563eb)](https://convert-pocket.github.io/)
+[![無料](https://img.shields.io/badge/料金-無料-success)](https://convert-pocket.github.io/)
+[![登録不要](https://img.shields.io/badge/登録-不要-success)](https://convert-pocket.github.io/)
+[![法人利用OK](https://img.shields.io/badge/法人・商用利用-OK-success)](https://convert-pocket.github.io/terms.html)
+
+[サイトを開く](https://convert-pocket.github.io/) ・ [お問い合わせ](https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform)
+
+</div>
 
 ファイルはサーバーにアップロードされず、すべてブラウザの中で変換されます。
-回数制限なし、登録不要、法人・商用利用OK。
+回数制限なし、登録不要、法人・商用利用OK。スマホでも使えます。
 
-## 構成
+## できること
 
-- `index.html` — トップページ（変換ジョブ、人気の変換、検索、カテゴリ）
-- `<slug>/index.html` — 変換ペア・専用ツールの個別ページ（例: `mp4-to-mp3/` → https://convert-pocket.github.io/mp4-to-mp3/ 、`video-compressor/`）
-- `assets/engine.js` — 個別ページ共通の変換エンジン
-- `dev-tools/index.html` — 開発者向けツール（JSON整形、画像Base64、ハッシュ、UUID等）
-- `terms.html` / `privacy.html` / `licenses.html` — 規約・プライバシー・ライセンス表記
-- `sitemap.xml` / `robots.txt` — SEO用
-- `tools/generate-pages.mjs` — 個別ページ生成スクリプト（`node tools/generate-pages.mjs` で再生成）
-- `tools/pages.json` — 生成ページ一覧
+### 動画
+- [動画圧縮](https://convert-pocket.github.io/video-compressor/)（1080/720/480p、削減率表示）
+- [動画フレーム抽出](https://convert-pocket.github.io/video-to-frames/)（FPS指定、ZIP一括）
+- [MP4→MP3](https://convert-pocket.github.io/mp4-to-mp3/) / [MP4→GIF](https://convert-pocket.github.io/mp4-to-gif/) / [MOV→MP4](https://convert-pocket.github.io/mov-to-mp4/) など
 
-## 機能
+### 画像
+- [背景透過](https://convert-pocket.github.io/background-removal/)（AI切り抜き）
+- [OCR 文字起こし](https://convert-pocket.github.io/ocr/)（日本語+英語）
+- [画像圧縮](https://convert-pocket.github.io/image-compressor/) / [HEIC→JPG](https://convert-pocket.github.io/heic-to-jpg/) / EXIF削除・回転・モノクロ
 
-画像・音声・動画・PDF変換、背景透過、OCR、音声ノイズ除去、動画圧縮、
-フレーム抽出、PDF結合、QRコード作成、画像圧縮、EXIF削除など。
+### 音声
+- [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
+- MP3/WAV/OGG/M4A/FLAC 相互変換、音量アップ、速度変更
 
-## ライセンス
+### PDF・その他
+- [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
+- [QRコード作成](https://convert-pocket.github.io/qr-code/)
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、ハッシュ、UUID、文字数カウント）
 
-使用ライブラリのライセンスは `licenses.html` を参照してください。
+## 特徴
+
+- **アップロード不要** — 変換はすべて端末内。ファイルが外部に出ません
+- **回数・容量制限なし** — 何回でも、まとめて処理もOK（ZIP一括ダウンロード）
+- **ペースト対応** — Ctrl+V でファイルを貼り付けてすぐ変換
+- **個別ページ** — 変換ごとに専用URL。検索から直接その変換へ
+
+## リポジトリ構成
+
+```
+index.html                  トップページ
+<slug>/index.html           変換ペア・専用ツールの個別ページ（例: mp4-to-mp3/）
+assets/engine.js            個別ページ共通の変換エンジン
+assets/icon.png             アイコン
+dev-tools/index.html        開発者向けツール
+terms.html / privacy.html / licenses.html
+tools/generate-pages.mjs    個別ページ生成スクリプト（node tools/generate-pages.mjs）
+tools/pages.json            生成ページ一覧
+sitemap.xml / robots.txt
+```
+
+## 技術
+
+静的サイト（GitHub Pages）。変換エンジンはブラウザ内で動作します。
+
+- [ffmpeg.wasm](https://ffmpegwasm.netlify.app/) — 音声・動画変換
+- [RNNoise](https://github.com/xiph/rnnoise) — ノイズ除去
+- [@imgly/background-removal](https://github.com/imgly/background-removal-js) — 背景透過
+- [Tesseract.js](https://github.com/naptha/tesseract.js) — OCR
+- [pdf-lib](https://pdf-lib.js.org/) / [PDF.js](https://mozilla.github.io/pdf.js/) — PDF
+- [JSZip](https://stuk.github.io/jszip/) / [heic2any](https://github.com/alexcorvi/heic2any) / [jsPDF](https://github.com/parallax/jsPDF)
+
+ライセンス表記は [licenses.html](https://convert-pocket.github.io/licenses.html) を参照してください。
+
+## サポート
+
+不具合報告・機能リクエストは[お問い合わせフォーム](https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform)からどうぞ。
+
+<div align="center">
+<img src="assets/icon.png" alt="変換ポケット アイコン" width="96">
+</div>
