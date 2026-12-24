@@ -31,17 +31,19 @@
 - [OCR 文字起こし](https://convert-pocket.github.io/ocr/)（日本語+英語）
 - [画像圧縮](https://convert-pocket.github.io/image-compressor/) / [HEIC→JPG](https://convert-pocket.github.io/heic-to-jpg/) / EXIF削除・回転・モノクロ
 - [画像拡大](https://convert-pocket.github.io/image-upscale/)（2倍・3倍、補間＋シャープ風フィルタ）
+- [画像モザイク](https://convert-pocket.github.io/image-mosaic/)（全体モザイク・強いぼかし、粗さ3段階）
 
 ### 音声
 - [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
 - MP3/WAV/OGG/M4A/FLAC 相互変換、音量アップ、速度変更
-- [音声逆再生](https://convert-pocket.github.io/audio-reverse/)
+- [音声逆再生](https://convert-pocket.github.io/audio-reverse/) / [音声分割](https://convert-pocket.github.io/audio-split/)（秒数指定で連番MP3、ZIP一括）
 
 ### PDF・その他
 - [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
-- [PDFに透かし](https://convert-pocket.github.io/pdf-watermark/)（全ページに斜め・半透明の透かし文字）
+- [PDFに透かし](https://convert-pocket.github.io/pdf-watermark/)（全ページに斜め・半透明の透かし文字、日本語対応）
+- [PDFに署名](https://convert-pocket.github.io/pdf-sign/)（手書き署名を最終ページに貼り付け）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/)
-- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、ハッシュ、UUID、文字数カウントなど）
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、ハッシュ、UUID、文字数カウントなど）
 
 ## 特徴
 

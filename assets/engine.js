@@ -114,6 +114,30 @@ async function convertMedia(job){
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
+/* 音声分割 (ffmpeg.wasm): 指定秒数ごとにMP3へ分割する（segment muxer）。
+   結果は複数ファイルで返し、ページ側で個別/ZIPダウンロードできる */
+async function convertAudioSplit(job){
+  const sec=Math.max(1,Math.min(3600,Number(job.splitSec)||30));
+  const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
+  const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
+  const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+  const inName='in.'+job.ext;
+  await ff.writeFile(inName,await fetchFile(job.file));
+  const code=await ff.exec(['-i',inName,'-vn','-b:a',br+'k','-f','segment','-segment_time',String(sec),'-reset_timestamps','1','part%03d.mp3']);
+  const entries=await ff.listDir('/');
+  const parts=entries.filter(e=>!e.isDir&&/^part\d+\.mp3$/.test(e.name)).map(e=>e.name).sort();
+  const results=[];
+  for(let i=0;i<parts.length;i++){
+    const data=await ff.readFile(parts[i]);
+    results.push({blob:new Blob([data.buffer],{type:'audio/mpeg'}),name:baseOf(job.file.name)+'_'+String(i+1).padStart(3,'0')+'.mp3'});
+    await ff.deleteFile(parts[i]);
+  }
+  await ff.deleteFile(inName);
+  if(code!==0||!results.length)throw new Error('音声の分割に失敗しました');
+  if(results.length>200)throw new Error('分割数が多すぎます。分割秒数を大きくしてください');
+  return results;
+}
+
 /* ===== 音声ノイズ除去 (RNNoise) =====
    RNNoise: Jean-Marc Valin / Xiph.Org Foundation (BSD-3-Clause)
    WASM版: @jitsi/rnnoise-wasm (Apache-2.0) https://github.com/jitsi/rnnoise-wasm
@@ -403,6 +427,23 @@ async function convertImage(job){
     if(job.filter==='softblur')ctx.drawImage(bmp,-8,-8,w+16,h+16);
     else ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
     ctx.filter='none';
+  }else if(job.target==='mosaic'){
+    // 全体モザイク／強いぼかし（顔隠し・個人情報隠し用）。粗さは画像サイズ比で決める
+    const rel={small:0.012,medium:0.025,large:0.05}[job.mosaicSize]||0.025;
+    if(job.mosaicMode==='blur'){
+      const r=Math.max(8,Math.round(Math.min(w,h)*rel*2));
+      ctx.filter=`blur(${r}px)`;
+      ctx.drawImage(bmp,-r*2,-r*2,w+r*4,h+r*4);
+      ctx.filter='none';
+    }else{
+      const block=Math.max(4,Math.round(Math.min(w,h)*rel));
+      const tw=Math.max(1,Math.ceil(w/block)),th=Math.max(1,Math.ceil(h/block));
+      const tc=document.createElement('canvas');tc.width=tw;tc.height=th;
+      tc.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,tw,th);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(tc,0,0,tw,th,0,0,w,h);
+      ctx.imageSmoothingEnabled=true;
+    }
   }else if(job.target==='blur'){
     // ぼかし（モザイク代わりのプライバシー加工）。端が透けないよう少し拡大して描く
     const r=Math.max(6,Math.round(Math.min(w,h)*0.02));
@@ -476,10 +517,10 @@ async function convertImage(job){
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
   }
-  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png'}[job.target];
+  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png',mosaic:'_mosaic.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){
@@ -530,11 +571,11 @@ async function convertPdfText(job){
 let pdfLibLoaded=false;
 async function getPdfLib(){
   if(pdfLibLoaded)return window.PDFLib;
-  statusMsg('PDF結合エンジンを読み込んでいます（初回のみ）…');
+  statusMsg('PDFエンジンを読み込んでいます（初回のみ）…');
   await new Promise((resolve,reject)=>{
     const sc=document.createElement('script');
     sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
-    sc.onload=resolve;sc.onerror=()=>reject(new Error('PDF結合エンジンの読み込みに失敗しました'));
+    sc.onload=resolve;sc.onerror=()=>reject(new Error('PDFエンジンの読み込みに失敗しました'));
     document.head.appendChild(sc);
   });
   pdfLibLoaded=true;
@@ -581,14 +622,51 @@ async function convertPdfExtract(job){
 /* PDF圧縮 (pdf-lib): メタデータ除去＋オブジェクトストリーム圧縮で再保存する。
    画像の再圧縮は行わないため、削減率はPDFの作りによる（表示側で削減率を出す） */
 /* PDFに透かし文字 (pdf-lib): 全ページに斜め・半透明のテキストを重ねる。
-   標準フォント(Helvetica)は英数字・記号のみ対応のため、日本語はエラーにする */
+   日本語等を含む場合は Google Fonts の Noto Sans JP（SIL OFL 1.1）を
+   text= サブセット（数KB）で取得し、@pdf-lib/fontkit（MIT）で埋め込む。
+   このとき透かし文字だけが Google Fonts API に送信される（PDF自体は送信されない）。
+   英数字のみの場合は標準フォント(Helvetica)を使い、フォント取得は行わない */
+let fontkitLoaded=false;
+async function getFontkit(){
+  if(fontkitLoaded)return window.fontkit;
+  await new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js';
+    sc.onload=resolve;sc.onerror=()=>reject(new Error('フォントエンジンの読み込みに失敗しました'));
+    document.head.appendChild(sc);
+  });
+  fontkitLoaded=true;
+  return window.fontkit;
+}
+const notoSubsetCache=new Map();
+async function fetchNotoSubset(text){
+  if(notoSubsetCache.has(text))return notoSubsetCache.get(text);
+  statusMsg('日本語フォント（Noto Sans JP）を取得しています…');
+  const cssUrl='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&text='+encodeURIComponent(text)+'&display=swap';
+  const css=await (await fetch(cssUrl)).text();
+  const m=css.match(/url\((https:[^)]+)\)/);
+  if(!m)throw new Error('日本語フォントの取得に失敗しました');
+  const bytes=new Uint8Array(await (await fetch(m[1])).arrayBuffer());
+  notoSubsetCache.set(text,bytes);
+  return bytes;
+}
 async function convertPdfWatermark(job){
   const text=String(job.wmText||'CONFIDENTIAL').trim();
   if(!text)throw new Error('透かし文字を入力してください');
-  if(!/^[\x20-\x7E]+$/.test(text))throw new Error('透かし文字は英数字・記号のみ対応しています（例: CONFIDENTIAL）');
   const {PDFDocument,StandardFonts,rgb,degrees}=await getPdfLib();
   const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
-  const font=await doc.embedFont(StandardFonts.HelveticaBold);
+  let font;
+  if(/^[\x20-\x7E]+$/.test(text)){
+    font=await doc.embedFont(StandardFonts.HelveticaBold);
+  }else{
+    try{
+      const fontkit=await getFontkit();
+      doc.registerFontkit(fontkit);
+      font=await doc.embedFont(await fetchNotoSubset(text),{subset:true});
+    }catch(e){
+      throw new Error('日本語フォントの取得に失敗しました。通信環境を確認するか、英数字の透かし文字（例: CONFIDENTIAL）をお試しください');
+    }
+  }
   const opacity=Math.max(0.05,Math.min(0.6,Number(job.wmOpacity)||0.2));
   const color={gray:rgb(0.35,0.35,0.35),red:rgb(0.85,0.15,0.15),blue:rgb(0.1,0.3,0.85)}[job.wmColor]||rgb(0.35,0.35,0.35);
   const pages=doc.getPages();
@@ -609,6 +687,23 @@ async function convertPdfWatermark(job){
   }
   const bytes=await doc.save({useObjectStreams:true});
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_watermark.pdf'}];
+}
+/* PDFに署名・手書き文字入れ (pdf-lib): 手書きcanvasのPNGを最終ページに貼る */
+async function convertPdfSign(job){
+  if(!job.signImage)throw new Error('署名を書いてください');
+  const {PDFDocument}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const pngBytes=Uint8Array.from(atob(String(job.signImage).split(',')[1]||''),c=>c.charCodeAt(0));
+  const img=await doc.embedPng(pngBytes);
+  const pages=doc.getPages();
+  const page=pages[pages.length-1],{width,height}=page.getSize();
+  const rel={small:0.22,medium:0.32,large:0.45}[job.signSize]||0.32;
+  const dw=width*rel,dh=dw*img.height/img.width;
+  const margin=36;
+  const x=job.signPos==='bottom-left'?margin:job.signPos==='bottom-center'?(width-dw)/2:width-dw-margin;
+  page.drawImage(img,{x,y:margin,width:dw,height:dh});
+  const bytes=await doc.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_signed.pdf'}];
 }
 async function convertPdfCompress(job){
   const {PDFDocument}=await getPdfLib();
@@ -694,7 +789,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='ocr')return convertOcr(job);
@@ -709,6 +804,8 @@ export async function convertFile(file,target,opts={}){
   if(target==='amerge')return convertAudioMerge(job);
   if(target==='pdftext')return convertPdfText(job);
   if(target==='pdfwm')return convertPdfWatermark(job);
+  if(target==='pdfsign')return convertPdfSign(job);
+  if(target==='asplit')return convertAudioSplit(job);
   if(ext==='gif'&&(target==='mp4'||target==='gifcompress'))return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);

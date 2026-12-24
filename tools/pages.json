@@ -259,6 +259,27 @@
     "kind": "special"
   },
   {
+    "slug": "image-mosaic",
+    "path": "image-mosaic/index.html",
+    "url": "https://convert-pocket.github.io/image-mosaic/",
+    "title": "画像モザイク・ぼかし",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-split",
+    "path": "audio-split/index.html",
+    "url": "https://convert-pocket.github.io/audio-split/",
+    "title": "音声分割（秒数指定）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-sign",
+    "path": "pdf-sign/index.html",
+    "url": "https://convert-pocket.github.io/pdf-sign/",
+    "title": "PDFに署名・手書き文字入れ",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

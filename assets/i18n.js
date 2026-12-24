@@ -52,7 +52,7 @@
     'サポートへのお問い合わせ:':'Support:',
     '最近使った変換':'Recently used',
     'この端末で最近使った変換・ツールです。クリックすると専用ページへ移動します。':'Recently used tools on this device. Click to open the dedicated page.',
-    '画像拡大':'Image Upscaler','音声逆再生':'Audio Reverser','動画ループ':'Video Looper','PDFに透かし':'PDF Watermark',
+    '画像拡大':'Image Upscaler','音声逆再生':'Audio Reverser','動画ループ':'Video Looper','PDFに透かし':'PDF Watermark','画像モザイク':'Image Mosaic','音声分割':'Audio Splitter','PDFに署名':'PDF Sign',
     '拡大する':'Upscale','逆再生する':'Reverse','ループ動画を作る':'Make loop video','透かしを入れる':'Add watermark'
   };
   var originals=new WeakMap();
