@@ -113,6 +113,12 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 .toast.show{transform:translate(-50%,0)}
 @media(max-width:640px){.nav nav{display:none}.job .st{text-align:left}}
 </style>
+<!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
+</script>
 </head>
 <body>
 <header><div class="nav">
@@ -218,7 +224,7 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
   <p>© 2026 変換ポケット</p>
 </footer>
 <div id="cookieBar" role="region" aria-label="Cookieに関するお知らせ">
-  <span>当サイトは追跡用Cookieを使用しません。表示状態の記憶など最小限の保存のみ行います。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</span>
+  <span>当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</span>
   <button id="cookieOk" type="button">OK</button>
 </div>
 <script>
@@ -287,6 +293,7 @@ function recordUsage(job){
     const u=loadUsage(),k=job.ext+'>'+job.target;
     u[k]=(u[k]||0)+1;
     localStorage.setItem('cp-usage',JSON.stringify(u));
+    if(window.gtag)gtag('event','conversion',{conversion_pair:k});
   }catch(e){}
   renderPairs();
 }
