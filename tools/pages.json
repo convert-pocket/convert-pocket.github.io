@@ -84,6 +84,76 @@
     "kind": "special"
   },
   {
+    "slug": "video-rotate",
+    "path": "video-rotate/index.html",
+    "url": "https://convert-pocket.github.io/video-rotate/",
+    "title": "動画回転（90°）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-merge",
+    "path": "audio-merge/index.html",
+    "url": "https://convert-pocket.github.io/audio-merge/",
+    "title": "音声結合",
+    "kind": "special"
+  },
+  {
+    "slug": "image-resize",
+    "path": "image-resize/index.html",
+    "url": "https://convert-pocket.github.io/image-resize/",
+    "title": "画像リサイズ（幅指定）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-crop",
+    "path": "image-crop/index.html",
+    "url": "https://convert-pocket.github.io/image-crop/",
+    "title": "画像切り抜き（中央クロップ）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-speed",
+    "path": "video-speed/index.html",
+    "url": "https://convert-pocket.github.io/video-speed/",
+    "title": "動画速度変更（0.5倍/1.5倍/2倍）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-compress",
+    "path": "pdf-compress/index.html",
+    "url": "https://convert-pocket.github.io/pdf-compress/",
+    "title": "PDF圧縮",
+    "kind": "special"
+  },
+  {
+    "slug": "images-to-gif",
+    "path": "images-to-gif/index.html",
+    "url": "https://convert-pocket.github.io/images-to-gif/",
+    "title": "複数画像からGIFアニメーション作成",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-rotate",
+    "path": "pdf-rotate/index.html",
+    "url": "https://convert-pocket.github.io/pdf-rotate/",
+    "title": "PDF回転（90/180/270度）",
+    "kind": "special"
+  },
+  {
+    "slug": "zip-creator",
+    "path": "zip-creator/index.html",
+    "url": "https://convert-pocket.github.io/zip-creator/",
+    "title": "ZIP作成（ファイルをまとめる）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-to-video",
+    "path": "audio-to-video/index.html",
+    "url": "https://convert-pocket.github.io/audio-to-video/",
+    "title": "音声＋画像からMP4動画作成",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",
@@ -200,6 +270,13 @@
     "path": "avi-to-mp4/index.html",
     "url": "https://convert-pocket.github.io/avi-to-mp4/",
     "title": "AVIをMP4に変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "gif-to-mp4",
+    "path": "gif-to-mp4/index.html",
+    "url": "https://convert-pocket.github.io/gif-to-mp4/",
+    "title": "GIFをMP4に変換",
     "kind": "pair"
   },
   {

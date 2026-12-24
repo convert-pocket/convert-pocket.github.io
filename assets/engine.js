@@ -1,3 +1,4 @@
+const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 変換ポケット共通変換エンジン
    個別ページ（mp4-to-mp3/ 等）から ../assets/engine.js として読み込む。トップページは従来どおり
    インライン実装を使う（既存機能を壊さないため。エンジン本体は同一ロジック）。
@@ -36,7 +37,7 @@ async function getFFmpeg(onProgress){
 async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3'}[job.target]||job.target;
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
   const isTrim=['vtrim','atrim'].includes(job.target);
@@ -53,13 +54,16 @@ async function convertMedia(job){
   if(job.target==='mp3')args.push('-vn','-b:a','192k');
   if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a','192k');
   if(job.target==='wav')args.push('-vn');
-  if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
+  if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
+  else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
+  if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   if(job.target==='webm')args.push('-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus');
   if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a','192k');
   if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a','192k');
   if(job.target==='mute')args.push('-an','-c:v','libx264','-preset','fast','-crf','23');
   if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf','28','-c:a','aac','-b:a','128k','-movflags','+faststart')}
   if(job.target==='thumb')args.push('-vf','thumbnail','-frames:v','1');
+  if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -69,12 +73,17 @@ async function convertMedia(job){
     if(code!==0)code=await ff.exec(['-ss','0',...args]);
   }else{
     code=await ff.exec(args);
+    if(code!==0&&job.target==='vspeed'){
+      // 音声トラックがない動画は無音で再試行
+      const r=Number(job.rate)||1.5;
+      code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+    }
   }
   if(code!==0)throw new Error('変換に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -152,6 +161,110 @@ async function convertDenoise(job){
   for(const f of[inName,'raw.pcm','denoised.wav','out.mp3'])try{await ff.deleteFile(f)}catch(e){}
   return[{blob:new Blob([data.buffer],{type:'audio/mpeg'}),name:baseOf(job.file.name)+'_denoised.mp3'}];
 }
+
+/* 音声結合: 複数音声を順番につないで1つのMP3にする（ffmpeg concatフィルタ）。
+   形式・サンプルレートが混在してもよいよう各入力を44.1kHzステレオに揃えてから結合する */
+async function convertAudioMerge(job){
+  const group=mergeGroup;
+  if(group.length<2)throw new Error('音声結合には音声ファイルが2つ以上必要です。もう1つ追加してください');
+  const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
+  const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+  const names=[];
+  for(let i=0;i<group.length;i++){
+    const n='merge'+i+'.'+extOf(group[i].file.name);
+    await ff.writeFile(n,await fetchFile(group[i].file));
+    names.push(n);
+  }
+  const args=[];
+  for(const n of names)args.push('-i',n);
+  const norm=names.map((_,i)=>`[${i}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo[a${i}]`).join(';');
+  const concat=names.map((_,i)=>`[a${i}]`).join('')+`concat=n=${names.length}:v=0:a=1[aout]`;
+  args.push('-filter_complex',norm+';'+concat,'-map','[aout]','-b:a','192k','merged.mp3');
+  const code=await ff.exec(args);
+  if(code!==0)throw new Error('音声の結合に失敗しました');
+  const data=await ff.readFile('merged.mp3');
+  for(const f of[...names,'merged.mp3'])try{await ff.deleteFile(f)}catch(e){}
+  return[{blob:new Blob([data.buffer],{type:'audio/mpeg'}),name:'merged.mp3'}];
+}
+
+/* 複数画像→GIFアニメーション: 各画像を同じ大きさのPNGに揃えてから
+   ffmpeg.wasm のパレット生成でGIF化する（追加ライブラリなし） */
+async function convertImagesToGif(job){
+  const group=mergeGroup;
+  if(group.length<2)throw new Error('GIFアニメーションには画像が2枚以上必要です。もう1枚追加してください');
+  const interval=Math.max(0.1,Math.min(10,Number(job.interval)||0.5));
+  const bitmaps=[];
+  for(const g of group)bitmaps.push(await loadBitmap(g.file));
+  const scale=Math.min(1,800/bitmaps[0].width);
+  const W=Math.max(2,Math.round(bitmaps[0].width*scale/2)*2);
+  const H=Math.max(2,Math.round(bitmaps[0].height*scale/2)*2);
+  const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
+  const names=[];
+  for(let i=0;i<bitmaps.length;i++){
+    const c=document.createElement('canvas');c.width=W;c.height=H;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    const bmp=bitmaps[i],sc=Math.min(W/bmp.width,H/bmp.height);
+    const dw=bmp.width*sc,dh=bmp.height*sc;
+    ctx.drawImage(bmp,(W-dw)/2,(H-dh)/2,dw,dh);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const n='frame'+i+'.png';
+    await ff.writeFile(n,new Uint8Array(await blob.arrayBuffer()));
+    names.push(n);
+  }
+  const code=await ff.exec(['-framerate',String(1/interval),'-i','frame%d.png','-vf','split[a][b];[a]palettegen[p];[b][p]paletteuse','-loop','0','animation.gif']);
+  if(code!==0)throw new Error('GIFの作成に失敗しました');
+  const data=await ff.readFile('animation.gif');
+  for(const f of[...names,'animation.gif'])try{await ff.deleteFile(f)}catch(e){}
+  return[{blob:new Blob([data.buffer],{type:'image/gif'}),name:'animation.gif'}];
+}
+/* PDF回転 (pdf-lib): 全ページを指定角度だけ回転する */
+async function convertPdfRotate(job){
+  const {PDFDocument,degrees}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const angle=((Number(job.angle)||90)%360+360)%360;
+  for(const page of doc.getPages()){
+    const cur=page.getRotation().angle||0;
+    page.setRotation(degrees((cur+angle)%360));
+  }
+  const bytes=await doc.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_rotated.pdf'}];
+}
+/* ZIP作成 (JSZip): 複数ファイルをまとめてZIP化する。同名ファイルは連番で回避 */
+async function convertZipCreate(job){
+  const group=mergeGroup;
+  if(!group.length)throw new Error('ZIPに入れるファイルがありません');
+  const zip=new JSZip();
+  const used=new Set();
+  for(let i=0;i<group.length;i++){
+    let name=group[i].file.name;
+    if(used.has(name)){
+      const dot=name.lastIndexOf('.');
+      let n=2,cand;
+      do{cand=dot>0?name.slice(0,dot)+' ('+n+')'+name.slice(dot):name+' ('+n+')';n++}while(used.has(cand));
+      name=cand;
+    }
+    used.add(name);
+    zip.file(name,group[i].file);
+    job.progress=(i+1)/group.length*0.8;notifyProgress(job);
+  }
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'},m=>{job.progress=0.8+m.percent/100*0.2;notifyProgress(job)});
+  const zipName=(job.zipName||'archive').replace(/\.zip$/i,'')+'.zip';
+  return[{blob,name:zipName}];
+}
+/* 音声＋画像→MP4動画: 静止画1枚と音声を組み合わせる */
+async function convertAudioToVideo(job){
+  if(!job.imageFile)throw new Error('画像ファイルが選択されていません');
+  const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
+  const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+  const imgName='cover.'+extOf(job.imageFile.name),audName='audio.'+job.ext;
+  await ff.writeFile(imgName,await fetchFile(job.imageFile));
+  await ff.writeFile(audName,await fetchFile(job.file));
+  const code=await ff.exec(['-loop','1','-i',imgName,'-i',audName,'-c:v','libx264','-tune','stillimage','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','out.mp4']);
+  if(code!==0)throw new Error('動画の作成に失敗しました');
+  const data=await ff.readFile('out.mp4');
+  for(const f of[imgName,audName,'out.mp4'])try{await ff.deleteFile(f)}catch(e){}
+  return[{blob:new Blob([data.buffer],{type:'video/mp4'}),name:baseOf(job.file.name)+'.mp4'}];
+}
 async function loadBitmap(file){
   if(['heic','heif'].includes(extOf(file.name))){
     const out=await heic2any({blob:file,toType:'image/png'});
@@ -170,13 +283,24 @@ async function convertImage(job){
     pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,bmp.width,bmp.height);
     return[{blob:pdf.output('blob'),name:baseOf(job.file.name)+'.pdf'}];
   }
-  let w=bmp.width,h=bmp.height;
+  let w=bmp.width,h=bmp.height,sx=0,sy=0,sw=w,sh=h;
+  if(job.target==='icrop'){
+    let rw=1,rh=1;
+    if(job.ratio==='16:9'){rw=16;rh=9}
+    else if(job.ratio==='4:3'){rw=4;rh=3}
+    else if(job.ratio==='custom'){rw=Math.max(1,Number(job.ratioW)||1);rh=Math.max(1,Number(job.ratioH)||1)}
+    const target=rw/rh,cur=w/h;
+    if(cur>target){sw=Math.round(h*target);sx=Math.round((w-sw)/2)}
+    else{sh=Math.round(w/target);sy=Math.round((h-sh)/2)}
+    w=sw;h=sh;
+  }
   if(job.target==='ico'){const s=Math.min(256,w,h);w=h=s}
   if(job.target==='resize'&&w>1280){h=Math.round(h*1280/w);w=1280}
+  if(job.target==='iresize'){const tw=Math.max(16,Math.min(10000,Math.round(Number(job.width)||1280)));h=Math.max(1,Math.round(h*tw/w));w=tw}
   if(job.target==='rotate'){const t=w;w=h;h=t}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
-  if(['jpg','bmp','compress','noexif'].includes(job.target)){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+  if(['jpg','bmp','compress','noexif'].includes(job.target)||(job.target==='iresize'&&job.format==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
   if(job.target==='rotate'){
     // 右回り（時計回り）に90°回転
     ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0);
@@ -187,17 +311,17 @@ async function convertImage(job){
     ctx.drawImage(bmp,-r*2,-r*2,w+r*4,h+r*4);
     ctx.filter='none';
   }else{
-    ctx.drawImage(bmp,0,0,w,h);
+    ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
   }
   if(job.target==='mono'){
     const img=ctx.getImageData(0,0,w,h),d=img.data;
     for(let i=0;i<d.length;i+=4){const g=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);d[i]=d[i+1]=d[i+2]=g}
     ctx.putImageData(img,0,0);
   }
-  const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',compress:'image/jpeg',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png'}[job.target];
+  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',compress:'image/jpeg',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,job.target==='compress'?0.55:0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix={compress:'_compressed.jpg',resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{compress:'_compressed.jpg',resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){
@@ -272,6 +396,17 @@ async function convertPdfExtract(job){
   for(const p of copied)out.addPage(p);
   const bytes=await out.save();
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_extracted.pdf'}];
+}
+
+/* PDF圧縮 (pdf-lib): メタデータ除去＋オブジェクトストリーム圧縮で再保存する。
+   画像の再圧縮は行わないため、削減率はPDFの作りによる（表示側で削減率を出す） */
+async function convertPdfCompress(job){
+  const {PDFDocument}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  doc.setTitle('');doc.setAuthor('');doc.setSubject('');doc.setKeywords([]);
+  doc.setProducer('');doc.setCreator('');
+  const bytes=await doc.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_compressed.pdf'}];
 }
 async function extractZip(job){
   const zip=await JSZip.loadAsync(job.file);
@@ -349,13 +484,20 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='ocr')return convertOcr(job);
   if(target==='merge')return convertPdfMerge(job);
   if(target==='pdfpages')return convertPdfExtract(job);
+  if(target==='pdfcompress')return convertPdfCompress(job);
+  if(target==='imggif')return convertImagesToGif(job);
+  if(target==='pdfrotate')return convertPdfRotate(job);
+  if(target==='zipmake')return convertZipCreate(job);
+  if(target==='audiovideo')return convertAudioToVideo(job);
   if(target==='denoise')return convertDenoise(job);
+  if(target==='amerge')return convertAudioMerge(job);
+  if(ext==='gif'&&target==='mp4')return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);
   if(ext==='zip')return extractZip(job);

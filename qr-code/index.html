@@ -99,7 +99,18 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .qrForm label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
 .qrForm textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;resize:vertical;min-height:84px}
 .qrPreview{width:232px;text-align:center}
-.qrPreview canvas{width:232px;height:232px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.qrPreview canvas{width:232px;height:232px;max-width:100%;border:1px solid var(--line);border-radius:14px;background:#fff}
+.qrTabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.qrTabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;color:var(--sub);font-family:inherit;font-size:14px}
+.qrTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.qrPane label{margin-top:12px}
+.qrPane label:first-child{margin-top:0}
+.qrPane input,.qrPane select{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;background:#fff}
+.qrCustom{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.qrCustom .field{display:flex;flex-direction:column;gap:6px}
+.qrCustom label{font-weight:700;font-size:13px;color:var(--sub)}
+.qrCustom input[type=color]{width:52px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:3px;cursor:pointer}
+.qrCustom select,.qrCustom input[type=file]{padding:9px 11px;border:1.5px solid var(--line);border-radius:11px;font-size:14px;font-weight:700;font-family:inherit;background:#fff}
 .framesGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
 .frameItem{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .frameItem img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0f172a}
@@ -141,7 +152,8 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-crop/">画像切り抜き</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../zip-creator/">ZIP作成</a>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
@@ -165,18 +177,82 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 <div class="wrap">
 
   <div class="toolBox">
+    <div class="qrTabs" id="qrTabs" role="tablist">
+      <button type="button" data-type="text" class="on">URL・テキスト</button>
+      <button type="button" data-type="wifi">Wi-Fi</button>
+      <button type="button" data-type="vcard">連絡先</button>
+      <button type="button" data-type="mail">メール</button>
+      <button type="button" data-type="tel">電話</button>
+      <button type="button" data-type="sms">SMS</button>
+      <button type="button" data-type="geo">位置情報</button>
+    </div>
     <div class="qrBox">
       <div class="qrForm">
-        <label for="qrText">URL・テキスト</label>
-        <textarea id="qrText" placeholder="https://example.com/">https://convert-pocket.github.io/</textarea>
+        <div class="qrPane" data-pane="text">
+          <label for="qrText">URL・テキスト</label>
+          <textarea id="qrText" placeholder="https://example.com/">https://convert-pocket.github.io/</textarea>
+        </div>
+        <div class="qrPane" data-pane="wifi" style="display:none">
+          <label for="wifiSsid">SSID（ネットワーク名）</label>
+          <input type="text" id="wifiSsid" placeholder="MyWiFi">
+          <label for="wifiPass">パスワード</label>
+          <input type="text" id="wifiPass" placeholder="password">
+          <label for="wifiEnc">暗号化方式</label>
+          <select id="wifiEnc"><option value="WPA" selected>WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">なし（オープン）</option></select>
+        </div>
+        <div class="qrPane" data-pane="vcard" style="display:none">
+          <label for="vcName">名前</label>
+          <input type="text" id="vcName" placeholder="山田 太郎">
+          <label for="vcTel">電話番号</label>
+          <input type="tel" id="vcTel" placeholder="090-0000-0000">
+          <label for="vcMail">メールアドレス</label>
+          <input type="email" id="vcMail" placeholder="taro@example.com">
+        </div>
+        <div class="qrPane" data-pane="mail" style="display:none">
+          <label for="mailAddr">宛先メールアドレス</label>
+          <input type="email" id="mailAddr" placeholder="info@example.com">
+          <label for="mailSubject">件名</label>
+          <input type="text" id="mailSubject" placeholder="お問い合わせ">
+          <label for="mailBody">本文</label>
+          <textarea id="mailBody" placeholder="本文を入力"></textarea>
+        </div>
+        <div class="qrPane" data-pane="tel" style="display:none">
+          <label for="telNum">電話番号</label>
+          <input type="tel" id="telNum" placeholder="090-0000-0000">
+        </div>
+        <div class="qrPane" data-pane="sms" style="display:none">
+          <label for="smsNum">電話番号</label>
+          <input type="tel" id="smsNum" placeholder="090-0000-0000">
+          <label for="smsBody">メッセージ</label>
+          <textarea id="smsBody" placeholder="メッセージを入力"></textarea>
+        </div>
+        <div class="qrPane" data-pane="geo" style="display:none">
+          <label for="geoLat">緯度</label>
+          <input type="text" id="geoLat" placeholder="35.681236">
+          <label for="geoLng">経度</label>
+          <input type="text" id="geoLng" placeholder="139.767125">
+        </div>
+        <div class="qrCustom">
+          <div class="field"><label for="qrFg">前景色</label><input type="color" id="qrFg" value="#000000"></div>
+          <div class="field"><label for="qrBg">背景色</label><input type="color" id="qrBg" value="#ffffff"></div>
+          <div class="field"><label for="qrSize">サイズ</label>
+            <select id="qrSize"><option value="256">256px</option><option value="512" selected>512px</option><option value="1024">1024px</option></select>
+          </div>
+          <div class="field"><label for="qrEcc">誤り訂正</label>
+            <select id="qrEcc"><option value="L">L（低）</option><option value="M" selected>M（標準）</option><option value="Q">Q（高）</option><option value="H">H（最高）</option></select>
+          </div>
+          <div class="field"><label for="qrLogo">ロゴ画像（中央）</label><input type="file" id="qrLogo" accept="image/*"></div>
+        </div>
+        <p class="status">ロゴを埋め込む場合は、読み取り精度のため誤り訂正レベルHがおすすめです。</p>
         <div class="ctl">
           <button class="btn" id="qrMake" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>QRコードを作る</button>
           <button class="btn ghost" id="qrDl" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PNGダウンロード</button>
+          <button class="btn ghost" id="qrDlSvg" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>SVGダウンロード</button>
         </div>
-        <p class="status" id="status">日本語テキストにも対応しています。長すぎる内容はQRコードに収まらない場合があります。</p>
+        <p class="status" id="status">日本語テキストにも対応しています。入力内容はサーバーに送信されません。長すぎる内容はQRコードに収まらない場合があります。</p>
       </div>
       <div class="qrPreview">
-        <canvas id="qrCanvas" width="464" height="464"></canvas>
+        <canvas id="qrCanvas" width="512" height="512"></canvas>
         <p class="status" id="qrStatus">「QRコードを作る」を押してください</p>
       </div>
     </div>
@@ -196,6 +272,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <h2>関連ツール・変換</h2>
     <p class="lead">こちらも無料・アップロード不要で使えます。</p>
     <div class="relGrid">
+      <a class="rel" href="../zip-creator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>ZIP作成（ファイルをまとめる）</a>
       <a class="rel" href="../video-compressor/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画圧縮（720p）</a>
       <a class="rel" href="../video-to-frames/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画フレーム抽出</a>
       <a class="rel" href="../pdf-merge/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>PDF結合</a>
@@ -203,7 +280,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a class="rel" href="../ocr/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>OCR（画像から文字起こし）</a>
       <a class="rel" href="../noise-removal/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>音声ノイズ除去</a>
       <a class="rel" href="../image-compressor/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>画像圧縮</a>
-      <a class="rel" href="../video-trimmer/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>動画トリミング（切り取り）</a>
       <a class="rel" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>変換ポケット トップ（全変換）</a>
     </div>
   </section>
@@ -238,6 +314,17 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
       <a href="../audio-trimmer/">音声トリミング</a>
       <a href="../image-blur/">画像ぼかし</a>
       <a href="../pdf-extract/">PDFページ抽出</a>
+      <a href="../video-rotate/">動画回転</a>
+      <a href="../audio-merge/">音声結合</a>
+      <a href="../image-resize/">画像リサイズ</a>
+      <a href="../gif-to-mp4/">GIFをMP4に変換</a>
+      <a href="../image-crop/">画像切り抜き</a>
+      <a href="../video-speed/">動画速度変更</a>
+      <a href="../pdf-compress/">PDF圧縮</a>
+      <a href="../images-to-gif/">GIFアニメーション作成</a>
+      <a href="../pdf-rotate/">PDF回転</a>
+      <a href="../zip-creator/">ZIP作成</a>
+      <a href="../audio-to-video/">音声＋画像→動画</a>
       <a href="../qr-code/">QRコード作成</a>
       <a href="../dev-tools/">開発者向けツール</a>
     </div>
@@ -292,7 +379,7 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 
 /* qrcode-generator: Kazuhiko Arase (MIT) */
-let qrLibLoaded=false,qrReady=false;
+let qrLibLoaded=false,qrReady=false,qrType='text',logoImg=null,logoDataUrl='',lastQr=null;
 async function getQrLib(){
   if(qrLibLoaded)return;
   await new Promise((resolve,reject)=>{
@@ -304,41 +391,118 @@ async function getQrLib(){
   qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
   qrLibLoaded=true;
 }
+const escWifi=s=>String(s).replace(/([\\;,:"])/g,'\\$1');
+function buildPayload(){
+  const v=id=>document.getElementById(id).value.trim();
+  if(qrType==='wifi'){
+    if(!v('wifiSsid'))return '';
+    const enc=v('wifiEnc');
+    return 'WIFI:T:'+enc+';S:'+escWifi(v('wifiSsid'))+';'+(enc==='nopass'?'':'P:'+escWifi(v('wifiPass'))+';')+';';
+  }
+  if(qrType==='vcard'){
+    if(!v('vcName')&&!v('vcTel')&&!v('vcMail'))return '';
+    return ['BEGIN:VCARD','VERSION:3.0','FN:'+v('vcName'),'TEL:'+v('vcTel'),'EMAIL:'+v('vcMail'),'END:VCARD'].join('\n');
+  }
+  if(qrType==='mail'){
+    if(!v('mailAddr'))return '';
+    const q=[];
+    if(v('mailSubject'))q.push('subject='+encodeURIComponent(v('mailSubject')));
+    if(v('mailBody'))q.push('body='+encodeURIComponent(v('mailBody')));
+    return 'mailto:'+v('mailAddr')+(q.length?'?'+q.join('&'):'');
+  }
+  if(qrType==='tel')return v('telNum')?'tel:'+v('telNum').replace(/[\s-]/g,''):'';
+  if(qrType==='sms')return v('smsNum')?'SMSTO:'+v('smsNum').replace(/[\s-]/g,'')+':'+v('smsBody'):'';
+  if(qrType==='geo')return (v('geoLat')&&v('geoLng'))?'geo:'+v('geoLat')+','+v('geoLng'):'';
+  return v('qrText');
+}
 async function makeQr(){
-  const text=$('#qrText').value.trim();
-  if(!text){toast('URLまたはテキストを入力してください');return}
+  const text=buildPayload();
+  if(!text){toast('内容を入力してください');return}
   try{
     await getQrLib();
-    const qr=qrcode(0,'M');
+    const qr=qrcode(0,$('#qrEcc').value);
     qr.addData(text);
     qr.make();
-    const n=qr.getModuleCount(),size=464,margin=16,cell=(size-margin*2)/n;
-    const c=$('#qrCanvas'),ctx=c.getContext('2d');
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
-    ctx.fillStyle='#000';
+    lastQr=qr;
+    const size=parseInt($('#qrSize').value,10);
+    const n=qr.getModuleCount(),margin=Math.round(size*0.04),cell=(size-margin*2)/n;
+    const c=$('#qrCanvas');c.width=size;c.height=size;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle=$('#qrBg').value;ctx.fillRect(0,0,size,size);
+    ctx.fillStyle=$('#qrFg').value;
     for(let r=0;r<n;r++)for(let col=0;col<n;col++)
       if(qr.isDark(r,col))ctx.fillRect(margin+col*cell,margin+r*cell,Math.ceil(cell),Math.ceil(cell));
-    qrReady=true;$('#qrDl').disabled=false;
-    $('#qrStatus').textContent='生成しました。PNGでダウンロードできます';
-    if(window.gtag)gtag('event','qr_create');
+    if(logoImg){
+      const ls=Math.round(size*0.22),pad=Math.round(size*0.015);
+      const x=(size-ls)/2,y=(size-ls)/2;
+      ctx.fillStyle=$('#qrBg').value;
+      ctx.beginPath();ctx.roundRect(x-pad,y-pad,ls+pad*2,ls+pad*2,Math.round(size*0.03));ctx.fill();
+      ctx.drawImage(logoImg,x,y,ls,ls);
+    }
+    qrReady=true;$('#qrDl').disabled=false;$('#qrDlSvg').disabled=false;
+    $('#qrStatus').textContent='生成しました。PNG / SVGでダウンロードできます';
+    if(window.gtag)gtag('event','qr_create',{qr_type:qrType});
   }catch(e){
-    qrReady=false;$('#qrDl').disabled=true;
+    qrReady=false;$('#qrDl').disabled=true;$('#qrDlSvg').disabled=true;
     $('#qrStatus').textContent='生成できませんでした。内容が長すぎる可能性があります';
     toast(e.message||'QRコードの生成に失敗しました');
   }
 }
+function makeSvg(){
+  if(!lastQr)return '';
+  const size=parseInt($('#qrSize').value,10);
+  const n=lastQr.getModuleCount(),margin=Math.round(size*0.04),cell=(size-margin*2)/n;
+  let rects='';
+  for(let r=0;r<n;r++)for(let col=0;col<n;col++)
+    if(lastQr.isDark(r,col))rects+='<rect x="'+(margin+col*cell).toFixed(2)+'" y="'+(margin+r*cell).toFixed(2)+'" width="'+cell.toFixed(2)+'" height="'+cell.toFixed(2)+'"/>';
+  let logo='';
+  if(logoDataUrl){
+    const ls=Math.round(size*0.22),pad=Math.round(size*0.015),x=(size-ls)/2,y=(size-ls)/2;
+    logo='<rect x="'+(x-pad)+'" y="'+(y-pad)+'" width="'+(ls+pad*2)+'" height="'+(ls+pad*2)+'" rx="'+Math.round(size*0.03)+'" fill="'+$('#qrBg').value+'"/>'
+      +'<image href="'+logoDataUrl+'" x="'+x+'" y="'+y+'" width="'+ls+'" height="'+ls+'"/>';
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'
+    +'<rect width="'+size+'" height="'+size+'" fill="'+$('#qrBg').value+'"/>'
+    +'<g fill="'+$('#qrFg').value+'">'+rects+'</g>'+logo+'</svg>';
+}
+document.querySelectorAll('#qrTabs button').forEach(b=>b.onclick=()=>{
+  qrType=b.dataset.type;
+  document.querySelectorAll('#qrTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.qrPane').forEach(pn=>pn.style.display=pn.dataset.pane===qrType?'':'none');
+  if(buildPayload())makeQr();
+});
+$('#qrLogo').onchange=()=>{
+  const f=$('#qrLogo').files[0];
+  if(!f){logoImg=null;logoDataUrl='';if(buildPayload())makeQr();return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    logoDataUrl=reader.result;
+    const img=new Image();
+    img.onload=()=>{logoImg=img;if($('#qrEcc').value!=='H')toast('ロゴ入りは誤り訂正Hがおすすめです');if(buildPayload())makeQr()};
+    img.src=logoDataUrl;
+  };
+  reader.readAsDataURL(f);
+};
 $('#qrMake').onclick=makeQr;
 document.addEventListener('paste',e=>{
-  if(e.target===$('#qrText'))return;
+  if(e.target.closest&&e.target.closest('.qrForm'))return;
   const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];
-  if(fs.length){toast('QRコード作成はテキスト入力専用です');return}
+  if(fs.length){toast('QRコード作成は入力フォーム専用です');return}
   const t=e.clipboardData&&e.clipboardData.getData('text');
-  if(t){e.preventDefault();$('#qrText').value=t;makeQr()}
+  if(t){e.preventDefault();$('#qrText').value=t;qrType='text';
+    document.querySelectorAll('#qrTabs button').forEach(x=>x.classList.toggle('on',x.dataset.type==='text'));
+    document.querySelectorAll('.qrPane').forEach(pn=>pn.style.display=pn.dataset.pane==='text'?'':'none');
+    makeQr()}
 });
 let qrTimer=null;
-$('#qrText').addEventListener('input',()=>{clearTimeout(qrTimer);qrTimer=setTimeout(()=>{if($('#qrText').value.trim())makeQr()},600)});
+document.querySelector('.qrForm').addEventListener('input',e=>{
+  if(e.target.id==='qrLogo')return;
+  clearTimeout(qrTimer);qrTimer=setTimeout(()=>{if(buildPayload())makeQr()},600);
+});
 $('#qrDl').onclick=()=>{if(qrReady)$('#qrCanvas').toBlob(b=>download(b,'qrcode.png'),'image/png')};
-new IntersectionObserver((es,ob)=>{if(es.some(e=>e.isIntersecting)){ob.disconnect();makeQr()}},{threshold:0.2}).observe($('#qrCanvas'));
+$('#qrDlSvg').onclick=()=>{if(qrReady)download(new Blob([makeSvg()],{type:'image/svg+xml'}),'qrcode.svg')};
+makeQr();
 </script>
+<script src="../assets/i18n.js"></script>
 </body>
 </html>
