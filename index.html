@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変換ポケット - 無料ファイル変換ツール（アップロード不要）</title>
+<meta name="description" content="画像・音声・動画・PDFをブラウザの中で変換。ファイルはサーバーにアップロードされません。回数制限なし、登録不要、無料。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M28 38h34l-8-8M72 62H38l8 8' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:28px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink)}
+.logo svg{width:34px;height:34px}
+.nav nav{display:flex;gap:20px;font-size:14px;font-weight:600}
+.nav nav a{color:var(--ink)}
+.nav .sp{flex:1}
+.badge-free{background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+.hero{background:linear-gradient(160deg,#eff6ff,#fff 70%);padding:56px 20px 40px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.3}
+.hero h1 .hl{color:var(--blue)}
+.hero p{color:var(--sub);margin:14px auto 0;max-width:640px}
+.trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.trust span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.trust svg{width:15px;height:15px;color:var(--ok)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+.drop{margin:-6px auto 0;background:var(--card);border:2.5px dashed #93c5fd;border-radius:24px;padding:44px 24px;text-align:center;transition:.15s;cursor:pointer}
+.drop.over{border-color:var(--blue);background:#eff6ff;transform:scale(1.005)}
+.drop svg{width:56px;height:56px;color:var(--blue)}
+.drop h2{font-size:22px;margin:10px 0 4px}
+.drop p{color:var(--sub);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 30px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover{background:var(--blue2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn svg{width:18px;height:18px}
+.drop .btn{margin-top:18px}
+.jobs{margin-top:22px;display:none}
+.jobs.show{display:block}
+.job{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.job .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none}
+.job .ic svg{width:22px;height:22px;color:#fff}
+.job .meta{flex:1;min-width:180px}
+.job .name{font-weight:700;word-break:break-all}
+.job .sub{color:var(--sub);font-size:13px}
+.job select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-weight:700;font-family:inherit;background:#fff}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .2s}
+.job .st{font-size:13px;font-weight:700;min-width:86px;text-align:right}
+.st.done{color:var(--ok)}.st.error{color:var(--err)}.st.working{color:var(--blue)}
+.iconbtn{background:none;border:0;cursor:pointer;color:var(--sub);padding:6px;border-radius:8px}
+.iconbtn:hover{background:var(--bg);color:var(--err)}
+.iconbtn svg{width:19px;height:19px;display:block}
+.actions{display:flex;gap:12px;justify-content:center;margin:20px 0 8px;flex-wrap:wrap}
+section{padding:52px 0 8px}
+section h2{font-size:26px;text-align:center}
+section .lead{text-align:center;color:var(--sub);margin:8px auto 28px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.pair{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px;font-weight:700}
+.pair:hover{border-color:var(--blue);box-shadow:0 6px 20px rgba(37,99,235,.12);transform:translateY(-2px)}
+.pair .fmt{background:#eff6ff;color:var(--blue2);border-radius:8px;padding:3px 10px;font-size:14px}
+.pair svg{width:17px;height:17px;color:var(--sub)}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.cat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
+.cat .ic svg{width:24px;height:24px;color:#fff}
+.cat h3{font-size:17px;margin-bottom:6px}
+.cat p{color:var(--sub);font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px 9px;font-size:12px;font-weight:700;color:var(--sub)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-align:center}
+.step .n{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center}
+.step p{color:var(--sub);font-size:14px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.feat .cat p{font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--sub);font-size:14px;margin-top:8px}
+footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:40px 20px;text-align:center;font-size:13.5px}
+footer .logo{color:#fff;justify-content:center;margin-bottom:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;transition:.25s;z-index:99;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:640px){.nav nav{display:none}.job .st{text-align:left}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="#"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
+  <nav><a href="#popular">人気の変換</a><a href="#cats">カテゴリ</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
+  <div class="sp"></div><span class="badge-free">登録不要・無料</span>
+</div></header>
+
+<div class="hero">
+  <h1>ファイル変換、<span class="hl">アップロードなし</span>で。</h1>
+  <p>画像・音声・動画・PDFを、あなたのブラウザの中で変換します。ファイルはサーバーに送られないので安全。回数制限もありません。</p>
+  <div class="trust">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>アップロードなし</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>回数・容量制限なし</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>登録不要</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>スマホ対応</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="drop" id="drop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+    <h2 id="dropTitle">ファイルをここにドロップ</h2>
+    <p>画像 / 音声 / 動画 / PDF / ZIP に対応。複数ファイルもまとめてOK</p>
+    <button class="btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>ファイルを選択</button>
+    <input type="file" id="fileInput" multiple hidden>
+  </div>
+
+  <div class="jobs" id="jobs">
+    <div id="jobList"></div>
+    <div class="actions">
+      <button class="btn" id="convertAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>すべて変換</button>
+      <button class="btn ghost" id="zipAll" disabled>ZIPでまとめてダウンロード</button>
+      <button class="btn ghost" id="clearAll">クリア</button>
+    </div>
+  </div>
+
+  <section id="popular">
+    <h2>人気の変換</h2>
+    <p class="lead">よく使われる変換ペア。クリックすると変換先がセットされます。</p>
+    <div class="grid" id="pairGrid"></div>
+  </section>
+
+  <section id="cats">
+    <h2>カテゴリ</h2>
+    <p class="lead">対応している変換の種類です。</p>
+    <div class="grid" id="catGrid"></div>
+  </section>
+
+  <section id="how">
+    <h2>使い方</h2>
+    <p class="lead">3ステップで完了します。</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>ファイルを選ぶ</h3><p>上のエリアにドラッグ＆ドロップするか、「ファイルを選択」から選びます。複数まとめてOKです。</p></div>
+      <div class="step"><div class="n">2</div><h3>変換先を選んで変換</h3><p>ファイルごとに変換先の形式を選んで「すべて変換」を押します。動画・音声は初回だけエンジンの読み込みに少し時間がかかります。</p></div>
+      <div class="step"><div class="n">3</div><h3>ダウンロード</h3><p>完了したら個別に、またはZIPでまとめてダウンロードできます。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>変換ポケットの特徴</h2>
+    <p class="lead">大手変換サイトとの違いは、処理の場所です。</p>
+    <div class="feat">
+      <div class="cat"><div class="ic" style="background:#16a34a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>ファイルが外に出ない</h3><p>変換はすべてあなたの端末の中で行われます。写真や動画がサーバーにアップロードされることはありません。</p></div>
+      <div class="cat"><div class="ic" style="background:#2563eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg></div><h3>制限なし・無料</h3><p>1日の回数制限やファイルサイズ制限はありません。アカウント登録も不要です。</p></div>
+      <div class="cat"><div class="ic" style="background:#9333ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg></div><h3>どこでも使える</h3><p>Windows・Mac・スマホのブラウザでそのまま動きます。ソフトのインストールはいりません。</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>よくある質問</h2>
+    <p class="lead"></p>
+    <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラム（Canvas / ffmpeg.wasm など）で行われ、ファイルの内容がネットワークに送られることはありません。ブラウザの開発者ツールで通信を確認できます。</p></details>
+    <details><summary>大きな動画の変換が遅いのですが</summary><p>変換はあなたの端末の性能で実行されるため、長い動画や4K動画は時間がかかります。短いクリップや音声抽出が得意です。</p></details>
+    <details><summary>WordやExcelの変換はできますか？</summary><p>現在は対応していません。画像・音声・動画・PDF・アーカイブが対象です。</p></details>
+    <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要です。</p></details>
+  </section>
+</div>
+
+<footer>
+  <a class="logo" href="#"><svg viewBox="0 0 100 100" width="30" height="30"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
+  <p>ファイルはあなたの端末の中だけで変換されます。</p>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script type="module">
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
+const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+const extOf=name=>(name.split('.').pop()||'').toLowerCase();
+const baseOf=name=>name.replace(/\.[^.]+$/,'');
+
+/* ===== 対応形式 ===== */
+const IMG_IN=['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'];
+const IMG_OUT=['png','jpg','webp','gif','bmp','ico','pdf'];
+const AUD_IN=['mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff'];
+const AUD_OUT=['mp3','wav','ogg','m4a','flac'];
+const VID_IN=['mp4','webm','mov','mkv','avi','m4v','3gp','wmv','flv','mpeg','mpg'];
+const VID_OUT=['mp4','webm','mov','gif','mp3','wav','m4a'];
+function category(ext){
+  if(IMG_IN.includes(ext))return'image';
+  if(AUD_IN.includes(ext))return'audio';
+  if(VID_IN.includes(ext))return'video';
+  if(ext==='pdf')return'pdf';
+  if(ext==='zip')return'archive';
+  return null;
+}
+function targetsFor(ext){
+  const c=category(ext);
+  if(c==='image')return IMG_OUT.filter(t=>t!==ext&&!(ext==='jpeg'&&t==='jpg'));
+  if(c==='audio')return AUD_OUT.filter(t=>t!==ext);
+  if(c==='video')return VID_OUT;
+  if(c==='pdf')return['png','jpg'];
+  if(c==='archive')return['extract'];
+  return[];
+}
+const CAT_STYLE={
+  image:{c:'#db2777',label:'画像',icon:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'},
+  audio:{c:'#9333ea',label:'音声',icon:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'},
+  video:{c:'#2563eb',label:'動画',icon:'<rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/>'},
+  pdf:{c:'#dc2626',label:'PDF',icon:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'},
+  archive:{c:'#d97706',label:'アーカイブ',icon:'<path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/>'},
+};
+
+/* ===== 人気ペア / カテゴリ表示 ===== */
+const PAIRS=[['MP4','MP3'],['HEIC','JPG'],['PNG','JPG'],['JPG','PNG'],['WebP','PNG'],['MOV','MP4'],['MP4','GIF'],['WAV','MP3'],['PDF','JPG'],['PNG','PDF'],['WebM','MP4'],['M4A','MP3']];
+$('#pairGrid').innerHTML=PAIRS.map(([a,b])=>`<div class="pair" data-target="${b.toLowerCase()}"><span class="fmt">${a}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="fmt">${b}</span></div>`).join('');
+let presetTarget=null;
+document.querySelectorAll('.pair').forEach(el=>el.onclick=()=>{
+  presetTarget=el.dataset.target;
+  $('#dropTitle').textContent=`${presetTarget.toUpperCase()} に変換するファイルをドロップ`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast(`変換先を ${presetTarget.toUpperCase()} にセットしました`);
+});
+const CATS=[
+  ['image','画像コンバーター','PNG・JPG・WebPなどの相互変換。iPhoneのHEIC写真もJPGにできます。',['PNG','JPG','WebP','GIF','BMP','ICO','HEIC']],
+  ['audio','音声コンバーター','MP3・WAV・OGG・M4A・FLACの相互変換。',AUD_OUT.map(s=>s.toUpperCase())],
+  ['video','動画コンバーター','MP4・WebM・MOVの変換、GIF作成、音声抽出（MP4→MP3）。',['MP4','WebM','MOV','GIF','MP3']],
+  ['pdf','PDFツール','PDFを画像に、画像をPDFに変換します。',['PDF→PNG','PDF→JPG','画像→PDF']],
+  ['archive','アーカイブ','ZIPの展開と、変換結果のZIP一括ダウンロード。',['ZIP']],
+];
+$('#catGrid').innerHTML=CATS.map(([k,t,d,chips])=>`<div class="cat"><div class="ic" style="background:${CAT_STYLE[k].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${CAT_STYLE[k].icon}</svg></div><h3>${t}</h3><p>${d}</p><div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div></div>`).join('');
+
+/* ===== ジョブ管理 ===== */
+let jobs=[],seq=0;
+const drop=$('#drop'),input=$('#fileInput');
+drop.onclick=e=>{if(e.target.tagName!=='INPUT')input.click()};
+input.onchange=()=>{addFiles([...input.files]);input.value=''};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste',e=>{const f=[...e.clipboardData.files];if(f.length)addFiles(f)});
+
+function addFiles(files){
+  let added=0;
+  for(const file of files){
+    const ext=extOf(file.name),cat=category(ext);
+    if(!cat){toast(`未対応の形式です: ${file.name}`);continue}
+    const targets=targetsFor(ext);
+    const target=presetTarget&&targets.includes(presetTarget)?presetTarget:targets[0];
+    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[]});
+    added++;
+  }
+  if(added)render();
+}
+function render(){
+  $('#jobs').classList.toggle('show',jobs.length>0);
+  $('#jobList').innerHTML=jobs.map(j=>{
+    const st=CAT_STYLE[j.cat];
+    const opts=targetsFor(j.ext).map(t=>`<option value="${t}" ${t===j.target?'selected':''}>${t==='extract'?'展開する':t.toUpperCase()}</option>`).join('');
+    const statusText={ready:'待機中',working:'変換中…',done:'完了',error:'エラー'}[j.status];
+    const dl=j.status==='done'?j.results.map((r,i)=>`<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${j.results.length>1?r.name:'ダウンロード'}</button>`).join(' '):'';
+    return `<div class="job">
+      <div class="ic" style="background:${st.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${st.icon}</svg></div>
+      <div class="meta"><div class="name">${j.file.name}</div><div class="sub">${st.label} ・ ${fmtSize(j.file.size)}${j.error?' ・ '+j.error:''}</div>
+      <div class="bar" style="display:${j.status==='working'?'block':'none'}"><i style="width:${Math.round(j.progress*100)}%"></i></div></div>
+      <span style="color:var(--sub);font-weight:700">→</span>
+      <select data-sel="${j.id}" ${j.status==='working'?'disabled':''}>${opts}</select>
+      <span class="st ${j.status}">${statusText}</span>
+      ${dl}
+      <button class="iconbtn" data-del="${j.id}" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-sel]').forEach(s=>s.onchange=()=>{const j=jobs.find(x=>x.id==s.dataset.sel);j.target=s.value;j.status='ready';j.results=[];render()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{jobs=jobs.filter(x=>x.id!=b.dataset.del);render()});
+  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{
+    const [id,i]=b.dataset.dl.split(':');const r=jobs.find(x=>x.id==id).results[i];
+    download(r.blob,r.name);
+  });
+  $('#zipAll').disabled=!jobs.some(j=>j.status==='done');
+}
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$('#clearAll').onclick=()=>{jobs=[];render()};
+$('#zipAll').onclick=async()=>{
+  const zip=new JSZip();
+  for(const j of jobs)for(const r of j.results)zip.file(r.name,r.blob);
+  download(await zip.generateAsync({type:'blob'}),'converted.zip');
+};
+
+/* ===== 変換エンジン ===== */
+let ffmpeg=null;
+async function getFFmpeg(onProgress){
+  if(ffmpeg)return ffmpeg;
+  toast('変換エンジンを読み込んでいます（初回のみ）…');
+  const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+  const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+  ffmpeg=new FFmpeg();
+  ffmpeg.on('progress',({progress})=>onProgress&&onProgress(Math.min(1,Math.max(0,progress))));
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+  await ffmpeg.load({
+    coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript'),
+    wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm'),
+  });
+  return ffmpeg;
+}
+async function convertMedia(job){
+  const ff=await getFFmpeg(p=>{job.progress=p;render()});
+  const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+  const inName='in.'+job.ext,outName='out.'+job.target;
+  await ff.writeFile(inName,await fetchFile(job.file));
+  const args=['-i',inName];
+  if(job.target==='gif')args.push('-vf','fps=12,scale=640:-1:flags=lanczos');
+  if(job.target==='mp3')args.push('-vn','-b:a','192k');
+  if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a','192k');
+  if(job.target==='wav')args.push('-vn');
+  if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
+  if(job.target==='webm')args.push('-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus');
+  args.push(outName);
+  const code=await ff.exec(args);
+  if(code!==0)throw new Error('変換に失敗しました');
+  const data=await ff.readFile(outName);
+  await ff.deleteFile(inName);await ff.deleteFile(outName);
+  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac'}[job.target];
+  return[{blob:new Blob([data.buffer],{type:mime}),name:baseOf(job.file.name)+'.'+job.target}];
+}
+async function loadBitmap(file){
+  if(['heic','heif'].includes(extOf(file.name))){
+    const out=await heic2any({blob:file,toType:'image/png'});
+    return createImageBitmap(Array.isArray(out)?out[0]:out);
+  }
+  return createImageBitmap(file);
+}
+async function convertImage(job){
+  const bmp=await loadBitmap(job.file);
+  if(job.target==='pdf'){
+    const {jsPDF}=window.jspdf;
+    const landscape=bmp.width>bmp.height;
+    const pdf=new jsPDF({orientation:landscape?'landscape':'portrait',unit:'px',format:[bmp.width,bmp.height],hotfix:'px_scaling'});
+    const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
+    c.getContext('2d').drawImage(bmp,0,0);
+    pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,bmp.width,bmp.height);
+    return[{blob:pdf.output('blob'),name:baseOf(job.file.name)+'.pdf'}];
+  }
+  let w=bmp.width,h=bmp.height;
+  if(job.target==='ico'){const s=Math.min(256,w,h);w=h=s}
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  if(job.target==='jpg'||job.target==='bmp'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+  ctx.drawImage(bmp,0,0,w,h);
+  const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png'}[job.target];
+  const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+  if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
+  return[{blob,name:baseOf(job.file.name)+'.'+job.target}];
+}
+async function convertPdf(job){
+  const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+  const doc=await pdfjs.getDocument({data:await job.file.arrayBuffer()}).promise;
+  const results=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const page=await doc.getPage(i);
+    const vp=page.getViewport({scale:2});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    const mime=job.target==='jpg'?'image/jpeg':'image/png';
+    const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+    results.push({blob,name:`${baseOf(job.file.name)}-${i}.${job.target}`});
+    job.progress=i/doc.numPages;render();
+  }
+  return results;
+}
+async function extractZip(job){
+  const zip=await JSZip.loadAsync(job.file);
+  const results=[];
+  for(const [path,entry] of Object.entries(zip.files)){
+    if(entry.dir)continue;
+    results.push({blob:await entry.async('blob'),name:path.split('/').pop()});
+  }
+  if(!results.length)throw new Error('ZIPの中身が空です');
+  return results;
+}
+async function convertJob(job){
+  job.status='working';job.progress=0;job.error='';render();
+  try{
+    if(job.cat==='image')job.results=await convertImage(job);
+    else if(job.cat==='pdf')job.results=await convertPdf(job);
+    else if(job.cat==='archive')job.results=await extractZip(job);
+    else job.results=await convertMedia(job);
+    job.status='done';job.progress=1;
+  }catch(e){
+    job.status='error';job.error=e.message||'変換に失敗しました';
+  }
+  render();
+}
+$('#convertAll').onclick=async()=>{
+  const btn=$('#convertAll');btn.disabled=true;
+  for(const job of jobs)if(job.status!=='done')await convertJob(job);
+  btn.disabled=false;
+  const ok=jobs.filter(j=>j.status==='done').length;
+  toast(`変換完了: ${ok} / ${jobs.length} 件`);
+};
+render();
+</script>
+</body>
+</html>
