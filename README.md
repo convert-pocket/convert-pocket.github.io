@@ -8,9 +8,9 @@
 ## 構成
 
 - `index.html` — トップページ（変換ジョブ、人気の変換、検索、カテゴリ）
-- `*.html` — 変換ペア・専用ツールの個別ページ（例: `mp4-to-mp3.html`, `video-compressor.html`）
-- `engine.js` — 個別ページ共通の変換エンジン
-- `dev-tools.html` — 開発者向けツール（JSON整形、Base64、ハッシュ、UUID等）
+- `<slug>/index.html` — 変換ペア・専用ツールの個別ページ（例: `mp4-to-mp3/` → https://convert-pocket.github.io/mp4-to-mp3/ 、`video-compressor/`）
+- `assets/engine.js` — 個別ページ共通の変換エンジン
+- `dev-tools/index.html` — 開発者向けツール（JSON整形、画像Base64、ハッシュ、UUID等）
 - `terms.html` / `privacy.html` / `licenses.html` — 規約・プライバシー・ライセンス表記
 - `sitemap.xml` / `robots.txt` — SEO用
 - `tools/generate-pages.mjs` — 個別ページ生成スクリプト（`node tools/generate-pages.mjs` で再生成）

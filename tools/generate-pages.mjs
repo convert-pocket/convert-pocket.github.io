@@ -3,8 +3,8 @@
    使い方: node tools/generate-pages.mjs
    テンプレート1つ＋ペア定義から、変換ごとの個別ページHTMLを生成する。
    生成一覧は tools/pages.json に出力（sitemap更新用）。
-   文章・デザインはすべて自作。変換エンジンは ../engine.js を共通利用。 */
-import {writeFileSync} from 'node:fs';
+   文章・デザインはすべて自作。変換エンジンは ../assets/engine.js を共通利用。 */
+import {writeFileSync,mkdirSync,rmSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -238,6 +238,10 @@ function wireDrop(dropEl,inputEl,onFiles){
   ['dragover','dragenter'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('over')}));
   ['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove('over')}));
   dropEl.addEventListener('drop',e=>onFiles([...e.dataTransfer.files]));
+  document.addEventListener('paste',e=>{
+    const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];
+    if(fs.length){e.preventDefault();onFiles(fs)}
+  });
 }
 `;
 
@@ -246,7 +250,7 @@ function pairBody(p){
   <div class="toolBox">
     <div class="drop" id="drop">${ICONS.upload}
       <h2 id="dropTitle">${esc(fromLabel(p))} ファイルをここにドロップ</h2>
-      <p>複数ファイルもまとめてOK。ファイルはアップロードされません</p>
+      <p>複数ファイルもまとめてOK。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
       <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
       <input type="file" id="fileInput" accept="${p.from.map(e=>'.'+e).join(',')}" multiple hidden>
     </div>
@@ -266,7 +270,7 @@ function pairScript(p){
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
 ${p.cat==='image'?'<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>\n<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"><\/script>':''}
 <script type="module">
-import {convertFile} from './engine.js';
+import {convertFile} from '../assets/engine.js';
 ${COMMON_JS}
 const FROM=${JSON.stringify(p.from)},TARGET=${JSON.stringify(p.target)};
 let files=[],results=[];
@@ -327,7 +331,7 @@ function specialBody(p){
   <div class="toolBox">
     <div class="drop" id="drop">${ICONS.upload}
       <h2 id="dropTitle">動画ファイルをここにドロップ</h2>
-      <p>MP4 / MOV / WebM / MKV などに対応。動画はアップロードされません</p>
+      <p>MP4 / MOV / WebM / MKV などに対応。Ctrl+Vで貼り付けもできます。動画はアップロードされません</p>
       <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
       <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v" hidden>
     </div>
@@ -349,7 +353,7 @@ function specialBody(p){
   <div class="toolBox">
     <div class="drop" id="drop">${ICONS.upload}
       <h2 id="dropTitle">動画ファイルをここにドロップ</h2>
-      <p>ブラウザで再生できる MP4 / WebM / MOV に対応（MKVなどは先にMP4へ変換してください）</p>
+      <p>ブラウザで再生できる MP4 / WebM / MOV に対応。Ctrl+Vで貼り付けもできます（MKVなどは先にMP4へ変換してください）</p>
       <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
       <input type="file" id="fileInput" accept="video/*,.mp4,.webm,.mov,.m4v" hidden>
     </div>
@@ -373,7 +377,7 @@ function specialBody(p){
   <div class="toolBox">
     <div class="drop" id="drop">${ICONS.upload}
       <h2 id="dropTitle">PDFファイルをここにドロップ</h2>
-      <p>複数まとめてOK。上下ボタンで順番を変えられます</p>
+      <p>複数まとめてOK。Ctrl+Vで貼り付けもできます。上下ボタンで順番を変えられます</p>
       <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
       <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>
     </div>
@@ -410,11 +414,13 @@ function specialScript(p){
   if(p.tool==='pair')return pairScript(p);
   if(p.tool==='compressor')return `
 <script type="module">
-import {convertFile} from './engine.js';
+import {convertFile} from '../assets/engine.js';
 ${COMMON_JS}
 let file=null;
 wireDrop($('#drop'),$('#fileInput'),fs=>{
   if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(!['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp'].includes(ext)&&!fs[0].type.startsWith('video/')){toast('対応していない形式です: '+fs[0].name);return}
   file=fs[0];
   $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
   $('#go').disabled=false;
@@ -451,6 +457,8 @@ const FRAMES_MAX=300;
 let file=null,framesResults=[];
 wireDrop($('#drop'),$('#fileInput'),fs=>{
   if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(!['mp4','webm','mov','m4v'].includes(ext)&&!fs[0].type.startsWith('video/')){toast('対応していない形式です: '+fs[0].name);return}
   file=fs[0];
   $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
   $('#go').disabled=false;
@@ -521,7 +529,7 @@ $('#zipAll').onclick=async()=>{
 <\/script>`;
   if(p.tool==='merge')return `
 <script type="module">
-import {convertFile} from './engine.js';
+import {convertFile} from '../assets/engine.js';
 ${COMMON_JS}
 let files=[];
 wireDrop($('#drop'),$('#fileInput'),fs=>{
@@ -604,6 +612,13 @@ async function makeQr(){
   }
 }
 $('#qrMake').onclick=makeQr;
+document.addEventListener('paste',e=>{
+  if(e.target===$('#qrText'))return;
+  const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];
+  if(fs.length){toast('QRコード作成はテキスト入力専用です');return}
+  const t=e.clipboardData&&e.clipboardData.getData('text');
+  if(t){e.preventDefault();$('#qrText').value=t;makeQr()}
+});
 let qrTimer=null;
 $('#qrText').addEventListener('input',()=>{clearTimeout(qrTimer);qrTimer=setTimeout(()=>{if($('#qrText').value.trim())makeQr()},600)});
 $('#qrDl').onclick=()=>{if(qrReady)$('#qrCanvas').toBlob(b=>download(b,'qrcode.png'),'image/png')};
@@ -613,12 +628,12 @@ new IntersectionObserver((es,ob)=>{if(es.some(e=>e.isIntersecting)){ob.disconnec
 }
 
 function renderPage(p){
-  const url=`${SITE}/${p.slug}.html`;
+  const url=`${SITE}/${p.slug}/`;
   const title=`${p.title} - 無料・アップロード不要 | 変換ポケット`;
   const desc=pageDesc(p);
   const body=p.kind==='special'?specialBody(p):pairBody(p);
   const script=p.kind==='special'?specialScript(p):pairScript(p);
-  const rel=related(p).map(r=>`      <a class="rel" href="${r.slug}.html">${ICONS.arrow}${esc(r.title)}</a>`).join('\n');
+  const rel=related(p).map(r=>`      <a class="rel" href="../${r.slug}/">${ICONS.arrow}${esc(r.title)}</a>`).join('\n');
   const faq=faqs(p).map(([q,a])=>`    <details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n');
   const ld=JSON.stringify({'@context':'https://schema.org','@type':'WebApplication',name:'変換ポケット '+p.title,url,applicationCategory:'UtilitiesApplication',operatingSystem:'Web',inLanguage:'ja',offers:{'@type':'Offer',price:'0',priceCurrency:'JPY'},description:desc});
   return `<!DOCTYPE html>
@@ -647,9 +662,9 @@ gtag('js',new Date());gtag('config','${GA}');
 </head>
 <body>
 <header><div class="nav">
-  <a class="logo" href="index.html"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="video-compressor.html">動画圧縮</a><a href="video-to-frames.html">フレーム抽出</a><a href="mp4-to-mp3.html">MP4 → MP3</a><a href="mp4-to-gif.html">MP4 → GIF</a><a href="mov-to-mp4.html">MOV → MP4</a><a href="webm-to-mp4.html">WebM → MP4</a><a href="mp4-to-webm.html">MP4 → WebM</a><a href="avi-to-mp4.html">AVI → MP4</a></div><div><h4>画像</h4><a href="background-removal.html">背景透過</a><a href="ocr.html">OCR（文字起こし）</a><a href="image-compressor.html">画像圧縮</a><a href="heic-to-jpg.html">HEIC → JPG</a><a href="png-to-jpg.html">PNG → JPG</a><a href="jpg-to-png.html">JPG → PNG</a><a href="png-to-webp.html">PNG → WebP</a><a href="jpg-to-webp.html">JPG → WebP</a><a href="webp-to-png.html">WebP → PNG</a><a href="webp-to-jpg.html">WebP → JPG</a></div><div><h4>音声</h4><a href="noise-removal.html">音声ノイズ除去</a><a href="mp3-to-wav.html">MP3 → WAV</a><a href="wav-to-mp3.html">WAV → MP3</a><a href="m4a-to-mp3.html">M4A → MP3</a><a href="flac-to-mp3.html">FLAC → MP3</a><a href="mp3-to-m4a.html">MP3 → M4A</a><a href="mov-to-mp3.html">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="pdf-merge.html">PDF結合</a><a href="image-to-pdf.html">画像 → PDF</a><a href="pdf-to-png.html">PDF → PNG</a><a href="pdf-to-jpg.html">PDF → JPG</a><a href="qr-code.html">QRコード作成</a></div><div><h4>開発者向け</h4><a href="dev-tools.html">開発者向けツール</a></div></div></div>
-  <nav><a href="index.html">トップ</a></nav>
+  <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
 <script>
@@ -687,7 +702,7 @@ ${body}
     <p class="lead">こちらも無料・アップロード不要で使えます。</p>
     <div class="relGrid">
 ${rel}
-      <a class="rel" href="index.html">${ICONS.arrow}変換ポケット トップ（全変換）</a>
+      <a class="rel" href="../">${ICONS.arrow}変換ポケット トップ（全変換）</a>
     </div>
   </section>
 
@@ -701,45 +716,45 @@ ${faq}
 <footer>
   <div class="footGrid">
     <div class="footBrand">
-      <a class="logo" href="index.html"><svg viewBox="0 0 100 100" width="30" height="30"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
+      <a class="logo" href="../"><svg viewBox="0 0 100 100" width="30" height="30"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
       <p>画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。</p>
       <p>サポートへのお問い合わせ: <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></p>
     </div>
     <div class="footCol">
       <h4>プロダクト</h4>
-      <a href="video-to-frames.html">動画フレーム抽出</a>
-      <a href="video-compressor.html">動画圧縮</a>
-      <a href="mp4-to-gif.html">動画をGIFに変換</a>
-      <a href="mp4-to-mp3.html">動画をMP3に変換</a>
-      <a href="noise-removal.html">音声ノイズ除去</a>
-      <a href="background-removal.html">背景透過</a>
-      <a href="ocr.html">OCR（文字起こし）</a>
-      <a href="pdf-merge.html">PDF結合</a>
-      <a href="qr-code.html">QRコード作成</a>
-      <a href="dev-tools.html">開発者向けツール</a>
+      <a href="../video-to-frames/">動画フレーム抽出</a>
+      <a href="../video-compressor/">動画圧縮</a>
+      <a href="../mp4-to-gif/">動画をGIFに変換</a>
+      <a href="../mp4-to-mp3/">動画をMP3に変換</a>
+      <a href="../noise-removal/">音声ノイズ除去</a>
+      <a href="../background-removal/">背景透過</a>
+      <a href="../ocr/">OCR（文字起こし）</a>
+      <a href="../pdf-merge/">PDF結合</a>
+      <a href="../qr-code/">QRコード作成</a>
+      <a href="../dev-tools/">開発者向けツール</a>
     </div>
     <div class="footCol">
       <h4>人気の変換</h4>
-      <a href="heic-to-jpg.html">HEICをJPGに変換</a>
-      <a href="png-to-jpg.html">PNGをJPGに変換</a>
-      <a href="jpg-to-png.html">JPGをPNGに変換</a>
-      <a href="image-to-pdf.html">画像をPDFに変換</a>
-      <a href="pdf-to-png.html">PDFをPNGに変換</a>
-      <a href="mov-to-mp4.html">MOVをMP4に変換</a>
-      <a href="image-compressor.html">画像圧縮</a>
+      <a href="../heic-to-jpg/">HEICをJPGに変換</a>
+      <a href="../png-to-jpg/">PNGをJPGに変換</a>
+      <a href="../jpg-to-png/">JPGをPNGに変換</a>
+      <a href="../image-to-pdf/">画像をPDFに変換</a>
+      <a href="../pdf-to-png/">PDFをPNGに変換</a>
+      <a href="../mov-to-mp4/">MOVをMP4に変換</a>
+      <a href="../image-compressor/">画像圧縮</a>
     </div>
     <div class="footCol">
       <h4>私たちについて</h4>
-      <a href="terms.html">利用規約</a>
-      <a href="privacy.html">プライバシーポリシー</a>
-      <a href="licenses.html">オープンソースライセンス</a>
+      <a href="../terms.html">利用規約</a>
+      <a href="../privacy.html">プライバシーポリシー</a>
+      <a href="../licenses.html">オープンソースライセンス</a>
       <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせ</a>
     </div>
   </div>
   <div class="footBottom"><span>© 2026 変換ポケット</span><a href="https://github.com/convert-pocket/convert-pocket.github.io" target="_blank" rel="noopener" style="color:#cbd5e1;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><span>バージョン: v1.1.0</span></div>
 </footer>
 <div id="cookieBar" role="region" aria-label="Cookieに関するお知らせ">
-  <span>当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</span>
+  <span>当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは<a href="../privacy.html">プライバシーポリシー</a>をご覧ください。</span>
   <button id="cookieOk" type="button">OK</button>
 </div>
 <script>
@@ -754,8 +769,10 @@ ${script}
 
 const manifest=[];
 for(const p of PAGES){
-  writeFileSync(join(ROOT,p.slug+'.html'),renderPage(p));
-  manifest.push({slug:p.slug,path:p.slug+'.html',url:`${SITE}/${p.slug}.html`,title:p.title,kind:p.kind});
+  mkdirSync(join(ROOT,p.slug),{recursive:true});
+  writeFileSync(join(ROOT,p.slug,'index.html'),renderPage(p));
+  rmSync(join(ROOT,p.slug+'.html'),{force:true});
+  manifest.push({slug:p.slug,path:p.slug+'/index.html',url:`${SITE}/${p.slug}/`,title:p.title,kind:p.kind});
 }
 writeFileSync(join(ROOT,'tools','pages.json'),JSON.stringify(manifest,null,2)+'\n');
 console.log(`generated ${manifest.length} pages`);
