@@ -63,6 +63,18 @@ section .lead{text-align:center;color:var(--sub);margin:8px auto 28px;max-width:
 .pair:hover{border-color:var(--blue);box-shadow:0 6px 20px rgba(37,99,235,.12);transform:translateY(-2px)}
 .pair .fmt{background:#eff6ff;color:var(--blue2);border-radius:8px;padding:3px 10px;font-size:14px}
 .pair svg{width:17px;height:17px;color:var(--sub)}
+.selector{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.selTabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.selTabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:var(--sub)}
+.selTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.selRow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.selField{flex:1;min-width:150px}
+.selField label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.selField select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-weight:700;background:#fff;color:inherit}
+.selArrow{padding-bottom:12px;color:var(--blue)}
+.selArrow svg{width:26px;height:26px;display:block}
+#selGo{padding:13px 26px}
+.selNote{margin:14px 0 0;color:var(--sub);font-size:13.5px}
 .cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 .cat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
 .cat .ic svg{width:24px;height:24px;color:#fff}
@@ -93,7 +105,7 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 <body>
 <header><div class="nav">
   <a class="logo" href="#"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <nav><a href="#popular">人気の変換</a><a href="#cats">カテゴリ</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
+  <nav><a href="#selector">変換を選ぶ</a><a href="#popular">人気の変換</a><a href="#cats">カテゴリ</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
 
@@ -125,6 +137,21 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
       <button class="btn ghost" id="clearAll">クリア</button>
     </div>
   </div>
+
+  <section id="selector">
+    <h2>変換の種類を選ぶ</h2>
+    <p class="lead">変換元と変換先を選ぶと、ドロップエリアがその変換専用になります。</p>
+    <div class="selector">
+      <div class="selTabs" id="selTabs"></div>
+      <div class="selRow">
+        <div class="selField"><label for="selFrom">変換元</label><select id="selFrom"></select></div>
+        <div class="selArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="selField"><label for="selTo">変換先</label><select id="selTo"></select></div>
+        <button class="btn" id="selGo" type="button">この変換で始める</button>
+      </div>
+      <p class="selNote" id="selNote"></p>
+    </div>
+  </section>
 
   <section id="popular">
     <h2>人気の変換</h2>
@@ -238,6 +265,28 @@ document.querySelectorAll('.pair').forEach(el=>el.onclick=()=>{
   window.scrollTo({top:0,behavior:'smooth'});
   toast(presetTarget==='denoise'?'変換先をノイズ除去にセットしました':`変換先を ${presetTarget.toUpperCase()} にセットしました`);
 });
+/* ===== 変換の種類セレクター ===== */
+const SEL_CATS=[['all','すべて'],['image','画像'],['audio','音声'],['video','動画'],['pdf','PDF'],['archive','アーカイブ']];
+const SEL_FROM={image:IMG_IN,audio:AUD_IN,video:VID_IN,pdf:['pdf'],archive:['zip']};
+let selCat='all';
+function selFromList(){return selCat==='all'?[...IMG_IN,...AUD_IN,...VID_IN,'pdf','zip']:SEL_FROM[selCat]}
+function selLabel(t){return t==='denoise'?'ノイズ除去（音声→MP3）':t==='extract'?'展開する':t.toUpperCase()}
+function renderSelTabs(){$('#selTabs').innerHTML=SEL_CATS.map(([k,l])=>`<button type="button" data-cat="${k}" class="${k===selCat?'on':''}">${l}</button>`).join('');
+  document.querySelectorAll('#selTabs button').forEach(b=>b.onclick=()=>{selCat=b.dataset.cat;renderSelTabs();renderSelFrom()});}
+function renderSelFrom(){const list=selFromList();$('#selFrom').innerHTML=list.map(e=>`<option value="${e}">${e.toUpperCase()}</option>`).join('');renderSelTo();}
+function renderSelTo(){const from=$('#selFrom').value;const ts=targetsFor(from).filter(t=>t!==from);
+  $('#selTo').innerHTML=ts.map(t=>`<option value="${t}">${selLabel(t)}</option>`).join('');
+  $('#selNote').textContent=`${from.toUpperCase()} ファイルを ${ts.map(selLabel).join(' / ')} に変換できます。`;}
+$('#selFrom').onchange=renderSelTo;
+$('#selGo').onclick=()=>{
+  const from=$('#selFrom').value,to=$('#selTo').value;
+  presetTarget=to;
+  $('#dropTitle').textContent=to==='denoise'?`ノイズ除去する ${from.toUpperCase()} ファイルをドロップ`:`${from.toUpperCase()} → ${selLabel(to)} に変換するファイルをドロップ`;
+  $('#fileInput').accept='.'+from;
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast(`${from.toUpperCase()} → ${selLabel(to)} をセットしました。ファイルを選んでください`);
+};
+renderSelTabs();renderSelFrom();
 const CATS=[
   ['image','画像コンバーター','PNG・JPG・WebPなどの相互変換。iPhoneのHEIC写真もJPGにできます。',['PNG','JPG','WebP','GIF','BMP','ICO','HEIC']],
   ['audio','音声コンバーター','MP3・WAV・OGG・M4A・FLACの相互変換。',AUD_OUT.map(s=>s.toUpperCase())],
