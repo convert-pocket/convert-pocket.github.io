@@ -105,7 +105,11 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .frameItem .fi{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--sub)}
 .frameItem button{background:none;border:0;cursor:pointer;color:var(--blue);padding:4px;border-radius:7px}
 .frameItem button svg{width:17px;height:17px;display:block}
-@media(max-width:640px){.nav nav{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
+.ghLink{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;font-weight:700;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.ghLink:hover{border-color:var(--blue);color:var(--blue)}
+.ghLink svg{width:18px;height:18px}
+.footCol a .ghIco{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
+@media(max-width:640px){.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
 </style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
@@ -118,7 +122,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <header><div class="nav">
   <a class="logo" href="index.html"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
   <nav><a href="index.html">トップ</a><a href="video-compressor.html">動画圧縮</a><a href="video-to-frames.html">フレーム抽出</a><a href="pdf-merge.html">PDF結合</a><a href="qr-code.html">QRコード</a></nav>
-  <div class="sp"></div><span class="badge-free">登録不要・無料</span>
+  <div class="sp"></div><a class="ghLink" href="https://github.com/convert-pocket/convert-pocket.github.io" target="_blank" rel="noopener" title="GitHubでソースを見る" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a><span class="badge-free">登録不要・無料</span>
 </div></header>
 
 <div class="hero">
@@ -190,7 +194,6 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
     <details><summary>対応形式は？</summary><p>ブラウザで再生できるMP4・WebM・MOVに対応しています。MKVなどは先にMP4へ変換してください。長尺動画では最大300枚に自動調整されます。</p></details>
     <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラムで行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
-    <details><summary>他の形式の変換もできますか？</summary><p>トップページの変換ポケットでは、画像・音声・動画・PDFのさまざまな変換に対応しています。</p></details>
   </section>
 </div>
 
@@ -212,6 +215,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
       <a href="ocr.html">OCR（文字起こし）</a>
       <a href="pdf-merge.html">PDF結合</a>
       <a href="qr-code.html">QRコード作成</a>
+      <a href="dev-tools.html">開発者向けツール</a>
     </div>
     <div class="footCol">
       <h4>人気の変換</h4>
@@ -229,6 +233,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
       <a href="privacy.html">プライバシーポリシー</a>
       <a href="licenses.html">オープンソースライセンス</a>
       <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせ</a>
+      <a href="https://github.com/convert-pocket/convert-pocket.github.io" target="_blank" rel="noopener"><svg class="ghIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub（ソースコード）</a>
     </div>
   </div>
   <div class="footBottom"><span>© 2026 変換ポケット</span><span>バージョン: v1.1.0</span></div>
