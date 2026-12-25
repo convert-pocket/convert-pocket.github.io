@@ -389,6 +389,7 @@ const $=s=>document.querySelector(s);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)};
 const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function appendDriveBtn(row,r){if(window.CPCloudSave&&CPCloudSave.enabled())row.appendChild(CPCloudSave.makeDriveButton(()=>({blob:r.blob,name:r.name})))}
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
@@ -526,7 +527,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfblank'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
@@ -534,6 +535,8 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   btn.disabled=false;
 };
 </script>
+<script src="../assets/cloud-save-config.js"></script>
+<script src="../assets/cloud-save.js"></script>
 <script src="../assets/cp-ui.js"></script>
 <script src="../assets/i18n.js"></script>
 </body>
