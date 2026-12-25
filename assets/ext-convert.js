@@ -9,6 +9,7 @@
    - SheetJS Community Edition (Apache-2.0) https://sheetjs.com
    - fonteditor-core (MIT) https://github.com/kekee000/fonteditor-core
    - html2canvas (MIT) https://github.com/niklasvh/html2canvas
+   - seek-bzip (MIT) / xz-decompress (MIT) / woff2-encoder (MIT, Google woff2のWASMビルド)
    - JSZip (MIT) はページ側で読み込み済みのものを使う */
 (function(){
 'use strict';
@@ -178,7 +179,10 @@ async function decodeImage(file){
   if(ext==='tiff'||ext==='tif')return decodeTiff(file);
   if(ext==='tga')return decodeTga(file);
   if(['ppm','pgm','pbm'].includes(ext))return decodePnm(file,ext);
-  if(ext==='ico')return decodeIco(file);
+  if(ext==='ico'||ext==='cur')return decodeIco(file);
+  if(ext==='dds')return decodeDds(file);
+  if(ext==='pcx')return decodePcx(file);
+  if(ext==='wbmp')return decodeWbmp(file);
   throw new Error('未対応の画像形式です');
 }
 
@@ -209,6 +213,25 @@ async function extractArchive(file){
     const files=parseTar(bytes);
     if(!files.length)throw new Error('TARの中身が空です');
     return files;
+  }
+  if(ext==='bz2'||ext==='xz'||/\.tar\.(bz2|xz)$/i.test(file.name)){
+    let un;
+    if(ext==='bz2'||/\.bz2$/i.test(file.name)){
+      const mod=await import('https://cdn.jsdelivr.net/npm/seek-bzip@2.0.0/+esm');
+      const Bunzip=mod.Bunzip||(mod.default&&mod.default.Bunzip)||mod.default;
+      un=new Uint8Array(Bunzip.decode(bytes));
+    }else{
+      const mod=await import('https://cdn.jsdelivr.net/npm/xz-decompress@0.2.3/+esm');
+      const XzReadableStream=(mod.default&&mod.default.XzReadableStream)||mod.XzReadableStream;
+      const stream=new XzReadableStream(new Blob([bytes]).stream());
+      un=new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    if(/\.tar\.(bz2|xz)$/i.test(file.name)){
+      const files=parseTar(un);
+      if(!files.length)throw new Error('アーカイブの中身が空です');
+      return files;
+    }
+    return[{name:baseOf(file.name)||'extracted',blob:new Blob([un])}];
   }
   await loadScript(CDN.fflate);
   const un=window.fflate.gunzipSync(bytes);
@@ -436,6 +459,7 @@ async function convertDoc(job){
       });
       return[{blob:new Blob([JSON.stringify(objs,null,2)],{type:'application/json'}),name:base+'.json'}];
     }
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(rows.map(r=>r.join('\t')).join('\n'),base),name:base+'.pdf'}]}
     await loadScript(CDN.xlsx);
     const ws=window.XLSX.utils.aoa_to_sheet(rows);
     const wb=window.XLSX.utils.book_new();
@@ -489,6 +513,7 @@ async function convertDoc(job){
     if(!parts.length)throw new Error('EPUBの本文を読み取れませんでした');
     if(target==='html')
       return[{blob:new Blob([htmlDoc(base,parts.join('\n<hr>\n'))],{type:'text/html'}),name:base+'.html'}];
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(parts.join('\n\n'),base),name:base+'.pdf'}]}
     return[{blob:new Blob([parts.join('\n\n')],{type:'text/plain'}),name:base+'.txt'}];
   }
   if(ext==='odt'){
@@ -504,12 +529,40 @@ async function convertDoc(job){
     if(target==='pdf')return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}];
     return[{blob:new Blob([text],{type:'text/plain'}),name:base+'.txt'}];
   }
-  throw new Error('未対応の文書形式です');
+  return convertDocExtra(job);
 }
 
 /* ===== フォント変換（fonteditor-core） ===== */
 async function convertFont(job){
   const ext=extOf(job.file.name),target=job.target,base=baseOf(job.file.name);
+  if(ext==='woff2'||target==='woff2'){
+    const mod=await import('https://cdn.jsdelivr.net/npm/woff2-encoder@2.0.0/+esm');
+    const wawoff=mod.default||mod;
+    const buf=new Uint8Array(await job.file.arrayBuffer());
+    if(target==='woff2'){
+      let sfnt=buf;
+      if(ext==='woff'){
+        // WOFF→SFNTはfonteditor-core経由
+        const fe=await import('https://cdn.jsdelivr.net/npm/fonteditor-core@2.6.3/+esm');
+        const Font=fe.Font||(fe.default&&fe.default.Font);
+        const f=Font.create(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),{type:'woff'});
+        const out=f.write({type:'ttf'});
+        sfnt=out instanceof ArrayBuffer?new Uint8Array(out):new Uint8Array(out.buffer||out);
+      }
+      const comp=await wawoff.compress(sfnt);
+      return[{blob:new Blob([comp],{type:'font/woff2'}),name:base+'.woff2'}];
+    }
+    const dec=await wawoff.decompress(buf);
+    const sfnt=dec instanceof Uint8Array?dec:new Uint8Array(dec);
+    if(target==='ttf'||target==='otf')
+      return[{blob:new Blob([sfnt],{type:target==='ttf'?'font/ttf':'font/otf'}),name:base+'.'+target}];
+    const fe=await import('https://cdn.jsdelivr.net/npm/fonteditor-core@2.6.3/+esm');
+    const Font=fe.Font||(fe.default&&fe.default.Font);
+    const f=Font.create(sfnt.buffer.slice(sfnt.byteOffset,sfnt.byteOffset+sfnt.byteLength),{type:'ttf'});
+    const out=f.write({type:target});
+    const bytes=out instanceof ArrayBuffer?new Uint8Array(out):new Uint8Array(out.buffer||out);
+    return[{blob:new Blob([bytes],{type:'font/woff'}),name:base+'.'+target}];
+  }
   const mod=await import('https://cdn.jsdelivr.net/npm/fonteditor-core@2.6.3/+esm');
   const Font=mod.Font||(mod.default&&mod.default.Font);
   if(!Font)throw new Error('フォントライブラリの読み込みに失敗しました');
@@ -521,6 +574,320 @@ async function convertFont(job){
   return[{blob:new Blob([bytes],{type:mime}),name:base+'.'+target}];
 }
 
-window.CPExt={decodeImage,extractArchive,createTarGz,convertDoc,convertFont,
-  IMAGE_EXTS:['tiff','tif','tga','ppm','pgm','pbm','ico']};
+
+/* ===== 追加画像デコード（DDS/PCX/CUR/WBMP）・TIFF/ICOエンコード ===== */
+async function decodeDds(file){
+  const b=new Uint8Array(await file.arrayBuffer());
+  if(b.length<128||String.fromCharCode(b[0],b[1],b[2],b[3])!=='DDS ')throw new Error('DDSを読み取れませんでした');
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const h=dv.getUint32(12,true),w=dv.getUint32(16,true);
+  const pfFlags=dv.getUint32(80,true);
+  const fourCC=String.fromCharCode(b[84],b[85],b[86],b[87]);
+  if(!w||!h||w>16384||h>16384)throw new Error('DDSの寸法が不正です');
+  const rgba=new Uint8ClampedArray(w*h*4);
+  if(pfFlags&0x4){ // DDPF_FOURCC
+    const blockSize=fourCC==='DXT1'?8:16;
+    if(!['DXT1','DXT3','DXT5'].includes(fourCC))throw new Error('未対応のDDS圧縮形式です（'+fourCC+'）');
+    const expand565=v=>[((v>>11)&31)*255/31,((v>>5)&63)*255/63,(v&31)*255/31];
+    let p=128;
+    for(let by=0;by<h;by+=4)for(let bx=0;bx<w;bx+=4){
+      let alphas=new Array(16).fill(255);
+      if(fourCC==='DXT3'){
+        for(let i=0;i<16;i++){const byte=b[p+(i>>1)];alphas[i]=((i&1)?(byte>>4):(byte&15))*17}
+        p+=8;
+      }else if(fourCC==='DXT5'){
+        const a0=b[p],a1=b[p+1];const table=[a0,a1];
+        if(a0>a1)for(let i=1;i<7;i++)table.push(Math.round(((7-i)*a0+i*a1)/7));
+        else{for(let i=1;i<5;i++)table.push(Math.round(((5-i)*a0+i*a1)/5));table.push(0,255)}
+        let bits=0n;for(let i=0;i<6;i++)bits|=BigInt(b[p+2+i])<<BigInt(8*i);
+        for(let i=0;i<16;i++)alphas[i]=table[Number((bits>>BigInt(3*i))&7n)];
+        p+=8;
+      }
+      const c0=dv.getUint16(p,true),c1=dv.getUint16(p+2,true);
+      const col0=expand565(c0),col1=expand565(c1);
+      const cols=[col0,col1];
+      if(c0>c1||fourCC!=='DXT1')cols.push(col0.map((v,i)=>Math.round((2*v+col1[i])/3)),col0.map((v,i)=>Math.round((v+2*col1[i])/3)));
+      else cols.push(col0.map((v,i)=>Math.round((v+col1[i])/2)),[0,0,0]);
+      const idx=dv.getUint32(p+4,true);
+      for(let i=0;i<16;i++){
+        const x=bx+(i&3),y=by+(i>>2);
+        if(x>=w||y>=h)continue;
+        const sel=(idx>>(2*i))&3;
+        const a=(fourCC==='DXT1'&&c0<=c1&&sel===3)?0:alphas[i];
+        rgba.set([cols[sel][0],cols[sel][1],cols[sel][2],a],(y*w+x)*4);
+      }
+      p+=8;
+    }
+    return canvasFromRGBA(w,h,rgba);
+  }
+  // 非圧縮RGB/RGBA
+  const bitCount=dv.getUint32(88,true);
+  const masks=[dv.getUint32(92,true),dv.getUint32(96,true),dv.getUint32(100,true),dv.getUint32(104,true)];
+  if(![24,32].includes(bitCount))throw new Error('未対応のDDSビット深度です');
+  const shift=m=>{let s=0;m=m>>>0;while(m&&!(m&1)){m>>>=1;s++}return s};
+  const bits=m=>{let n=0;m=m>>>0;while(m){n+=m&1;m>>>=1}return n};
+  const pxBytes=bitCount/8;
+  for(let i=0;i<w*h;i++){
+    const o=128+i*pxBytes;
+    let v=0;for(let k=0;k<pxBytes;k++)v|=b[o+k]<<(8*k);
+    const ch=m=>m?Math.round(((v&m)>>>shift(m))*255/((1<<bits(m))-1)):255;
+    rgba.set([ch(masks[0]),ch(masks[1]),ch(masks[2]),masks[3]?ch(masks[3]):255],i*4);
+  }
+  return canvasFromRGBA(w,h,rgba);
+}
+async function decodePcx(file){
+  const b=new Uint8Array(await file.arrayBuffer());
+  if(b.length<128||b[0]!==0x0A)throw new Error('PCXを読み取れませんでした');
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const encoding=b[2],bpp=b[3];
+  const xmin=dv.getUint16(4,true),ymin=dv.getUint16(6,true);
+  const xmax=dv.getUint16(8,true),ymax=dv.getUint16(10,true);
+  const planes=b[65],bytesPerLine=dv.getUint16(66,true);
+  const w=xmax-xmin+1,h=ymax-ymin+1;
+  if(w<=0||h<=0||w>16384||h>16384)throw new Error('PCXの寸法が不正です');
+  const rgba=new Uint8ClampedArray(w*h*4);
+  // RLE展開して全プレーン分の生データにする
+  const raw=new Uint8Array(bytesPerLine*planes*h);
+  let p=128,q=0;
+  if(encoding===1){
+    while(q<raw.length&&p<b.length){
+      const v=b[p++];
+      if((v&0xC0)===0xC0){const count=v&0x3F,val=b[p++];for(let i=0;i<count&&q<raw.length;i++)raw[q++]=val}
+      else raw[q++]=v;
+    }
+  }else raw.set(b.subarray(128,128+raw.length));
+  // パレット（256色は末尾768バイト、16色はヘッダ内）
+  let palette=null;
+  if(bpp===8&&planes===1&&b.length>=769&&b[b.length-769]===0x0C){
+    palette=[];const o=b.length-768;
+    for(let i=0;i<256;i++)palette.push([b[o+i*3],b[o+i*3+1],b[o+i*3+2]]);
+  }else if(bpp<=4){
+    palette=[];for(let i=0;i<16;i++)palette.push([b[16+i*3],b[17+i*3],b[18+i*3]]);
+  }
+  for(let y=0;y<h;y++){
+    const rowOff=y*bytesPerLine*planes;
+    for(let x=0;x<w;x++){
+      let r,g,bl,a=255;
+      if(bpp===8&&planes>=3){
+        r=raw[rowOff+x];g=raw[rowOff+bytesPerLine+x];bl=raw[rowOff+bytesPerLine*2+x];
+        if(planes>=4)a=raw[rowOff+bytesPerLine*3+x];
+      }else if(bpp===8&&planes===1){
+        const idx=raw[rowOff+x];
+        const c=palette?palette[idx]:[idx,idx,idx];r=c[0];g=c[1];bl=c[2];
+      }else if(bpp===1&&planes>=3){
+        const byteIdx=x>>3,bit=7-(x&7);
+        let idx=0;
+        for(let pl=0;pl<planes;pl++)idx|=((raw[rowOff+pl*bytesPerLine+byteIdx]>>bit)&1)<<pl;
+        const c=palette?palette[idx]:[idx*17,idx*17,idx*17];r=c[0];g=c[1];bl=c[2];
+      }else if(bpp===1&&planes===1){
+        const v=((raw[rowOff+(x>>3)]>>(7-(x&7)))&1)?255:0;r=g=bl=v;
+      }else throw new Error('未対応のPCX形式です');
+      rgba.set([r,g,bl,a],(y*w+x)*4);
+    }
+  }
+  return canvasFromRGBA(w,h,rgba);
+}
+async function decodeWbmp(file){
+  const b=new Uint8Array(await file.arrayBuffer());
+  let p=0;
+  const readVar=()=>{let v=0;while(p<b.length){const byte=b[p++];v=(v<<7)|(byte&0x7F);if(!(byte&0x80))break}return v};
+  const type=readVar();
+  if(type!==0)throw new Error('未対応のWBMP形式です');
+  readVar(); // fixed header
+  const w=readVar(),h=readVar();
+  if(!w||!h||w>16384||h>16384)throw new Error('WBMPの寸法が不正です');
+  const rgba=new Uint8ClampedArray(w*h*4);
+  const rowBytes=Math.ceil(w/8);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const byte=b[p+y*rowBytes+(x>>3)]||0;
+    const v=((byte>>(7-(x&7)))&1)?255:0; // WBMPは1=白
+    rgba.set([v,v,v,255],(y*w+x)*4);
+  }
+  return canvasFromRGBA(w,h,rgba);
+}
+function encodeTiff(canvas){
+  const w=canvas.width,h=canvas.height;
+  const ctx=canvas.getContext('2d');
+  const data=ctx.getImageData(0,0,w,h).data;
+  const headerSize=8,stripOffset=headerSize+2+12*12+4+8; // IFD後ろにBitsPerSample配列
+  const total=stripOffset+w*h*4;
+  const buf=new ArrayBuffer(total);
+  const dv=new DataView(buf);const u8=new Uint8Array(buf);
+  u8[0]=0x49;u8[1]=0x49;dv.setUint16(2,42,true);dv.setUint32(4,headerSize,true);
+  const entries=[
+    [256,4,1,w],[257,4,1,h],[258,3,4,headerSize+2+12*12+4],
+    [259,3,1,1],[262,3,1,2],[273,4,1,stripOffset],
+    [277,3,1,4],[278,4,1,h],[279,4,1,w*h*4],
+    [284,3,1,1],[338,3,1,2],[339,3,4,headerSize+2+12*12+4],
+  ];
+  dv.setUint16(headerSize,entries.length,true);
+  entries.forEach((e,i)=>{
+    const o=headerSize+2+i*12;
+    dv.setUint16(o,e[0],true);dv.setUint16(o+2,e[1],true);
+    dv.setUint32(o+4,e[2],true);
+    if(e[1]===3&&e[2]===1)dv.setUint16(o+8,e[3],true);
+    else dv.setUint32(o+8,e[3],true);
+  });
+  dv.setUint32(headerSize+2+entries.length*12,0,true);
+  const bpsOff=headerSize+2+entries.length*12+4;
+  for(let i=0;i<4;i++)dv.setUint16(bpsOff+i*2,8,true);
+  u8.set(data,stripOffset);
+  return new Blob([buf],{type:'image/tiff'});
+}
+async function encodeIco(canvas){
+  const size=Math.min(256,Math.max(canvas.width,canvas.height));
+  const c=document.createElement('canvas');
+  const scale=size/Math.max(canvas.width,canvas.height);
+  c.width=Math.max(1,Math.round(canvas.width*scale));
+  c.height=Math.max(1,Math.round(canvas.height*scale));
+  c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);
+  const png=await new Promise(r=>c.toBlob(r,'image/png'));
+  const pngBytes=new Uint8Array(await png.arrayBuffer());
+  const buf=new ArrayBuffer(6+16+pngBytes.length);
+  const dv=new DataView(buf);const u8=new Uint8Array(buf);
+  dv.setUint16(0,0,true);dv.setUint16(2,1,true);dv.setUint16(4,1,true);
+  u8[6]=c.width>=256?0:c.width;u8[7]=c.height>=256?0:c.height;
+  dv.setUint16(10,1,true);dv.setUint16(12,32,true);
+  dv.setUint32(14,pngBytes.length,true);dv.setUint32(18,22,true);
+  u8.set(pngBytes,22);
+  return new Blob([buf],{type:'image/x-icon'});
+}
+
+/* ===== 追加文書変換 ===== */
+function rtfToText(rtf){
+  let s=rtf.replace(/\r\n?/g,'\n');
+  s=s.replace(/\{\\\*\\[^{}]*(\{[^{}]*\}[^{}]*)*\}/g,''); // 拡張グループ除去（簡易）
+  s=s.replace(/\\'([0-9a-fA-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+  s=s.replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(((+n)%65536+65536)%65536));
+  s=s.replace(/\\par[d]?\b/g,'\n').replace(/\\line\b/g,'\n').replace(/\\tab\b/g,'\t');
+  s=s.replace(/\\[a-zA-Z]+-?\d* ?/g,'').replace(/[{}]/g,'');
+  return s.replace(/\n{3,}/g,'\n\n').trim();
+}
+function xmlTextExtract(xml,paraTags){
+  let s=xml;
+  for(const t of paraTags)s=s.replace(new RegExp('<'+t+'(\\s[^>]*)?>','g'),'\n');
+  s=s.replace(/<[^>]+>/g,'')
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')
+    .replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+  return s.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function convertDocExtra(job){
+  const ext=extOf(job.file.name),target=job.target,base=baseOf(job.file.name);
+  if(ext==='rtf'){
+    const text=rtfToText(await job.file.text());
+    if(target==='html')return[{blob:new Blob([htmlDoc(base,text.split('\n').map(l=>'<p>'+escHtml(l)+'</p>').join('\n'))],{type:'text/html'}),name:base+'.html'}];
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}]}
+    return[{blob:new Blob([text],{type:'text/plain'}),name:base+'.txt'}];
+  }
+  if(ext==='json'){
+    const data=JSON.parse(await job.file.text());
+    if(target==='csv'){
+      const rows=Array.isArray(data)?data:[data];
+      const keys=[...new Set(rows.flatMap(r=>r&&typeof r==='object'?Object.keys(r):['value']))];
+      const cell=v=>{const s=v===null||v===undefined?'':typeof v==='object'?JSON.stringify(v):String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+      const csv=[keys.join(','),...rows.map(r=>keys.map(k=>cell(r&&typeof r==='object'?r[k]:r)).join(','))].join('\n');
+      return[{blob:new Blob(['\ufeff'+csv],{type:'text/csv'}),name:base+'.csv'}];
+    }
+    if(target==='xlsx'){
+      await loadScript(CDN.xlsx);
+      const ws=window.XLSX.utils.json_to_sheet(Array.isArray(data)?data:[data]);
+      const wb=window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
+      const out=window.XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      return[{blob:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name:base+'.xlsx'}];
+    }
+    return[{blob:new Blob([JSON.stringify(data,null,2)],{type:'text/plain'}),name:base+'.txt'}];
+  }
+  if(ext==='tsv'){
+    const text=await job.file.text();
+    if(target==='json'){
+      const rows=text.replace(/\r\n?/g,'\n').split('\n').filter(l=>l!=='').map(l=>l.split('\t'));
+      const head=rows[0]||[];
+      const objs=rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=r[i]!==undefined?r[i]:'');return o});
+      return[{blob:new Blob([JSON.stringify(objs,null,2)],{type:'application/json'}),name:base+'.json'}];
+    }
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}]}
+    const csv=text.replace(/\r\n?/g,'\n').split('\n').map(l=>l.split('\t').map(c=>/[",]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(',')).join('\n');
+    return[{blob:new Blob(['\ufeff'+csv],{type:'text/csv'}),name:base+'.csv'}];
+  }
+  if(ext==='pptx'||ext==='odp'){
+    const zip=await window.JSZip.loadAsync(job.file);
+    let text='';
+    if(ext==='pptx'){
+      const slides=Object.keys(zip.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p))
+        .sort((a,b)=>(+a.match(/(\d+)/)[1])-(+b.match(/(\d+)/)[1]));
+      const parts=[];
+      for(const path of slides){
+        const xml=await zip.file(path).async('text');
+        parts.push(xmlTextExtract(xml,['a:p']));
+      }
+      text=parts.filter(Boolean).join('\n\n');
+    }else{
+      const entry=zip.file('content.xml');
+      if(!entry)throw new Error('ODPを読み取れませんでした');
+      text=xmlTextExtract(await entry.async('text'),['text:p','text:h']);
+    }
+    if(!text)throw new Error('テキストを読み取れませんでした');
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}]}
+    return[{blob:new Blob([text],{type:'text/plain'}),name:base+'.txt'}];
+  }
+  if(ext==='ods'){
+    const zip=await window.JSZip.loadAsync(job.file);
+    const entry=zip.file('content.xml');
+    if(!entry)throw new Error('ODSを読み取れませんでした');
+    const xml=await entry.async('text');
+    const rows=[];
+    for(const rowM of xml.matchAll(/<table:table-row[^>]*>([\s\S]*?)<\/table:table-row>/g)){
+      const cells=[];
+      for(const cellM of rowM[1].matchAll(/<table:table-cell[^>]*?(?:\/>|>([\s\S]*?)<\/table:table-cell>)/g)){
+        const inner=cellM[1]||'';
+        const val=(inner.match(/office:value="([^"]*)"/)||[])[1];
+        cells.push(val!==undefined?val:xmlTextExtract(inner,[]));
+      }
+      if(cells.some(c=>c!==''))rows.push(cells);
+    }
+    if(!rows.length)throw new Error('表データを読み取れませんでした');
+    if(target==='json'){
+      const head=rows[0];
+      const objs=rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=r[i]!==undefined?r[i]:'');return o});
+      return[{blob:new Blob([JSON.stringify(objs,null,2)],{type:'application/json'}),name:base+'.json'}];
+    }
+    const csv=rows.map(r=>r.map(c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(',')).join('\n');
+    return[{blob:new Blob(['\ufeff'+csv],{type:'text/csv'}),name:base+'.csv'}];
+  }
+  if(ext==='cbz'){
+    const zip=await window.JSZip.loadAsync(job.file);
+    const pages=Object.keys(zip.files)
+      .filter(p=>/\.(png|jpe?g|webp|gif|bmp)$/i.test(p)&&!zip.files[p].dir).sort();
+    if(!pages.length)throw new Error('CBZの中に画像が見つかりませんでした');
+    if(target==='extract'){
+      const out=[];
+      for(const path of pages){
+        const blob=await zip.file(path).async('blob');
+        out.push({blob,name:path.split('/').pop()});
+      }
+      return out;
+    }
+    // PDF化
+    if(!window.jspdf)await loadScript(CDN.jspdf);
+    const {jsPDF}=window.jspdf;
+    let pdf=null;
+    for(const path of pages){
+      const blob=await zip.file(path).async('blob');
+      const bmp=await createImageBitmap(blob);
+      const landscape=bmp.width>bmp.height;
+      if(!pdf)pdf=new jsPDF({orientation:landscape?'landscape':'portrait',unit:'px',format:[bmp.width,bmp.height],hotfix:'px_scaling'});
+      else pdf.addPage([bmp.width,bmp.height],landscape?'landscape':'portrait');
+      const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
+      const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(bmp,0,0);
+      pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,bmp.width,bmp.height);
+    }
+    return[{blob:pdf.output('blob'),name:base+'.pdf'}];
+  }
+  throw new Error('未対応の文書形式です');
+}
+
+window.CPExt={decodeImage,extractArchive,createTarGz,convertDoc,convertFont,encodeTiff,encodeIco,
+  IMAGE_EXTS:['tiff','tif','tga','ppm','pgm','pbm','ico','cur','dds','pcx','wbmp']};
 })();

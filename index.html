@@ -286,6 +286,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
 <style id="cp-header-fix">
 /* ヘッダー1行化＋アイコン統一（2026-12-25） */
+html,body{overflow-x:clip}
 .nav{max-width:1320px!important;gap:16px!important;padding:10px 16px!important;flex-wrap:nowrap}
 .nav .logo,.navTabs,.nav nav,.badge-free,#langToggle,.cpInstallBtn{flex:none;white-space:nowrap}
 .nav nav{display:flex;gap:16px;align-items:center}
@@ -422,7 +423,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
     <p class="lead"></p>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。回数・容量の制限もありません。サイトの運営費は広告収入でまかなっているため、すべての機能を無料で提供できています。</p></details>
     <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラム（Canvas / ffmpeg.wasm など）で行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
-    <details><summary>対応形式を教えてください</summary><p>画像（PNG・JPG・WebP・HEICなど）、音声（MP3・WAVなど）、動画（MP4・MOVなど）、PDF、ZIPに対応しています。WordやExcelの変換は現在対応していません。</p></details>
+    <details><summary>対応形式を教えてください</summary><p>画像（PNG・JPG・WebP・HEIC・TIFFなど）、音声（MP3・WAVなど）、動画（MP4・MOVなど）、PDF、文書（DOCX・XLSX・EPUBなど）、アーカイブ（ZIP・TAR・GZ・BZ2・XZ）、フォントに対応しています。詳しくは<a href="formats/">対応形式一覧</a>をご覧ください。</p></details>
     <details><summary>可逆圧縮と不可逆圧縮の違いは？</summary><p>可逆圧縮（ロスレス）は画質を一切落とさずに容量を減らす方式で、PNG出力になります。写真ではあまり小さくならないこともあります。不可逆圧縮は画質を少し落とす代わりに大きく小さくできる方式で、JPG/WebPと品質（10〜100）を選べます。Web掲載や送付用には不可逆、劣化させたくない素材には可逆がおすすめです。</p></details>
     <details><summary>背景透過はどんな画像に向いていますか？</summary><p>人物や商品などの写真は「AI切り抜き」が得意です。QRコード・ロゴ・イラストのように背景が単色の画像は「単色透過」がおすすめです。変換先で背景透過を選ぶとモードを切り替えられます。</p></details>
     <details><summary>ノイズ除去はどんな音に効きますか？</summary><p>エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去し、MP3で出力することもできます。</p></details>
@@ -504,10 +505,10 @@ const extOf=name=>(name.split('.').pop()||'').toLowerCase();
 const baseOf=name=>name.replace(/\.[^.]+$/,'');
 
 /* ===== 対応形式 ===== */
-const IMG_IN=['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif','tiff','tif','tga','ppm','pgm','pbm','ico','jfif'];
-const IMG_OUT=['png','jpg','webp','gif','bmp','ico','pdf'];
-const AUD_IN=['mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff','aif','amr','ac3','mp2','au','voc','spx','gsm','3ga','caf','mka','wv','dts'];
-const AUD_OUT=['mp3','wav','ogg','m4a','flac','aac','opus','aiff'];
+const IMG_IN=['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif','tiff','tif','tga','ppm','pgm','pbm','ico','jfif','dds','pcx','cur','wbmp'];
+const IMG_OUT=['png','jpg','webp','gif','bmp','ico','tiff','pdf'];
+const AUD_IN=['mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff','aif','amr','ac3','mp2','au','voc','spx','gsm','3ga','caf','mka','wv','dts','ra'];
+const AUD_OUT=['mp3','wav','ogg','m4a','flac','aac','opus','aiff','wma'];
 const VID_IN=['mp4','webm','mov','mkv','avi','m4v','3gp','wmv','flv','mpeg','mpg','mts','m2ts','ts','vob','asf','f4v','ogv','rm','rmvb','3g2','3gpp','m1v','mpv','mod','divx','qt','mxf'];
 const VID_OUT=['mp4','webm','mov','gif','mp3','wav','m4a'];
 function category(ext){
@@ -515,9 +516,9 @@ function category(ext){
   if(AUD_IN.includes(ext))return'audio';
   if(VID_IN.includes(ext))return'video';
   if(ext==='pdf')return'pdf';
-  if(['zip','tar','gz','tgz'].includes(ext))return'archive';
-  if(['docx','xlsx','xls','csv','md','markdown','txt','epub','odt','html','htm'].includes(ext))return'doc';
-  if(['ttf','otf','woff'].includes(ext))return'font';
+  if(['zip','tar','gz','tgz','bz2','xz'].includes(ext))return'archive';
+  if(['docx','xlsx','xls','csv','md','markdown','txt','epub','odt','html','htm','rtf','json','tsv','pptx','ods','odp','cbz'].includes(ext))return'doc';
+  if(['ttf','otf','woff','woff2'].includes(ext))return'font';
   return null;
 }
 function targetsFor(ext){
@@ -530,18 +531,24 @@ function targetsFor(ext){
   if(c==='doc'){
     if(ext==='docx')return['txt','html','pdf'];
     if(ext==='xlsx'||ext==='xls')return['csv','json'];
-    if(ext==='csv')return['xlsx','json'];
+    if(ext==='csv')return['xlsx','json','pdf'];
     if(ext==='md'||ext==='markdown')return['html','pdf','txt'];
     if(ext==='txt')return['pdf','html'];
-    if(ext==='epub')return['txt','html'];
+    if(ext==='epub')return['txt','html','pdf'];
     if(ext==='odt')return['txt','pdf'];
     if(ext==='html'||ext==='htm')return['pdf','png','txt'];
+    if(ext==='rtf')return['txt','html','pdf'];
+    if(ext==='json')return['csv','xlsx','txt'];
+    if(ext==='tsv')return['csv','json','pdf'];
+    if(ext==='pptx'||ext==='odp')return['txt','pdf'];
+    if(ext==='ods')return['csv','json'];
+    if(ext==='cbz')return['pdf','extract'];
     return[];
   }
-  if(c==='font')return['ttf','woff','otf'].filter(t=>t!==ext);
+  if(c==='font')return['ttf','woff','woff2','otf'].filter(t=>t!==ext);
   return[];
 }
-const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（位置情報）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）',imgtext:'文字入れ（PNG）',imgfilter:'フィルター（PNG）',watermark:'透かし（PNG）',imground:'角丸・円形（透過PNG）',svgtopng:'PNG（幅指定）',normalize:'音量正規化（MP3）',fade:'フェード（MP3）',pitch:'ピッチ変更（MP3）',vcrop:'動画切り抜き（MP4）',pdftext:'テキスト抽出（TXT）',gifcompress:'GIF圧縮',upscale:'画像拡大（PNG）',areverse:'逆再生（MP3）',vloop:'動画ループ（MP4）',pdfwm:'透かし文字（PDF）',mosaic:'モザイク・ぼかし（PNG）',asplit:'音声分割（MP3複数）',facemosaic:'自動顔モザイク（PNG）',transcribe:'文字起こし（TXT・字幕SRT）',voladj:'音量調整（%指定）',gifspeed:'GIF速度変更',border:'枠・余白追加（PNG）',pdfpagenum:'ページ番号追加（PDF）',imgadjust:'色調補正（PNG）',imgsplit:'画像分割（連番PNG）',collage:'コラージュ作成（PNG）',vignette:'ビネット・ぼかし背景（PNG）',thumbnail:'サムネイル作成（PNG）',silence:'無音カット（MP3）',waveform:'波形画像生成（PNG）',vreverse:'動画逆再生（MP4）',pdfsplit:'PDF分割（1ページずつ）',pdfmeta:'メタデータ削除・編集（PDF）',sharpen:'シャープ・鮮明化（PNG）',duotone:'デュオトーン（PNG）',pixel:'ドット絵化（PNG）',ascii:'アスキーアート（TXT・PNG）',gifhq:'GIF高画質変換',audioeq:'イコライザー（MP3）',reverb:'リバーブ・エコー（MP3）',videofade:'フェードイン/アウト（MP4）',pdfbooklet:'小冊子面付け（PDF）',pdfcrop:'余白カット（PDF）',rotfree:'自由回転（PNG）',flip:'反転（PNG）',partcolor:'部分カラー（PNG）',tone:'ガンマ調整（PNG）',speedpitch:'速度＋ピッチ変更（MP3）',channel:'モノラル⇔ステレオ（MP3）',pdfimages:'PDF内画像抽出',pdfblank:'白紙追加・空白削除（PDF）',oil:'油絵・水彩風（PNG）',glitch:'グリッチ加工（PNG）',boomerang:'ブーメラン動画（往復・MP4）',audio8d:'8Dオーディオ風（MP3）',pdfredact:'黒塗り（範囲指定は専用ページ）',chart:'グラフ作成',wordcloud:'ワードクラウド',pwstrength:'パスワード強度チェック',txt:'テキスト（TXT）',html:'HTML',csv:'CSV',json:'JSON',xlsx:'Excel（XLSX）',ttf:'TTFフォント',woff:'WOFFフォント',otf:'OTFフォント',targz:'TAR.GZ作成（まとめる）'};
+const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（位置情報）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）',imgtext:'文字入れ（PNG）',imgfilter:'フィルター（PNG）',watermark:'透かし（PNG）',imground:'角丸・円形（透過PNG）',svgtopng:'PNG（幅指定）',normalize:'音量正規化（MP3）',fade:'フェード（MP3）',pitch:'ピッチ変更（MP3）',vcrop:'動画切り抜き（MP4）',pdftext:'テキスト抽出（TXT）',gifcompress:'GIF圧縮',upscale:'画像拡大（PNG）',areverse:'逆再生（MP3）',vloop:'動画ループ（MP4）',pdfwm:'透かし文字（PDF）',mosaic:'モザイク・ぼかし（PNG）',asplit:'音声分割（MP3複数）',facemosaic:'自動顔モザイク（PNG）',transcribe:'文字起こし（TXT・字幕SRT）',voladj:'音量調整（%指定）',gifspeed:'GIF速度変更',border:'枠・余白追加（PNG）',pdfpagenum:'ページ番号追加（PDF）',imgadjust:'色調補正（PNG）',imgsplit:'画像分割（連番PNG）',collage:'コラージュ作成（PNG）',vignette:'ビネット・ぼかし背景（PNG）',thumbnail:'サムネイル作成（PNG）',silence:'無音カット（MP3）',waveform:'波形画像生成（PNG）',vreverse:'動画逆再生（MP4）',pdfsplit:'PDF分割（1ページずつ）',pdfmeta:'メタデータ削除・編集（PDF）',sharpen:'シャープ・鮮明化（PNG）',duotone:'デュオトーン（PNG）',pixel:'ドット絵化（PNG）',ascii:'アスキーアート（TXT・PNG）',gifhq:'GIF高画質変換',audioeq:'イコライザー（MP3）',reverb:'リバーブ・エコー（MP3）',videofade:'フェードイン/アウト（MP4）',pdfbooklet:'小冊子面付け（PDF）',pdfcrop:'余白カット（PDF）',rotfree:'自由回転（PNG）',flip:'反転（PNG）',partcolor:'部分カラー（PNG）',tone:'ガンマ調整（PNG）',speedpitch:'速度＋ピッチ変更（MP3）',channel:'モノラル⇔ステレオ（MP3）',pdfimages:'PDF内画像抽出',pdfblank:'白紙追加・空白削除（PDF）',oil:'油絵・水彩風（PNG）',glitch:'グリッチ加工（PNG）',boomerang:'ブーメラン動画（往復・MP4）',audio8d:'8Dオーディオ風（MP3）',pdfredact:'黒塗り（範囲指定は専用ページ）',chart:'グラフ作成',wordcloud:'ワードクラウド',pwstrength:'パスワード強度チェック',txt:'テキスト（TXT）',html:'HTML',csv:'CSV',json:'JSON',xlsx:'Excel（XLSX）',ttf:'TTFフォント',woff:'WOFFフォント',woff2:'WOFF2フォント',otf:'OTFフォント',wma:'WMA',tiff:'TIFF',targz:'TAR.GZ作成（まとめる）'};
 /* ===== 推定出力サイズ =====
    入力ファイルのメタデータ（尺・寸法・ページ数）と変換先・パラメータから
    出力サイズを概算する。あくまで目安（表示は「推定 ~○○」）。 */
@@ -1512,6 +1519,7 @@ async function convertMedia(job){
   if(job.target==='aac')args.push('-vn','-c:a','aac','-b:a',br+'k','-f','adts');
   if(job.target==='opus')args.push('-vn','-c:a','libopus','-b:a',br+'k');
   if(job.target==='aiff')args.push('-vn','-c:a','pcm_s16be');
+  if(job.target==='wma')args.push('-vn','-c:a','wmav2','-b:a',br+'k');
   if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
   else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
   if(job.target==='vrotate'){const tr=job.dir==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
@@ -1575,7 +1583,7 @@ async function convertMedia(job){
   if(code!==0)throw new Error('変換に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
-  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png',aac:'audio/aac',opus:'audio/opus',aiff:'audio/aiff'}[outExt];
+  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png',aac:'audio/aac',opus:'audio/opus',aiff:'audio/aiff',wma:'audio/x-ms-wma'}[outExt];
   const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif',speedpitch:'_'+(job.rate||1.25)+'x.mp3',channel:'_'+(job.channelMode||'mono')+'.mp3'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
@@ -2016,6 +2024,8 @@ async function convertImage(job){
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
   }
+  if(job.target==='tiff'&&window.CPExt)return[{blob:CPExt.encodeTiff(c),name:baseOf(job.file.name)+'.tiff'}];
+  if(job.target==='ico'&&window.CPExt)return[{blob:await CPExt.encodeIco(c),name:baseOf(job.file.name)+'.ico'}];
   const mime=job.target==='noexif'?(job.format==='png'?'image/png':'image/jpeg'):job.target==='iresize'?(job.fmt==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');

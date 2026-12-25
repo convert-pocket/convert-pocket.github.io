@@ -11,7 +11,7 @@
 [![登録不要](https://img.shields.io/badge/登録-不要-success)](https://convert-pocket.github.io/)
 [![法人利用OK](https://img.shields.io/badge/法人・商用利用-OK-success)](https://convert-pocket.github.io/terms.html)
 
-[サイトを開く](https://convert-pocket.github.io/) ・ [すべてのツール一覧](https://convert-pocket.github.io/tools/) ・ [お問い合わせ](https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform)
+[サイトを開く](https://convert-pocket.github.io/) ・ [すべてのツール一覧](https://convert-pocket.github.io/tools/) ・ [対応形式一覧](https://convert-pocket.github.io/formats/) ・ [お問い合わせ](https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform)
 
 </div>
 

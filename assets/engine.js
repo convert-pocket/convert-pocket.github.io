@@ -62,6 +62,7 @@ async function convertMedia(job){
   if(job.target==='aac')args.push('-vn','-c:a','aac','-b:a',br+'k','-f','adts');
   if(job.target==='opus')args.push('-vn','-c:a','libopus','-b:a',br+'k');
   if(job.target==='aiff')args.push('-vn','-c:a','pcm_s16be');
+  if(job.target==='wma')args.push('-vn','-c:a','wmav2','-b:a',br+'k');
   if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
   else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
   if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
@@ -154,7 +155,7 @@ async function convertMedia(job){
   if(code!==0)throw new Error('変換に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
-  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png',aac:'audio/aac',opus:'audio/opus',aiff:'audio/aiff'}[outExt];
+  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png',aac:'audio/aac',opus:'audio/opus',aiff:'audio/aiff',wma:'audio/x-ms-wma'}[outExt];
   const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif',speedpitch:'_'+(job.rate||1.25)+'x.mp3',channel:'_'+(job.channelMode||'mono')+'.mp3',vmeta:'_meta.'+outExt,aloop:'_loop.mp3'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
@@ -382,7 +383,15 @@ async function optimisePngLossless(blob){
     return blob;
   }
 }
+async function loadExtModule(){
+  if(!window.CPExt)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=new URL('./ext-convert.js',import.meta.url).href;sc.onload=res;sc.onerror=()=>rej(new Error('変換モジュールの読み込みに失敗しました'));document.head.appendChild(sc)});
+  return window.CPExt;
+}
 async function loadBitmap(file){
+  if(['tiff','tif','tga','ppm','pgm','pbm','ico','cur','dds','pcx','wbmp'].includes(extOf(file.name))){
+    const ext=await loadExtModule();
+    return ext.decodeImage(file);
+  }
   if(['heic','heif'].includes(extOf(file.name))){
     const out=await heic2any({blob:file,toType:'image/png'});
     return createImageBitmap(Array.isArray(out)?out[0]:out);
@@ -615,6 +624,8 @@ async function convertImage(job){
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
   }
+  if(job.target==='tiff'){const ext=await loadExtModule();return[{blob:ext.encodeTiff(c),name:baseOf(job.file.name)+'.tiff'}]}
+  if(job.target==='ico'){const ext=await loadExtModule();return[{blob:await ext.encodeIco(c),name:baseOf(job.file.name)+'.ico'}]}
   const mime=job.target==='noexif'?(job.format==='png'?'image/png':'image/jpeg'):job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
@@ -2074,7 +2085,19 @@ export async function convertFile(file,target,opts={}){
   if(target==='pdfimages')return convertPdfImages(job);
   if(target==='pdfblank')return convertPdfBlank(job);
   if(ext==='gif'&&(target==='mp4'||target==='gifcompress'||target==='gifspeed'))return convertMedia(job);
-  if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
+  if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif','tiff','tif','tga','ppm','pgm','pbm','ico','cur','dds','pcx','wbmp','jfif'].includes(ext))return convertImage(job);
+  if(['docx','xlsx','xls','csv','md','markdown','txt','epub','odt','rtf','json','tsv','pptx','ods','odp','cbz'].includes(ext)){
+    const extMod=await loadExtModule();
+    return extMod.convertDoc(job);
+  }
+  if(['ttf','otf','woff','woff2'].includes(ext)){
+    const extMod=await loadExtModule();
+    return extMod.convertFont(job);
+  }
+  if(['tar','gz','tgz','bz2','xz'].includes(ext)){
+    const extMod=await loadExtModule();
+    return extMod.extractArchive(job.file);
+  }
   if(ext==='pdf')return convertPdf(job);
   if(ext==='html'||ext==='htm'){
     if(!window.CPExt)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=new URL('./ext-convert.js',import.meta.url).href;sc.onload=res;sc.onerror=()=>rej(new Error('変換モジュールの読み込みに失敗しました'));document.head.appendChild(sc)});
