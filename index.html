@@ -338,8 +338,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <div class="selector">
       <div class="selTabs" id="selTabs"></div>
       <div class="selRow">
-        <div class="selField"><label for="selFrom">変換元</label><select id="selFrom"></select></div>
-        <div class="selArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         <div class="selField"><label for="selTo">変換先</label><select id="selTo"></select></div>
         <button class="btn" id="selGo" type="button" disabled>この変換を適用</button>
       </div>
@@ -635,8 +633,9 @@ function pageForPair(from,target){
 renderPairs();renderHistory();
 /* ===== 変換の種類セレクター ===== */
 function selLabel(t){return TARGET_LABEL[t]||t.toUpperCase()}
+let selFromVal='';
 function renderSelTo(){
-  const from=$('#selFrom').value;
+  const from=selFromVal;
   if(!from){$('#selTo').innerHTML='<option value="">—</option>';$('#selNote').textContent='ファイルをドロップすると、変換できる種類がここに表示されます。';$('#selGo').disabled=true;return;}
   const ts=from==='__all'?[...new Set(jobs.flatMap(j=>targetsFor(j.ext).filter(t=>t!==j.ext)))]:targetsFor(from).filter(t=>t!==from);
   $('#selTo').innerHTML=ts.map(t=>`<option value="${t}">${selLabel(t)}</option>`).join('');
@@ -647,15 +646,12 @@ function renderSelTo(){
 }
 function updateSelectorFromJobs(){
   let exts=[];try{exts=[...new Set(jobs.map(j=>j.ext))]}catch(e){}
-  const prev=$('#selFrom').value;
-  $('#selFrom').innerHTML=exts.length?(exts.length>1?'<option value="__all">全部のファイル（対応可能なもの）</option>':'')+exts.map(e=>`<option value="${e}">${e.toUpperCase()}</option>`).join(''):'<option value="">ファイル未選択</option>';
-  if(exts.includes(prev))$('#selFrom').value=prev;
+  selFromVal=exts.length>1?'__all':(exts[0]||'');
   renderSelTo();
 }
-$('#selFrom').onchange=renderSelTo;
 $('#selTo').onchange=()=>{if($('#selTo').value==='merge')$('#selNote').textContent='キュー内のPDFを全部まとめて1つの merged.pdf に結合します（PDFが2つ以上必要です）。';};
 $('#selGo').onclick=()=>{
-  const from=$('#selFrom').value,to=$('#selTo').value;
+  const from=selFromVal,to=$('#selTo').value;
   if(!from||!to)return;
   let n=0;
   for(const j of jobs){if((from==='__all'||j.ext===from)&&targetsFor(j.ext).includes(to)){j.target=to;if(j.status==='done'||j.status==='error'){j.status='ready';j.results=[];j.progress=0;}n++;}}
