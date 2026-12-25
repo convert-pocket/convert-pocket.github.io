@@ -38,7 +38,7 @@ async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
   const isVidIn=['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp'].includes(job.ext);
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4',gifspeed:'gif',voladj:isVidIn?'mp4':'mp3'}[job.target]||job.target;
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4',gifspeed:'gif',voladj:isVidIn?'mp4':'mp3',speedpitch:'mp3',channel:'mp3'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
   const isTrim=['vtrim','atrim'].includes(job.target);
@@ -89,6 +89,15 @@ async function convertMedia(job){
     else args.push('-vn','-af','volume='+f,'-b:a',br+'k');}
   if(job.target==='gifspeed'){const r=[0.5,1.5,2].includes(Number(job.rate))?Number(job.rate):1.5;
     args.push('-vf',`setpts=PTS/${r},fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse`,'-loop','0');}
+  if(job.target==='speedpitch'){const r=Math.max(0.5,Math.min(2,Number(job.rate)||1.25));
+    // 速度とピッチを連動変更（レコードの回転速度を変えるイメージ）。atempo補正はしない
+    args.push('-vn','-af',`aresample=44100,asetrate=44100*${r},aresample=44100`,'-b:a',br+'k');}
+  if(job.target==='channel'){const m=job.channelMode||'mono';
+    if(m==='mono')args.push('-vn','-ac','1','-b:a',br+'k');
+    else if(m==='stereo')args.push('-vn','-ac','2','-b:a',br+'k');
+    else if(m==='swap')args.push('-vn','-af','pan=stereo|c0=c1|c1=c0','-b:a',br+'k');
+    else if(m==='left')args.push('-vn','-af','pan=stereo|c0=c0|c1=c0','-b:a',br+'k');
+    else args.push('-vn','-af','pan=stereo|c0=c1|c1=c1','-b:a',br+'k');}
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -116,7 +125,7 @@ async function convertMedia(job){
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif',speedpitch:'_'+(job.rate||1.25)+'x.mp3',channel:'_'+(job.channelMode||'mono')+'.mp3'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -394,6 +403,45 @@ async function convertImage(job){
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_border.png'}];
+  }
+  if(['rotfree','flip','partcolor','tone'].includes(job.target)){
+    const c=document.createElement('canvas');const ctx=c.getContext('2d');
+    if(job.target==='rotfree'){
+      const deg=Math.max(-180,Math.min(180,Number(job.rotAngle!==undefined?job.rotAngle:job.angle)||0));
+      const rad=deg*Math.PI/180,cos=Math.abs(Math.cos(rad)),sin=Math.abs(Math.sin(rad));
+      c.width=Math.max(1,Math.round(bmp.width*cos+bmp.height*sin));
+      c.height=Math.max(1,Math.round(bmp.width*sin+bmp.height*cos));
+      if(job.rotBg&&job.rotBg!=='transparent'){ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(job.rotBg)?job.rotBg:'#ffffff';ctx.fillRect(0,0,c.width,c.height)}
+      ctx.translate(c.width/2,c.height/2);ctx.rotate(rad);
+      ctx.drawImage(bmp,-bmp.width/2,-bmp.height/2);
+    }else if(job.target==='flip'){
+      c.width=bmp.width;c.height=bmp.height;
+      ctx.translate(job.flipDir==='v'?0:c.width,job.flipDir==='v'?c.height:0);
+      ctx.scale(job.flipDir==='v'?1:-1,job.flipDir==='v'?-1:1);
+      ctx.drawImage(bmp,0,0);
+    }else if(job.target==='partcolor'){
+      // 円形範囲だけカラー、他はモノクロ
+      c.width=bmp.width;c.height=bmp.height;
+      ctx.filter='grayscale(1)';ctx.drawImage(bmp,0,0);ctx.filter='none';
+      const cx=c.width*(Math.max(0,Math.min(100,Number(job.partX)||50))/100);
+      const cy=c.height*(Math.max(0,Math.min(100,Number(job.partY)||50))/100);
+      const r=Math.min(c.width,c.height)*(Math.max(5,Math.min(100,Number(job.partR)||35))/100);
+      ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+      ctx.drawImage(bmp,0,0);ctx.restore();
+    }else{ // tone: ガンマ調整（トーンカーブ簡易）
+      c.width=bmp.width;c.height=bmp.height;
+      ctx.drawImage(bmp,0,0);
+      const gamma=Math.max(0.2,Math.min(3,Number(job.gamma)||1));
+      const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
+      const lut=new Uint8ClampedArray(256);
+      for(let i=0;i<256;i++)lut[i]=Math.round(255*Math.pow(i/255,1/gamma));
+      for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+      ctx.putImageData(img,0,0);
+    }
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
+    const suf={rotfree:'_rot'+(Number(job.rotAngle!==undefined?job.rotAngle:job.angle)||0)+'.png',flip:'_flip.png',partcolor:'_partcolor.png',tone:'_tone.png'}[job.target];
+    return[{blob,name:baseOf(job.file.name)+suf}];
   }
   if(job.target==='pdf'){
     const {jsPDF}=window.jspdf;
@@ -1544,13 +1592,120 @@ async function convertPdfCrop(job){
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_cropped.pdf'}];
 }
 
+
+/* ===== バッチ3: PDF内画像抽出 / 白紙ページ追加・削除 ===== */
+function cpProg(job,v){job.progress=v;if(typeof cpProgress==='function')cpProgress(job);else if(typeof notifyProgress==='function')notifyProgress(job)}
+async function convertPdfImages(job){
+  // pdf-libで埋め込み画像XObjectを走査し、JPEG(DCTDecode)はそのまま、FlateDecodeは生ピクセルからPNG化
+  const {PDFDocument,PDFName,PDFRawStream,PDFArray}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const results=[];const seen=new Set();
+  const pages=doc.getPages();
+  for(let pi=0;pi<pages.length;pi++){
+    const res=pages[pi].node.Resources();
+    const xobj=res&&res.lookup(PDFName.of('XObject'));
+    if(xobj){
+      for(const key of xobj.keys()){
+        let obj;try{obj=xobj.lookup(key)}catch(e){continue}
+        if(!(obj instanceof PDFRawStream))continue;
+        const dict=obj.dict;
+        const sub=dict.lookup(PDFName.of('Subtype'));
+        if(!sub||sub.toString()!=='/Image')continue;
+        const ref=key.toString()+'@'+pi;
+        const w=dict.lookup(PDFName.of('Width')),h=dict.lookup(PDFName.of('Height'));
+        const W=w?w.asNumber():0,H=h?h.asNumber():0;
+        if(!W||!H||W<8||H<8)continue;
+        const filter=dict.lookup(PDFName.of('Filter'));
+        const fstr=filter?filter.toString():'';
+        const n=results.length+1;
+        if(fstr.includes('DCTDecode')){
+          results.push({blob:new Blob([obj.contents],{type:'image/jpeg'}),name:baseOf(job.file.name)+'_img'+String(n).padStart(2,'0')+'.jpg'});
+        }else if(fstr.includes('FlateDecode')||fstr===''){
+          // 展開済みピクセル（DeviceRGB/Gray想定）からPNG生成
+          try{
+            const {decodePDFRawStream}=await getPdfLib();
+            const data=decodePDFRawStream(obj).decode();
+            const cs=dict.lookup(PDFName.of('ColorSpace'));
+            const csStr=cs?cs.toString():'';
+            const bpcObj=dict.lookup(PDFName.of('BitsPerComponent'));
+            const bpc=bpcObj?bpcObj.asNumber():8;
+            if(bpc!==8)continue;
+            const comps=csStr.includes('Gray')?1:csStr.includes('CMYK')?4:3;
+            if(data.length<W*H*comps)continue;
+            const c=document.createElement('canvas');c.width=W;c.height=H;
+            const ctx=c.getContext('2d');const img=ctx.createImageData(W,H);
+            for(let i=0,p=0;i<W*H;i++,p+=comps){
+              const o=i*4;
+              if(comps===1){img.data[o]=img.data[o+1]=img.data[o+2]=data[p]}
+              else if(comps===4){img.data[o]=255-Math.min(255,data[p]+data[p+3]);img.data[o+1]=255-Math.min(255,data[p+1]+data[p+3]);img.data[o+2]=255-Math.min(255,data[p+2]+data[p+3])}
+              else{img.data[o]=data[p];img.data[o+1]=data[p+1];img.data[o+2]=data[p+2]}
+              img.data[o+3]=255;
+            }
+            ctx.putImageData(img,0,0);
+            const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+            if(blob)results.push({blob,name:baseOf(job.file.name)+'_img'+String(n).padStart(2,'0')+'.png'});
+          }catch(e){/* 対応外の符号化はスキップ */}
+        }
+        if(results.length>=100)break;
+      }
+    }
+    cpProg(job,(pi+1)/pages.length);
+    if(results.length>=100)break;
+  }
+  if(!results.length)throw new Error('抽出できる埋め込み画像が見つかりませんでした（ベクター描画のみのPDFや対応外の圧縮形式の可能性があります）');
+  return results;
+}
+async function convertPdfBlank(job){
+  const {PDFDocument}=await getPdfLib();
+  const mode=job.blankMode||'remove';
+  if(mode==='add'){
+    const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+    const count=Math.max(1,Math.min(50,Math.round(Number(job.blankCount)||1)));
+    const first=doc.getPage(0);const {width,height}=first?first.getSize():{width:595,height:842};
+    const pos=job.blankPos||'end';
+    for(let i=0;i<count;i++){
+      if(pos==='start')doc.insertPage(i,[width,height]);
+      else if(pos==='each')doc.insertPage(Math.min(doc.getPageCount(),(i+1)*2-1),[width,height]);
+      else doc.addPage([width,height]);
+    }
+    const bytes=await doc.save({useObjectStreams:true});
+    return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_blank.pdf'}];
+  }
+  // 空白ページ検出削除: pdf.jsで描画して白ピクセル率で判定
+  const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+  const data=await job.file.arrayBuffer();
+  const view=await pdfjs.getDocument({data:data.slice(0)}).promise;
+  const keep=[];
+  for(let i=1;i<=view.numPages;i++){
+    const page=await view.getPage(i);
+    const vp=page.getViewport({scale:0.5});
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    const d=ctx.getImageData(0,0,c.width,c.height).data;
+    let nonWhite=0,total=0;
+    for(let p=0;p<d.length;p+=4){total++;if(d[p]<240||d[p+1]<240||d[p+2]<240)nonWhite++}
+    if(nonWhite/total>0.0003)keep.push(i-1);
+    cpProg(job,i/view.numPages*0.8);
+  }
+  if(!keep.length)throw new Error('全ページが空白と判定されました。削除は行いません');
+  if(keep.length===view.numPages)throw new Error('空白ページは見つかりませんでした');
+  const src=await PDFDocument.load(data,{ignoreEncryption:true});
+  const out=await PDFDocument.create();
+  const copied=await out.copyPages(src,keep);
+  for(const p of copied)out.addPage(p);
+  const bytes=await out.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_noblank.pdf'}];
+}
+
 /* file: File, target: 変換先キー, opts: {onProgress, onStatus, mergeFiles}
    戻り値: [{blob, name}] */
 export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='facemosaic')return convertFaceMosaic(job);
@@ -1591,6 +1746,8 @@ export async function convertFile(file,target,opts={}){
   if(target==='videofade')return convertVideoFade(job);
   if(target==='pdfbooklet')return convertPdfBooklet(job);
   if(target==='pdfcrop')return convertPdfCrop(job);
+  if(target==='pdfimages')return convertPdfImages(job);
+  if(target==='pdfblank')return convertPdfBlank(job);
   if(ext==='gif'&&(target==='mp4'||target==='gifcompress'||target==='gifspeed'))return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);

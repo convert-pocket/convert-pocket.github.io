@@ -448,6 +448,90 @@
     "kind": "special"
   },
   {
+    "slug": "image-rotate-free",
+    "path": "image-rotate-free/index.html",
+    "url": "https://convert-pocket.github.io/image-rotate-free/",
+    "title": "画像自由回転（角度指定・傾き補正）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-flip",
+    "path": "image-flip/index.html",
+    "url": "https://convert-pocket.github.io/image-flip/",
+    "title": "画像反転（左右・上下・鏡像）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-grayscale-part",
+    "path": "image-grayscale-part/index.html",
+    "url": "https://convert-pocket.github.io/image-grayscale-part/",
+    "title": "部分カラー（円形範囲だけカラー・他モノクロ）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-tone",
+    "path": "image-tone/index.html",
+    "url": "https://convert-pocket.github.io/image-tone/",
+    "title": "トーンカーブ簡易・ガンマ調整（明暗補正）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-snapshot",
+    "path": "video-snapshot/index.html",
+    "url": "https://convert-pocket.github.io/video-snapshot/",
+    "title": "動画スクリーンショット（指定秒を画像保存）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-speed-pitch",
+    "path": "audio-speed-pitch/index.html",
+    "url": "https://convert-pocket.github.io/audio-speed-pitch/",
+    "title": "音声速度＋ピッチ同時変更（倍速・スロー）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-channel",
+    "path": "audio-channel/index.html",
+    "url": "https://convert-pocket.github.io/audio-channel/",
+    "title": "モノラル⇔ステレオ変換・左右入れ替え",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-images",
+    "path": "pdf-images/index.html",
+    "url": "https://convert-pocket.github.io/pdf-images/",
+    "title": "PDF内画像抽出（埋め込み画像を取り出す）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-blank",
+    "path": "pdf-blank/index.html",
+    "url": "https://convert-pocket.github.io/pdf-blank/",
+    "title": "PDF白紙ページ追加・空白ページ削除",
+    "kind": "special"
+  },
+  {
+    "slug": "barcode-maker",
+    "path": "barcode-maker/index.html",
+    "url": "https://convert-pocket.github.io/barcode-maker/",
+    "title": "バーコード作成（JAN・EAN・CODE128）",
+    "kind": "special"
+  },
+  {
+    "slug": "calendar-maker",
+    "path": "calendar-maker/index.html",
+    "url": "https://convert-pocket.github.io/calendar-maker/",
+    "title": "カレンダー画像作成（年月指定・祝日表示）",
+    "kind": "special"
+  },
+  {
+    "slug": "name-card",
+    "path": "name-card/index.html",
+    "url": "https://convert-pocket.github.io/name-card/",
+    "title": "名刺メーカー（テンプレート・印刷シート）",
+    "kind": "special"
+  },
+  {
     "slug": "image-sharpen",
     "path": "image-sharpen/index.html",
     "url": "https://convert-pocket.github.io/image-sharpen/",

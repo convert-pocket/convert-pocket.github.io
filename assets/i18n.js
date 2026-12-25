@@ -57,6 +57,8 @@
 
     '自動顔モザイク':'Face Mosaic','音声・動画の文字起こし':'Transcribe Audio/Video','使い方ガイド':'Guides',
     'QR・バーコード読み取り':'QR / Barcode Reader','PDFページ編集':'PDF Page Editor','画像連結':'Image Joiner','カラーパレット抽出':'Color Palette Extractor','PDFページ番号':'PDF Page Numbers','音量調整':'Volume Adjuster','GIF速度変更':'GIF Speed Changer','枠・余白追加':'Border / Padding',
+    '画像自由回転':'Free Image Rotator','画像反転':'Image Flipper','部分カラー':'Partial Color','トーンカーブ・ガンマ':'Tone Curve / Gamma','動画スクリーンショット':'Video Screenshot','速度＋ピッチ変更':'Speed + Pitch Changer','モノラル⇔ステレオ':'Mono / Stereo Converter','PDF内画像抽出':'PDF Image Extractor','PDF白紙追加・空白削除':'PDF Blank Page Tool','バーコード作成':'Barcode Generator','カレンダー作成':'Calendar Maker','名刺メーカー':'Business Card Maker',
+    '反転する':'Flip','部分カラーにする':'Apply partial color','ガンマ調整する':'Adjust gamma','スクリーンショットを撮る':'Take screenshots','画像を抽出する':'Extract images',
     'カメラで読み取る':'Scan with camera','カメラを止める':'Stop camera','コピー':'Copy','リンクを開く':'Open link',
     '編集したPDFを保存':'Save edited PDF','元に戻す':'Reset','連結する':'Join images','色を抽出する':'Extract colors','CSS変数をコピー':'Copy CSS variables',
     'ページ番号を入れる':'Add page numbers','音量を調整する':'Adjust volume','速度を変更する':'Change speed','枠・余白を追加する':'Add border / padding',

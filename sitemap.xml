@@ -65,6 +65,18 @@
   <url><loc>https://convert-pocket.github.io/video-reverse/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/pdf-split/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/pdf-metadata/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-rotate-free/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-flip/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-grayscale-part/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-tone/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/video-snapshot/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/audio-speed-pitch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/audio-channel/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/pdf-images/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/pdf-blank/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/barcode-maker/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/calendar-maker/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/name-card/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-sharpen/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-duotone/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-pixel/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -106,7 +118,7 @@
   <url><loc>https://convert-pocket.github.io/guide/qr-code-guide/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/guide/photo-location-privacy-guide/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/dev-tools/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/terms.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/privacy.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/licenses.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/terms.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://convert-pocket.github.io/privacy.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://convert-pocket.github.io/licenses.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
 </urlset>

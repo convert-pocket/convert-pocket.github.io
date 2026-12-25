@@ -27,6 +27,7 @@
 - [動画ループ](https://convert-pocket.github.io/video-loop/)（2回・3回繰り返し結合）
 - [動画・音声の音量調整](https://convert-pocket.github.io/video-volume/)（スライダーで0〜400%指定）
 - [動画逆再生](https://convert-pocket.github.io/video-reverse/)（映像と音声を逆再生） / [字幕焼き付け](https://convert-pocket.github.io/video-subtitle/)（SRT字幕を動画に埋め込み）
+- [動画スクリーンショット](https://convert-pocket.github.io/video-snapshot/)（指定秒をPNG切り出し、複数秒対応）
 - [動画→GIF高画質](https://convert-pocket.github.io/video-gif-quality/)（fps・幅指定、パレット最適化） / [動画フェード](https://convert-pocket.github.io/video-fade/)（フェードイン・アウト秒数指定）
 
 ### 画像
@@ -68,10 +69,12 @@
 - [PDFにページ番号](https://convert-pocket.github.io/pdf-pagenum/)（位置・開始番号・書式指定）
 - [PDF分割](https://convert-pocket.github.io/pdf-split/)（1ページずつ連番出力、ZIP一括） / [PDFメタデータ編集](https://convert-pocket.github.io/pdf-metadata/)（タイトル・作者・キーワードの表示・編集）
 - [PDF小冊子面付け](https://convert-pocket.github.io/pdf-booklet/)（中綴じ印刷順・2アップ面付け） / [PDF余白カット](https://convert-pocket.github.io/pdf-crop/)（上下左右%指定でトリミング）
+- [PDF内画像抽出](https://convert-pocket.github.io/pdf-images/)（埋め込み画像を元の画質で抽出） / [PDF白紙追加・空白削除](https://convert-pocket.github.io/pdf-blank/)
 - [テキスト整形](https://convert-pocket.github.io/text-tools/)（重複行削除・ソート・行番号・全角半角変換）
+- [バーコード作成](https://convert-pocket.github.io/barcode-maker/)（JAN・EAN・CODE128、PNG・SVG） / [カレンダー作成](https://convert-pocket.github.io/calendar-maker/)（祝日表示） / [名刺メーカー](https://convert-pocket.github.io/name-card/)（A4印刷シート付き）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/) / [QR・バーコード読み取り](https://convert-pocket.github.io/qr-reader/)（画像・カメラ対応）
 - [使い方ガイド](https://convert-pocket.github.io/guide/)（HEIC→JPG・MP4→MP3・背景透過・QRコード・位置情報削除の解説記事）
-- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、正規表現置換、グラデーションCSS生成、影（box-shadow）生成、文字コード変換（Shift_JIS⇔UTF-8）、ハッシュ、UUID、文字数カウントなど）
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、正規表現置換、グラデーションCSS生成、影（box-shadow）生成、文字コード変換（Shift_JIS⇔UTF-8）、コントラスト比チェック（WCAG）、アスペクト比計算、パーセント・割合計算、ハッシュ、UUID、文字数カウントなど）
 
 ## 特徴
 
