@@ -21,6 +21,7 @@
     '変換中…':'Converting…','完了':'Done','エラー':'Error','削除':'Delete',
     '動画':'Video','音声':'Audio','画像':'Image','PDF・その他':'PDF & more','開発者向け':'Developer',
     'ビデオ & オーディオ':'Video & Audio','PDF & 文書':'PDF & Documents','GIF':'GIF','その他':'More','すべてのツール一覧':'All tools',
+    'すべてのツール一覧を見る':'See all tools','開発者ツール':'Developer tools','ガイド記事':'Guides','その他・開発者向け':'More & developer','ツールを検索（例：MP4、圧縮、QR）':'Search tools (e.g. MP4, compress, QR)','該当するツールがありません。別のキーワードでお試しください。':'No tools match. Try another keyword.',
     '動画圧縮':'Video Compressor','動画トリミング':'Video Trimmer','動画回転':'Video Rotate',
     '動画速度変更':'Video Speed','フレーム抽出':'Frame Extractor','動画フレーム抽出':'Video Frame Extractor',
     '背景透過':'Background Remover','OCR（文字起こし）':'OCR','画像圧縮':'Image Compressor',
