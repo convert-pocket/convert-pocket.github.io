@@ -320,11 +320,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
   <div class="jobs" id="jobs">
     <div class="jobsBar">
       <span class="summary" id="jobsSummary"></span>
-      <div class="bulk">
-        <label for="bulkTarget">全て同じ変換先にする</label>
-        <select id="bulkTarget"></select>
-        <button class="applyBtn" id="bulkApply" type="button">一括適用</button>
-      </div>
     </div>
     <div id="jobList"></div>
     <div class="actions">
@@ -336,6 +331,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <p style="text-align:center;color:var(--sub);font-size:13px;margin-top:6px">複数ファイルは「すべて変換」で順に処理され、結果はZIPでまとめてダウンロードできます。</p>
   </div>
 
+
+  <section id="selector">
+    <h2>変換の種類を選ぶ</h2>
+    <p class="lead">まずファイルをドロップ（または選択）してください。ファイルに合った変換先だけが選べるようになります。</p>
+    <div class="selector">
+      <div class="selTabs" id="selTabs"></div>
+      <div class="selRow">
+        <div class="selField"><label for="selFrom">変換元</label><select id="selFrom"></select></div>
+        <div class="selArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="selField"><label for="selTo">変換先</label><select id="selTo"></select></div>
+        <button class="btn" id="selGo" type="button" disabled>この変換を適用</button>
+      </div>
+      <p class="selNote" id="selNote"></p>
+    </div>
+  </section>
 
   <section id="search">
     <h2>ツール・変換を検索</h2>
@@ -623,6 +633,38 @@ function pageForPair(from,target){
   return null;
 }
 renderPairs();renderHistory();
+/* ===== 変換の種類セレクター ===== */
+function selLabel(t){return TARGET_LABEL[t]||t.toUpperCase()}
+function renderSelTo(){
+  const from=$('#selFrom').value;
+  if(!from){$('#selTo').innerHTML='<option value="">—</option>';$('#selNote').textContent='ファイルをドロップすると、変換できる種類がここに表示されます。';$('#selGo').disabled=true;return;}
+  const ts=from==='__all'?[...new Set(jobs.flatMap(j=>targetsFor(j.ext).filter(t=>t!==j.ext)))]:targetsFor(from).filter(t=>t!==from);
+  $('#selTo').innerHTML=ts.map(t=>`<option value="${t}">${selLabel(t)}</option>`).join('');
+  $('#selNote').textContent=from==='__all'
+    ?`形式が混在していても、選んだ変換に対応しているファイル全部に一括適用されます（${jobs.length}件中、対応するもの）。`
+    :`${from.toUpperCase()} ファイルを ${ts.map(selLabel).join(' / ')} に変換できます。「この変換を適用」で対象ファイル全部にセットされます。`;
+  $('#selGo').disabled=false;
+}
+function updateSelectorFromJobs(){
+  let exts=[];try{exts=[...new Set(jobs.map(j=>j.ext))]}catch(e){}
+  const prev=$('#selFrom').value;
+  $('#selFrom').innerHTML=exts.length?(exts.length>1?'<option value="__all">全部のファイル（対応可能なもの）</option>':'')+exts.map(e=>`<option value="${e}">${e.toUpperCase()}</option>`).join(''):'<option value="">ファイル未選択</option>';
+  if(exts.includes(prev))$('#selFrom').value=prev;
+  renderSelTo();
+}
+$('#selFrom').onchange=renderSelTo;
+$('#selTo').onchange=()=>{if($('#selTo').value==='merge')$('#selNote').textContent='キュー内のPDFを全部まとめて1つの merged.pdf に結合します（PDFが2つ以上必要です）。';};
+$('#selGo').onclick=()=>{
+  const from=$('#selFrom').value,to=$('#selTo').value;
+  if(!from||!to)return;
+  let n=0;
+  for(const j of jobs){if((from==='__all'||j.ext===from)&&targetsFor(j.ext).includes(to)){j.target=to;if(j.status==='done'||j.status==='error'){j.status='ready';j.results=[];j.progress=0;}n++;}}
+  presetTarget=to;
+  render();
+  toast(`${from==='__all'?'全部':from.toUpperCase()} → ${selLabel(to)} を ${n} 件に適用しました`);
+  $('#jobs').scrollIntoView({behavior:'smooth'});
+};
+updateSelectorFromJobs();
 /* ===== カテゴリ別ツール一覧 ===== */
 const TOOL_CATS=[
   ['video','動画',[
@@ -945,13 +987,6 @@ function setupMore(gridSel,btnSel,initial){
   apply();
 }
 
-$('#bulkApply').onclick=()=>{
-  const to=$('#bulkTarget').value;if(!to)return;
-  let n=0;
-  for(const j of jobs){if(targetsFor(j.ext).includes(to)){j.target=to;if(j.status==='done'||j.status==='error'){j.status='ready';j.results=[];j.progress=0;j.error='';}n++;}}
-  presetTarget=to;render();
-  toast(`→ ${TARGET_LABEL[to]||to.toUpperCase()} を ${n} 件に一括適用しました`);
-};
 /* ===== ジョブ管理 ===== */
 let jobs=[],seq=0;
 const drop=$('#drop'),input=$('#fileInput');
@@ -991,7 +1026,7 @@ function addFiles(files){
     jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:28,bitrate:192,text:'',textPos:'bottom',textColor:'#ffffff',textSize:'medium',textStroke:true,filter:'sepia',opacity:0.35,gifFps:12,gifWidth:480,fadeIn:2,fadeOut:2,pitch:1.25,shape:'round',radius:'medium',scale:2,loopCount:2,wmText:'機密文書',wmOpacity:0.2,wmColor:'gray',mosaicMode:'mosaic',mosaicSize:'medium',splitSec:30,faceMode:'mosaic',faceStrength:'medium',asrModel:'base',asrLang:'japanese',bgMode:'ai',bgTolerance:32,bgSharp:true,bgModel:'small',volPercent:150,borderMode:'frame',borderColor:'#ffffff',borderWidth:40,pageNumPos:'bottom-center',pageNumStart:1,pageNumFormat:'n',adjBrightness:100,adjContrast:100,adjSaturate:100,adjTemp:0,splitCols:3,splitRows:3,collageCols:0,collageGap:10,collageBg:'#ffffff',vigMode:'vignette',vigStrength:55,thumbText:'',thumbSize:'1280x720',thumbBg:'#2563eb',thumbColor:'#ffffff',thumbFont:110,thumbPos:'center',thumbDim:35,silenceDb:-40,waveSize:'1280x360',waveColor:'#2563eb',waveBg:'#ffffff',metaTitle:'',metaAuthor:'',metaSubject:'',metaKeywords:'',sharpenAmt:100,duoDark:'#1e1b4b',duoLight:'#fef3c7',pixelDots:64,asciiCols:100,asciiInvert:false,eqPreset:'bass',reverbPreset:'hall',bookletMode:'order',cropL:5,cropR:5,cropT:5,cropB:5,rotAngle:15,rotBg:'transparent',flipDir:'h',partX:50,partY:50,partR:35,gamma:1.4,channelMode:'mono',blankMode:'remove',blankCount:1,blankPos:'end',oilMode:'oil',oilStrength:5,glitchAmt:5,panSec:8});
     added++;
   }
-  if(added){render();$('#jobs').scrollIntoView({behavior:'smooth'});}
+  if(added){render();updateSelectorFromJobs();$('#selector').scrollIntoView({behavior:'smooth'});}
 }
 function render(){
   $('#jobs').classList.toggle('show',jobs.length>0);
@@ -1187,12 +1222,8 @@ function render(){
   });
   $('#zipAll').disabled=!jobs.some(j=>j.status==='done');
   const doneN=jobs.filter(j=>j.status==='done').length;
+  $('#selector').classList.toggle('show',jobs.length>0);
   $('#jobsSummary').innerHTML=`ファイル ${jobs.length}件${doneN?` ・ <span class="doneN">完了 ${doneN}件</span>`:''}`;
-  const bulk=$('#bulkTarget'),prevBulk=bulk.value;
-  const union=[...new Set(jobs.flatMap(j=>targetsFor(j.ext).filter(t=>t!==j.ext)))];
-  union.sort((a,b)=>(POPULAR_TARGETS.indexOf(a)+99*(POPULAR_TARGETS.indexOf(a)<0))-(POPULAR_TARGETS.indexOf(b)+99*(POPULAR_TARGETS.indexOf(b)<0)));
-  bulk.innerHTML=union.map(t=>`<option value="${t}">→ ${TARGET_LABEL[t]||t.toUpperCase()}</option>`).join('');
-  if(union.includes(prevBulk))bulk.value=prevBulk;
 }
 function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
