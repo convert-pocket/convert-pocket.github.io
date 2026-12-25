@@ -517,10 +517,10 @@ async function convertImage(job){
     if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
     return[{blob,name:baseOf(job.file.name)+'_compressed.'+fmt}];
   }
-  const mime=job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
+  const mime=job.target==='noexif'?(job.format==='png'?'image/png':'image/jpeg'):job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
-  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.jpg',blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png',mosaic:'_mosaic.png'}[job.target];
+  const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.'+(job.format==='png'?'png':'jpg'),blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png',mosaic:'_mosaic.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 async function convertPdf(job){

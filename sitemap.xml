@@ -69,4 +69,6 @@
   <url><loc>https://convert-pocket.github.io/audio-split/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/pdf-sign/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-compare/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/exif-remover/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/id-photo/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

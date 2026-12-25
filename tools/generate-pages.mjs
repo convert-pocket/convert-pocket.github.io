@@ -140,6 +140,12 @@ const PAGES=[
   {slug:'image-compare',kind:'special',tool:'compare',cat:'image',title:'変換前後比較（画像スライダー）',h1:'変換前後比較ツール',
    desc:'2枚の画像を重ねてスライダーで変換前後を比較。圧縮・フィルター・背景透過の結果確認に。アップロード不要、ブラウザ内処理、無料・登録不要。',
    lead:'変換前と変換後の画像を重ねて、スライダーを動かして見比べられます。圧縮の画質確認やフィルターの効き具合チェックに。画像はサーバーに送られません。'},
+  {slug:'exif-remover',kind:'special',tool:'exif',cat:'image',title:'写真の位置情報・EXIF削除',h1:'EXIF・位置情報削除ツール',
+   desc:'写真のEXIF情報（撮影日時・カメラ・GPS位置情報など）を表示して削除。SNS投稿前のプライバシー対策に。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'写真に埋め込まれた撮影日時・カメラ名・GPS位置情報などのEXIF情報を確認して、削除した画像をダウンロードできます。SNSやブログに投稿する前のプライバシー対策に。写真はサーバーに送られません。'},
+  {slug:'id-photo',kind:'special',tool:'idphoto',cat:'image',title:'証明写真メーカー（履歴書・パスポート・免許証）',h1:'証明写真メーカー',
+   desc:'写真から履歴書（3×4cm）・パスポート（3.5×4.5cm）・運転免許証（2.4×3cm）・マイナンバーカード（3.5×4.5cm）サイズの証明写真を作成。顔ガイド付き、L判印刷シート出力対応。アップロード不要・無料・登録不要。',
+   lead:'スマホやカメラで撮った写真を、履歴書・パスポート・運転免許証・マイナンバーカードの規定サイズに切り抜いて証明写真にします。顔ガイドに合わせて位置と拡大を調整し、単体画像とコンビニ印刷用のL判シートをダウンロードできます。写真はサーバーに送られません。'},
   // --- 画像ペア ---
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
@@ -222,6 +228,8 @@ function faqs(p){
   if(p.slug==='audio-split')base.unshift(['分割したファイルはどう保存されますか？','「ファイル名_001.mp3」のような連番MP3として出力され、個別ダウンロードのほかZIPでまとめて保存もできます。動画ファイルは音声を抽出して分割します。']);
   if(p.slug==='pdf-sign')base.unshift(['署名はどこに入りますか？','PDFの最終ページの下部（左下・中央・右下から選択）に、手書きした署名が画像として貼り付けられます。マウスでも指でも書けます。']);
   if(p.slug==='image-compare')base.unshift(['画像の大きさが違っても比べられますか？','はい。2枚目（変換後）は1枚目（変換前）の表示サイズに合わせて重ねられます。同じ寸法の画像同士だと位置がぴったり合います。']);
+  if(p.slug==='exif-remover')base.unshift(['位置情報だけを消せますか？','このツールは位置情報を含むEXIF情報をすべて削除します。撮影日時やカメラ名も一緒に消えるので、投稿・共有用のコピーとしてお使いください。元の写真は変更されません。']);
+  if(p.slug==='id-photo')base.unshift(['コンビニで印刷できますか？','はい。「L判印刷シートをダウンロード」で作った画像をコンビニのマルチコピー機でL判写真プリントすると、規定サイズの証明写真が複数枚まとめて印刷できます。切り取り線に沿って切ってお使いください。']);
   if(p.slug==='noise-removal')base.unshift(['どんな音に効きますか？','エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去することもできます。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -300,6 +308,24 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 .cmpTag{position:absolute;top:10px;background:rgba(15,23,42,.72);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;pointer-events:none}
 html[data-theme="dark"] .cmpStage{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/16px 16px}
 html[data-theme="dark"] .checker,html[data-theme="dark"] .qrPreview canvas.checker{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/16px 16px}
+
+.exifInfo{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.exifCard{border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:var(--card)}
+.exifCard h3{font-size:14.5px;word-break:break-all}
+.exifCard table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.exifCard th{text-align:left;color:var(--sub);font-weight:700;padding:4px 10px 4px 0;white-space:nowrap;vertical-align:top;width:130px}
+.exifCard td{padding:4px 0;word-break:break-all}
+.gpsYes{color:var(--err);font-weight:800}
+.gpsNo{color:var(--ok);font-weight:800}
+.idStageWrap{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}
+.idStage{position:relative;width:min(360px,100%);margin:auto;background:#e2e8f0;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;flex:none}
+.idStage:active{cursor:grabbing}
+.idStage canvas{display:block;width:100%;height:auto}
+.idGuide{position:absolute;inset:0;pointer-events:none}
+.idGuide svg{width:100%;height:100%;display:block}
+.idCtl{flex:1;min-width:240px;display:flex;flex-direction:column;gap:14px}
+.idCtl .field{display:flex;flex-direction:column;gap:6px}
+.idCtl input[type=range]{width:100%}
 section{padding:48px 0 4px}
 section h2{font-size:25px;text-align:center}
 section .lead{text-align:center;color:var(--sub);margin:8px auto 26px;max-width:640px}
@@ -1330,6 +1356,90 @@ function specialBodyNew(p){
     <p class="status" id="status">PDFを選んで、署名を描いてから「署名を入れる」を押してください。最終ページの下部に貼り付けられます。</p>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div class="results" id="results"></div>
+  </div>`;
+
+  if(p.tool==='exif')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">写真ファイルをここにドロップ</h2>
+      <p>複数まとめてOK。Ctrl+Vで貼り付けもできます。写真はアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff" multiple hidden>
+    </div>
+    <div class="exifInfo" id="exifInfo"></div>
+    <div class="ctl">
+      <div class="field"><label for="exifFormat">出力形式</label>
+        <select id="exifFormat">
+          <option value="jpg" selected>JPG（おすすめ）</option>
+          <option value="png">PNG（劣化なし・容量大）</option>
+        </select>
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}EXIFを削除する</button>
+      <button class="btn ghost" id="zipAll" type="button" disabled>${ICONS.dl}ZIPでまとめてダウンロード</button>
+    </div>
+    <p class="status" id="status">写真を選ぶと、埋め込まれたEXIF情報（撮影日時・カメラ・GPS位置情報の有無）を表示します。表示はこの端末の中だけで、送信されません。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='idphoto')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">顔写真をここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。写真はアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden>
+    </div>
+    <div class="idStageWrap" id="idWrap" style="display:none">
+      <div class="idStage" id="idStage">
+        <canvas id="idCanvas" width="354" height="472"></canvas>
+        <div class="idGuide" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <ellipse cx="50" cy="42" rx="26" ry="34" fill="none" stroke="#2563eb" stroke-width="0.8" stroke-dasharray="2.5 2"/>
+          <line x1="8" y1="8" x2="92" y2="8" stroke="#2563eb" stroke-width="0.6" stroke-dasharray="2.5 2"/>
+          <line x1="8" y1="76" x2="92" y2="76" stroke="#2563eb" stroke-width="0.6" stroke-dasharray="2.5 2"/>
+          <line x1="50" y1="0" x2="50" y2="100" stroke="#2563eb" stroke-width="0.4" stroke-dasharray="2.5 2" opacity="0.6"/>
+        </svg></div>
+      </div>
+      <div class="idCtl">
+        <div class="field"><label for="idSize">証明写真のサイズ</label>
+          <select id="idSize">
+            <option value="resume" selected>履歴書・受験 3.0×4.0cm</option>
+            <option value="passport">パスポート 3.5×4.5cm</option>
+            <option value="license">運転免許証 2.4×3.0cm</option>
+            <option value="mynumber">マイナンバーカード 3.5×4.5cm</option>
+            <option value="large">大判 4.0×5.0cm</option>
+          </select>
+        </div>
+        <div class="field"><label for="idZoom">拡大 <span id="idZoomVal">100%</span></label>
+          <input type="range" id="idZoom" min="50" max="300" step="1" value="100">
+        </div>
+        <div class="field"><label for="idX">左右の位置</label>
+          <input type="range" id="idX" min="-100" max="100" step="1" value="0">
+        </div>
+        <div class="field"><label for="idY">上下の位置</label>
+          <input type="range" id="idY" min="-100" max="100" step="1" value="0">
+        </div>
+        <div class="field"><label for="idBg">背景色の置き換え（単色背景の写真向け）</label>
+          <select id="idBg">
+            <option value="none" selected>置き換えない（そのまま）</option>
+            <option value="#ffffff">白に置き換える</option>
+            <option value="#dbeafe">青に置き換える</option>
+            <option value="#e5e7eb">グレーに置き換える</option>
+          </select>
+        </div>
+        <div class="field"><label for="idFormat">出力形式</label>
+          <select id="idFormat">
+            <option value="jpg" selected>JPG</option>
+            <option value="png">PNG</option>
+          </select>
+        </div>
+        <p class="status" style="margin:0">写真はドラッグでも動かせます。顔が点線の楕円に収まり、頭頂とあごが横線の内側に入るのが目安です。背景の置き換えは、四隅の色を背景として検出する単色透過方式のため、無地の壁などで撮った写真向けです。</p>
+      </div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="idDl" type="button" disabled>${ICONS.dl}証明写真をダウンロード</button>
+      <button class="btn ghost" id="idSheet" type="button" disabled>${ICONS.dl}L判印刷シートをダウンロード</button>
+    </div>
+    <p class="status" id="status">顔写真を選んでください。300dpi換算のピクセル数で出力します。L判シートはコンビニの写真プリント（L判）でそのまま印刷できます。</p>
   </div>`;
   return null;
 }
@@ -2425,6 +2535,293 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   btn.disabled=false;
 };
 <\/script>`;
+
+  if(p.tool==='exif')return `
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let files=[],results=[];
+/* EXIF表示用パーサー（JPEG APP1 / PNG eXIf / WebP EXIF のTIFF構造を読むだけ。送信しない） */
+function parseTiff(buf,base){
+  const dv=new DataView(buf);
+  if(base+8>buf.byteLength)return null;
+  const le=dv.getUint16(base)===0x4949;
+  if(!le&&dv.getUint16(base)!==0x4d4d)return null;
+  const u16=o=>dv.getUint16(base+o,le),u32=o=>dv.getUint32(base+o,le);
+  if(u16(2)!==42)return null;
+  const typeSize={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+  function readVal(off,type,count){
+    const size=(typeSize[type]||1)*count;
+    const p=size<=4?base+off:base+u32(off);
+    if(p+size>buf.byteLength)return null;
+    if(type===2){let t='';for(let i=0;i<count;i++){const c=dv.getUint8(p+i);if(!c)break;t+=String.fromCharCode(c)}return t.trim()}
+    if(type===3)return dv.getUint16(p,le);
+    if(type===4||type===9)return dv.getUint32(p,le);
+    if(type===5||type===10){const n=dv.getUint32(p,le),d=dv.getUint32(p+4,le);return d?n/d:0}
+    return null;
+  }
+  function readIfd(off){
+    const out={};
+    if(!off||base+off+2>buf.byteLength)return out;
+    const n=u16(off);
+    for(let i=0;i<n;i++){
+      const e=off+2+i*12;
+      if(base+e+12>buf.byteLength)break;
+      out[u16(e)]=readVal(e+8,u16(e+2),u32(e+4));
+    }
+    return out;
+  }
+  const ifd0=readIfd(u32(4));
+  const exif=ifd0[0x8769]?readIfd(ifd0[0x8769]):{};
+  const gps=ifd0[0x8825]?readIfd(ifd0[0x8825]):null;
+  return{ifd0,exif,gps};
+}
+async function readExif(file){
+  const buf=await file.arrayBuffer();
+  const dv=new DataView(buf);
+  const u8=new Uint8Array(buf);
+  // JPEG: APP1 Exif
+  if(buf.byteLength>4&&dv.getUint16(0)===0xffd8){
+    let o=2;
+    while(o+4<=buf.byteLength){
+      if(u8[o]!==0xff)break;
+      const marker=u8[o+1],len=dv.getUint16(o+2);
+      if(marker===0xe1&&len>8&&String.fromCharCode(...u8.slice(o+4,o+8))==='Exif')return parseTiff(buf,o+10);
+      if(marker===0xda)break;
+      o+=2+len;
+    }
+    return null;
+  }
+  // PNG: eXIfチャンク
+  if(buf.byteLength>8&&dv.getUint32(0)===0x89504e47){
+    let o=8;
+    while(o+12<=buf.byteLength){
+      const len=dv.getUint32(o),type=String.fromCharCode(...u8.slice(o+4,o+8));
+      if(type==='eXIf')return parseTiff(buf,o+8);
+      o+=12+len;
+    }
+    return null;
+  }
+  // WebP: EXIFチャンク
+  if(buf.byteLength>16&&String.fromCharCode(...u8.slice(0,4))==='RIFF'&&String.fromCharCode(...u8.slice(8,12))==='WEBP'){
+    let o=12;
+    while(o+8<=buf.byteLength){
+      const type=String.fromCharCode(...u8.slice(o,o+4)),len=dv.getUint32(o+4,true);
+      if(type==='EXIF')return parseTiff(buf,o+8);
+      o+=8+len+(len%2);
+    }
+    return null;
+  }
+  return null;
+}
+function exifRows(info){
+  if(!info)return[['EXIF情報','見つかりませんでした（すでに削除済みか、対応外の形式です）'],['GPS位置情報','<span class="gpsNo">なし</span>']];
+  const rows=[];
+  const dt=info.exif[0x9003]||info.ifd0[0x0132];
+  if(dt)rows.push(['撮影日時',escHtml(String(dt).replace(/^(\\d{4}):(\\d{2}):(\\d{2})/,'$1/$2/$3'))]);
+  const cam=[info.ifd0[0x010f],info.ifd0[0x0110]].filter(Boolean).join(' ');
+  if(cam)rows.push(['カメラ',escHtml(cam)]);
+  if(info.ifd0[0x0131])rows.push(['ソフトウェア',escHtml(String(info.ifd0[0x0131]))]);
+  if(info.exif[0xa002]&&info.exif[0xa003])rows.push(['画像サイズ',info.exif[0xa002]+' × '+info.exif[0xa003]+' px']);
+  const shot=[];
+  if(info.exif[0x829d])shot.push('F'+Number(info.exif[0x829d]).toFixed(1));
+  if(info.exif[0x829a]){const v=Number(info.exif[0x829a]);shot.push(v>=1?v.toFixed(1)+'秒':'1/'+Math.round(1/v)+'秒')}
+  if(info.exif[0x8827])shot.push('ISO '+info.exif[0x8827]);
+  if(info.exif[0x920a])shot.push(Math.round(Number(info.exif[0x920a]))+'mm');
+  if(shot.length)rows.push(['撮影設定',escHtml(shot.join(' / '))]);
+  const hasGps=!!(info.gps&&(info.gps[2]!==undefined||info.gps[4]!==undefined));
+  rows.push(['GPS位置情報',hasGps?'<span class="gpsYes">あり（削除されます）</span>':'<span class="gpsNo">なし</span>']);
+  if(!rows.length||rows.length===1)rows.unshift(['EXIF情報','主要な情報は見つかりませんでした']);
+  return rows;
+}
+wireDrop($('#drop'),$('#fileInput'),async fs=>{
+  for(const f of fs){
+    if(!f.type.startsWith('image/')&&!/\.(jpe?g|png|webp|heic|heif|tiff?)$/i.test(f.name)){toast('画像ファイルを選んでください: '+f.name);continue}
+    files.push(f);
+  }
+  await renderInfo();
+});
+async function renderInfo(){
+  const box=$('#exifInfo');box.innerHTML='';
+  for(const f of files){
+    let info=null;
+    try{info=await readExif(f)}catch(e){}
+    const card=document.createElement('div');card.className='exifCard';
+    card.innerHTML='<h3>'+escHtml(f.name)+' <span class="sub">（'+fmtSize(f.size)+'）</span></h3><table>'+
+      exifRows(info).map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')+'</table>';
+    box.appendChild(card);
+  }
+  $('#go').disabled=!files.length;
+  if(files.length)setStatus(files.length+' 件の写真を選択中。内容を確認して「EXIFを削除する」を押してください。');
+}
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
+  let ok=0;
+  for(let i=0;i<files.length;i++){
+    setStatus('削除中… '+(i+1)+' / '+files.length+' 件目');
+    try{
+      const out=await convertFile(files[i],'noexif',{format:$('#exifFormat').value,onProgress:p=>setProgress((i+p)/files.length),onStatus:setStatus});
+      for(const r of out){
+        results.push(r);
+        const row=document.createElement('div');row.className='fileRow';
+        row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+' / 位置情報: なし</span><span class="sp"></span>';
+        const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+        b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+        row.appendChild(b);$('#results').appendChild(row);
+      }
+      ok++;
+      if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>noexif'});
+    }catch(e){
+      setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+    }
+  }
+  hideProgress();
+  setStatus(ok+' / '+files.length+' 件のEXIF削除が完了しました。位置情報は含まれていません。');
+  $('#zipAll').disabled=!results.length;
+  btn.disabled=false;
+};
+$('#zipAll').onclick=async()=>{
+  const zip=new JSZip();
+  for(const r of results)zip.file(r.name,r.blob);
+  download(await zip.generateAsync({type:'blob'}),'exif-removed.zip');
+};
+<\/script>`;
+  if(p.tool==='idphoto')return `
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+${COMMON_JS}
+const SIZES={resume:[30,40],passport:[35,45],license:[24,30],mynumber:[35,45],large:[40,50]};
+const DPI=300,mm2px=mm=>Math.round(mm/25.4*DPI);
+let bmp=null,zoom=1,offX=0,offY=0;
+function targetPx(){const s=SIZES[$('#idSize').value]||SIZES.resume;return{w:mm2px(s[0]),h:mm2px(s[1]),mm:s}}
+function coverScale(tw,th){return Math.max(tw/bmp.width,th/bmp.height)}
+function drawTo(ctx,tw,th){
+  const bg=$('#idBg').value;
+  ctx.fillStyle=bg==='none'?'#ffffff':bg;
+  ctx.fillRect(0,0,tw,th);
+  const scale=coverScale(tw,th)*zoom;
+  const dw=bmp.width*scale,dh=bmp.height*scale;
+  const maxX=Math.max(0,(dw-tw)/2),maxY=Math.max(0,(dh-th)/2);
+  const dx=(tw-dw)/2+offX/100*maxX*2*0.5,dy=(th-dh)/2+offY/100*maxY*2*0.5;
+  if(bg==='none'){
+    ctx.drawImage(bmp,dx,dy,dw,dh);
+  }else{
+    // 単色透過＋置換: 四隅の色を背景として検出し、近似色を透明化して背景色に重ねる
+    const tc=document.createElement('canvas');tc.width=tw;tc.height=th;
+    const tctx=tc.getContext('2d');
+    tctx.drawImage(bmp,dx,dy,dw,dh);
+    const img=tctx.getImageData(0,0,tw,th),d=img.data;
+    const corners=[[2,2],[tw-3,2],[2,th-3],[tw-3,th-3]].map(([x,y])=>{const i=(y*tw+x)*4;return[d[i],d[i+1],d[i+2]]});
+    const bgc=[0,1,2].map(k=>corners.map(c=>c[k]).sort((a,b)=>a-b)[1]);
+    const tol=42,feather=36;
+    for(let i=0;i<d.length;i+=4){
+      const dist=Math.hypot(d[i]-bgc[0],d[i+1]-bgc[1],d[i+2]-bgc[2]);
+      if(dist<tol)d[i+3]=0;
+      else if(dist<tol+feather)d[i+3]=Math.round(255*(dist-tol)/feather);
+    }
+    tctx.putImageData(img,0,0);
+    ctx.drawImage(tc,0,0);
+  }
+}
+function render(){
+  if(!bmp)return;
+  const t=targetPx();
+  const cv=$('#idCanvas');
+  const pw=360,ph=Math.round(pw*t.h/t.w);
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  drawTo(cv.getContext('2d'),pw,ph);
+  $('#idZoomVal').textContent=Math.round(zoom*100)+'%';
+  setStatus('サイズ '+t.mm[0]+'×'+t.mm[1]+'mm（'+t.w+'×'+t.h+'px、300dpi）。ドラッグやスライダーで顔の位置を合わせてください。');
+}
+async function loadPhoto(file){
+  if(!file)return;
+  try{
+    let blob=file;
+    if(/\.(heic|heif)$/i.test(file.name)&&window.heic2any){
+      setStatus('HEICを変換中…');
+      blob=await heic2any({blob:file,toType:'image/jpeg',quality:0.92});
+      if(Array.isArray(blob))blob=blob[0];
+    }
+    bmp=await createImageBitmap(blob);
+  }catch(e){
+    try{
+      const url=URL.createObjectURL(file);
+      bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});
+    }catch(e2){toast('この画像は読み込めませんでした');return}
+  }
+  zoom=1;offX=0;offY=0;
+  $('#idZoom').value=100;$('#idX').value=0;$('#idY').value=0;
+  $('#dropTitle').textContent=file.name;
+  $('#idWrap').style.display='';
+  $('#idDl').disabled=false;$('#idSheet').disabled=false;
+  render();
+}
+wireDrop($('#drop'),$('#fileInput'),fs=>loadPhoto(fs[0]));
+$('#idSize').onchange=render;
+$('#idBg').onchange=render;
+$('#idZoom').oninput=e=>{zoom=Number(e.target.value)/100;render()};
+$('#idX').oninput=e=>{offX=Number(e.target.value);render()};
+$('#idY').oninput=e=>{offY=Number(e.target.value);render()};
+const stage=$('#idStage');
+let dragging=false,lastPos=null;
+stage.addEventListener('pointerdown',e=>{if(!bmp)return;dragging=true;lastPos={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+  if(!dragging||!bmp)return;
+  const r=stage.getBoundingClientRect();
+  offX=Math.max(-100,Math.min(100,offX+(e.clientX-lastPos.x)/r.width*160));
+  offY=Math.max(-100,Math.min(100,offY+(e.clientY-lastPos.y)/r.height*160));
+  lastPos={x:e.clientX,y:e.clientY};
+  $('#idX').value=Math.round(offX);$('#idY').value=Math.round(offY);
+  render();
+});
+['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,()=>{dragging=false}));
+function makePhotoCanvas(){
+  const t=targetPx();
+  const c=document.createElement('canvas');c.width=t.w;c.height=t.h;
+  drawTo(c.getContext('2d'),t.w,t.h);
+  return c;
+}
+function canvasBlob(c){
+  const fmt=$('#idFormat').value;
+  return new Promise(r=>c.toBlob(r,fmt==='png'?'image/png':'image/jpeg',0.95));
+}
+$('#idDl').onclick=async()=>{
+  if(!bmp)return;
+  const t=targetPx();
+  const blob=await canvasBlob(makePhotoCanvas());
+  download(blob,'id-photo_'+t.mm[0]+'x'+t.mm[1]+'mm.'+$('#idFormat').value);
+  if(window.cpNotifyDone)cpNotifyDone();
+  if(window.gtag)gtag('event','conversion',{conversion_pair:'image>idphoto'});
+  setStatus('証明写真（'+t.w+'×'+t.h+'px）をダウンロードしました。');
+};
+$('#idSheet').onclick=async()=>{
+  if(!bmp)return;
+  const t=targetPx();
+  const sheetW=mm2px(89),sheetH=mm2px(127); // L判 89×127mm
+  const margin=mm2px(4),gap=mm2px(3);
+  const cols=Math.max(1,Math.floor((sheetW-margin*2+gap)/(t.w+gap)));
+  const rows=Math.max(1,Math.floor((sheetH-margin*2+gap)/(t.h+gap)));
+  const c=document.createElement('canvas');c.width=sheetW;c.height=sheetH;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,sheetW,sheetH);
+  const photo=makePhotoCanvas();
+  const totalW=cols*t.w+(cols-1)*gap,totalH=rows*t.h+(rows-1)*gap;
+  const ox=Math.round((sheetW-totalW)/2),oy=Math.round((sheetH-totalH)/2);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.setLineDash([8,6]);
+  for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+    const x=ox+col*(t.w+gap),y=oy+r*(t.h+gap);
+    ctx.drawImage(photo,x,y);
+    ctx.strokeRect(x-1,y-1,t.w+2,t.h+2);
+  }
+  const blob=await canvasBlob(c);
+  download(blob,'id-photo_L-sheet_'+cols*rows+'mai.'+$('#idFormat').value);
+  if(window.cpNotifyDone)cpNotifyDone();
+  if(window.gtag)gtag('event','conversion',{conversion_pair:'image>idphoto-sheet'});
+  setStatus('L判シート（'+cols*rows+'枚分、'+sheetW+'×'+sheetH+'px）をダウンロードしました。コンビニでL判写真プリントしてください。');
+};
+<\/script>`;
   if(p.tool==='gifcompress')return singleScript('gifcompress',
     "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",'gif>gifcompress',
     ['gif'],'GIFファイルを選んでください',
@@ -2472,7 +2869,7 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../image-compare/">画像比較</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
 <a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>

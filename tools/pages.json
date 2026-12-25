@@ -287,6 +287,20 @@
     "kind": "special"
   },
   {
+    "slug": "exif-remover",
+    "path": "exif-remover/index.html",
+    "url": "https://convert-pocket.github.io/exif-remover/",
+    "title": "写真の位置情報・EXIF削除",
+    "kind": "special"
+  },
+  {
+    "slug": "id-photo",
+    "path": "id-photo/index.html",
+    "url": "https://convert-pocket.github.io/id-photo/",
+    "title": "証明写真メーカー（履歴書・パスポート・免許証）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

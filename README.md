@@ -32,6 +32,8 @@
 - [画像圧縮](https://convert-pocket.github.io/image-compressor/) / [HEIC→JPG](https://convert-pocket.github.io/heic-to-jpg/) / EXIF削除・回転・モノクロ
 - [画像拡大](https://convert-pocket.github.io/image-upscale/)（2倍・3倍、補間＋シャープ風フィルタ）
 - [画像モザイク](https://convert-pocket.github.io/image-mosaic/)（全体モザイク・強いぼかし、粗さ3段階）
+- [EXIF・位置情報削除](https://convert-pocket.github.io/exif-remover/)（撮影日時・カメラ・GPS位置情報を表示して削除）
+- [証明写真メーカー](https://convert-pocket.github.io/id-photo/)（履歴書・パスポート・免許証・マイナンバーサイズ、L判印刷シート付き）
 
 ### 音声
 - [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
