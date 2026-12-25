@@ -336,7 +336,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <h2>変換の種類を選ぶ</h2>
     <p class="lead">まずファイルをドロップ（または選択）してください。ファイルに合った変換先だけが選べるようになります。</p>
     <div class="selector">
-      <div class="selTabs" id="selTabs"></div>
+      <div class="selTabs" id="selTabs" role="tablist" aria-label="処理の種類">
+        <button type="button" role="tab" data-sel-tab="convert" class="on" aria-selected="true">変換</button>
+        <button type="button" role="tab" data-sel-tab="edit" aria-selected="false">加工・編集</button>
+        <button type="button" role="tab" data-sel-tab="tool" aria-selected="false">ツール</button>
+      </div>
       <div class="selRow">
         <div class="selField"><label for="selTo">変換先</label><select id="selTo"></select></div>
         <button class="btn" id="selGo" type="button" disabled>この変換を適用</button>
@@ -631,25 +635,64 @@ function pageForPair(from,target){
   return null;
 }
 renderPairs();renderHistory();
-/* ===== 変換の種類セレクター ===== */
+/* ===== 変換の種類セレクター（タブ分類: 変換 / 加工・編集 / ツール） ===== */
 function selLabel(t){return TARGET_LABEL[t]||t.toUpperCase()}
-let selFromVal='';
+/* 分類: 形式変換（拡張子が変わるもの）は「変換」、同形式の加工は「加工・編集」、
+   文字起こし・OCR・結合・分割・抽出・生成系は「ツール」。未分類はツール扱い */
+const SEL_CONVERT=new Set(['png','jpg','jpeg','webp','gif','bmp','ico','pdf','mp3','wav','ogg','m4a','flac','mp4','webm','mov','svgtopng','gifhq']);
+const SEL_EDIT=new Set(['denoise','bgremove','compress','resize','iresize','mono','volume','voladj','speed','mute','rotate','noexif','v720','vtrim','atrim','blur','pdfpages','vrotate','icrop','vspeed','pdfcompress','pdfrotate','imgtext','imgfilter','watermark','imground','normalize','fade','pitch','vcrop','gifcompress','upscale','areverse','vloop','pdfwm','mosaic','facemosaic','gifspeed','border','pdfpagenum','imgadjust','vignette','silence','vreverse','sharpen','duotone','pixel','audioeq','reverb','videofade','pdfbooklet','pdfcrop','rotfree','flip','partcolor','tone','speedpitch','channel','pdfblank','pdfmeta','oil','glitch','boomerang','audio8d','pdfredact']);
+function selTabOf(t){return SEL_CONVERT.has(t)?'convert':SEL_EDIT.has(t)?'edit':'tool'}
+let selFromVal='',selTab='convert';
+function selAllTargets(){
+  const from=selFromVal;
+  return from==='__all'?[...new Set(jobs.flatMap(j=>targetsFor(j.ext).filter(t=>t!==j.ext)))]:targetsFor(from).filter(t=>t!==from);
+}
 function renderSelTo(){
   const from=selFromVal;
-  if(!from){$('#selTo').innerHTML='<option value="">—</option>';$('#selNote').textContent='ファイルをドロップすると、変換できる種類がここに表示されます。';$('#selGo').disabled=true;return;}
-  const ts=from==='__all'?[...new Set(jobs.flatMap(j=>targetsFor(j.ext).filter(t=>t!==j.ext)))]:targetsFor(from).filter(t=>t!==from);
+  const tabBtns=[...document.querySelectorAll('#selTabs button')];
+  if(!from){
+    tabBtns.forEach(b=>{b.style.display='none'});
+    $('#selTo').innerHTML='<option value="">—</option>';
+    $('#selNote').textContent='ファイルをドロップすると、変換できる種類がここに表示されます。';
+    $('#selGo').disabled=true;return;
+  }
+  const groups={convert:[],edit:[],tool:[]};
+  for(const t of selAllTargets())groups[selTabOf(t)].push(t);
+  if(!groups[selTab].length)selTab=['convert','edit','tool'].find(k=>groups[k].length)||'convert';
+  tabBtns.forEach(b=>{
+    const k=b.dataset.selTab;
+    b.style.display=groups[k].length?'':'none';
+    b.classList.toggle('on',k===selTab);
+    b.setAttribute('aria-selected',k===selTab?'true':'false');
+  });
+  const ts=groups[selTab];
   $('#selTo').innerHTML=ts.map(t=>`<option value="${t}">${selLabel(t)}</option>`).join('');
-  $('#selNote').textContent=from==='__all'
-    ?`形式が混在していても、選んだ変換に対応しているファイル全部に一括適用されます（${jobs.length}件中、対応するもの）。`
-    :`${from.toUpperCase()} ファイルを ${ts.map(selLabel).join(' / ')} に変換できます。「この変換を適用」で対象ファイル全部にセットされます。`;
-  $('#selGo').disabled=false;
+  $('#selGo').disabled=!ts.length;
+  renderSelNote();
 }
+function renderSelNote(){
+  const from=selFromVal;
+  if($('#selTo').value==='merge'){
+    $('#selNote').textContent='キュー内のPDFを全部まとめて1つの merged.pdf に結合します（PDFが2つ以上必要です）。';
+    return;
+  }
+  const tabName={convert:'変換',edit:'加工・編集',tool:'ツール'}[selTab];
+  $('#selNote').textContent=from==='__all'
+    ?`「${tabName}」タブの処理を、対応しているファイル全部に一括適用できます（${jobs.length}件中、対応するもの）。`
+    :`${from.toUpperCase()} ファイルへの「${tabName}」です。「この変換を適用」で対象ファイル全部にセットされます。`;
+}
+document.querySelectorAll('#selTabs button').forEach(b=>{
+  b.onclick=()=>{selTab=b.dataset.selTab;renderSelTo();};
+});
+let selExtKey='';
 function updateSelectorFromJobs(){
   let exts=[];try{exts=[...new Set(jobs.map(j=>j.ext))]}catch(e){}
   selFromVal=exts.length>1?'__all':(exts[0]||'');
+  const key=exts.slice().sort().join(',');
+  if(key!==selExtKey){selExtKey=key;selTab='convert';}
   renderSelTo();
 }
-$('#selTo').onchange=()=>{if($('#selTo').value==='merge')$('#selNote').textContent='キュー内のPDFを全部まとめて1つの merged.pdf に結合します（PDFが2つ以上必要です）。';};
+$('#selTo').onchange=renderSelNote;
 $('#selGo').onclick=()=>{
   const from=selFromVal,to=$('#selTo').value;
   if(!from||!to)return;

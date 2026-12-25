@@ -38,6 +38,7 @@
     '実際に使われた回数の多い順に表示します。クリックすると専用ページへ移動します。':'Sorted by actual usage. Click to open the dedicated page.',
     'まずファイルをドロップ（または選択）してください。ファイルに合った変換先だけが選べるようになります。':'Drop or select a file first. Only conversions that fit your file will be shown.',
     'この変換を適用':'Apply this conversion','変換元':'From',
+    '変換':'Convert','加工・編集':'Edit','ツール':'Tools',
     '3ステップで完了します。':'Done in 3 steps.','ファイルを選ぶ':'Select a file','実行する':'Run',
     '上のエリアにドラッグ＆ドロップするか、「ファイルを選択」から選びます。':'Drag & drop into the area above, or use “Select files”.',
     'ボタンを押すとブラウザの中で処理が始まります。動画・音声は初回だけエンジンの読み込みに少し時間がかかります。':'Press the button and processing starts in your browser. Audio/video may take a moment to load the engine the first time.',
