@@ -1291,7 +1291,7 @@ function render(){
     const optHtml=t=>`<option value="${t}" ${t===j.target?'selected':''}>→ ${TARGET_LABEL[t]||t.toUpperCase()}</option>`;
     const opts=(pop.length?`<optgroup label="よく使う変換先">${pop.map(optHtml).join('')}</optgroup>`:'')+(rest.length?`<optgroup label="その他">${rest.map(optHtml).join('')}</optgroup>`:'');
     const statusText={ready:'待機中',working:'変換中…',done:'完了',error:'エラー'}[j.status];
-    const dl=j.status==='done'?j.results.map((r,i)=>`<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${j.results.length>1?escHtml(resultName(r,resultIndex(j,i))):'ダウンロード'}</button>${window.CPCloudSave&&CPCloudSave.enabled()?` <button class="btn ghost cp-drive-btn" style="padding:9px 18px;font-size:14px" data-drive="${j.id}:${i}">${CPCloudSave.driveIcon}Driveに保存</button>`:''}`).join(' '):'';
+    const dl=j.status==='done'?j.results.map((r,i)=>`<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${j.results.length>1?escHtml(resultName(r,resultIndex(j,i))):'ダウンロード'}</button>${window.CPCloudSave&&CPCloudSave.enabled()?` <button class="btn ghost cp-drive-btn" style="padding:9px 18px;font-size:14px" data-drive="${j.id}:${i}">${CPCloudSave.driveIcon}Driveに保存</button>`:''}${window.CPCloudSave&&CPCloudSave.dropboxEnabled&&CPCloudSave.dropboxEnabled()?` <button class="btn ghost cp-dropbox-btn" style="padding:9px 18px;font-size:14px" data-dropbox="${j.id}:${i}">${CPCloudSave.dropboxIcon}Dropboxに保存</button>`:''}`).join(' '):'';
     return `<div class="job">
       <div class="ic" style="background:${st.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${st.icon}</svg></div>
       <div class="meta"><div class="name">${escHtml(j.file.name)}<span class="fmtBadge">${j.ext.toUpperCase()}</span></div><div class="sub">${st.label} ・ ${fmtSize(j.file.size)}${j.status==='done'&&j.results.length?` → ${fmtSize(j.results.reduce((a,r)=>a+r.blob.size,0))}${j.file.size>j.results.reduce((a,r)=>a+r.blob.size,0)?`（${Math.round((1-j.results.reduce((a,r)=>a+r.blob.size,0)/j.file.size)*100)}%削減）`:''}`:''}${j.error?' ・ '+escHtml(j.error):''} ・ <span class="estSize" data-est="${j.id}">推定出力サイズ ~計算中</span></div>
@@ -1475,6 +1475,10 @@ function render(){
   document.querySelectorAll('[data-drive]').forEach(b=>b.onclick=()=>{
     const [id,i]=b.dataset.drive.split(':');const job=jobs.find(x=>x.id==id);const r=job.results[i];
     if(window.CPCloudSave)CPCloudSave.saveToDrive(r.blob,resultName(r,resultIndex(job,+i)),b);
+  });
+  document.querySelectorAll('[data-dropbox]').forEach(b=>b.onclick=()=>{
+    const [id,i]=b.dataset.dropbox.split(':');const job=jobs.find(x=>x.id==id);const r=job.results[i];
+    if(window.CPCloudSave)CPCloudSave.saveToDropbox(r.blob,resultName(r,resultIndex(job,+i)),b);
   });
   $('#zipAll').disabled=!jobs.some(j=>j.status==='done');
   const doneN=jobs.filter(j=>j.status==='done').length;

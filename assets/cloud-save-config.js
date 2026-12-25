@@ -9,7 +9,7 @@ window.CP_CLOUD_SAVE_CONFIG = {
     scope: "https://www.googleapis.com/auth/drive.file",
   },
   dropbox: {
-    appKey: "",
+    appKey: "r8cu7t3i0j1t6sr",
     redirectUri: "https://convert-pocket.github.io/cloud-auth/dropbox.html",
     scopes: ["files.content.write", "files.metadata.read"],
   },

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
+<title>Dropbox認証 - 変換ポケット</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:#1e293b;background:#f8fafc;line-height:1.8;display:flex;align-items:center;justify-content:center;min-height:100vh}
+main{max-width:420px;margin:20px;padding:32px 28px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;text-align:center}
+h1{font-size:20px;margin:0 0 8px}p{font-size:14px;color:#475569;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Dropbox認証</h1>
+<p id="msg">認証結果を変換ポケットに渡しています…</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(window.location.search);
+  var result = {
+    type: 'cp-dropbox-auth',
+    code: q.get('code') || null,
+    state: q.get('state') || null,
+    error: q.get('error') || null,
+  };
+  var msg = document.getElementById('msg');
+  if (window.opener && !window.opener.closed) {
+    // 親ウィンドウ（同一オリジン）にだけ認可コードを渡す
+    window.opener.postMessage(result, window.location.origin);
+    msg.textContent = result.code
+      ? '認証が完了しました。このウィンドウは自動で閉じます。'
+      : '認証がキャンセルされました。このウィンドウは自動で閉じます。';
+    setTimeout(function () { window.close(); }, 600);
+  } else {
+    // ポップアップで開かれていない場合のフォールバック（同一タブ遷移など）
+    try { sessionStorage.setItem('cp-dropbox-auth-result', JSON.stringify(result)); } catch (e) {}
+    msg.textContent = result.code
+      ? '認証が完了しました。変換ポケットのタブに戻って、もう一度「Dropboxに保存」を押してください。'
+      : '認証がキャンセルされました。このタブを閉じてください。';
+  }
+})();
+</script>
+</body>
+</html>

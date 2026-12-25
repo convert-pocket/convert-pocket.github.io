@@ -1,6 +1,10 @@
-/* クラウド保存（Google Drive）
-   - GIS（Google Identity Services）トークンクライアントで drive.file スコープのみ取得
-   - 変換結果Blobを Drive API v3 multipart アップロードでユーザーのDriveへ直接保存
+/* クラウド保存（Google Drive / Dropbox）
+   - Google Drive: GIS（Google Identity Services）トークンクライアントで drive.file スコープのみ取得し、
+     変換結果Blobを Drive API v3 multipart アップロードでユーザーのDriveへ直接保存
+   - Dropbox: OAuth認可コード＋PKCE（public client、App secret不使用）で
+     files.content.write / files.metadata.read スコープのみ取得し、
+     files/upload でApp Folderへ直接保存。認可コードは cloud-auth/dropbox.html から
+     postMessage（同一オリジンのみ）で受け取る
    - アクセストークンはメモリ内のみ（localStorage等に保存しない）
    - GISスクリプトはボタンが押されたときに遅延読み込み
    - GAには固定文字列イベントのみ送信（ファイル名・内容は送らない） */
@@ -148,10 +152,203 @@
     return b;
   }
 
+  /* ---------- Dropbox（OAuth認可コード＋PKCE） ---------- */
+  var dbxCfg = (window.CP_CLOUD_SAVE_CONFIG && window.CP_CLOUD_SAVE_CONFIG.dropbox) || {};
+  var DBX_APP_KEY = dbxCfg.appKey || '';
+  var DBX_REDIRECT_URI = dbxCfg.redirectUri || 'https://convert-pocket.github.io/cloud-auth/dropbox.html';
+  var DBX_SCOPES = (dbxCfg.scopes && dbxCfg.scopes.length)
+    ? dbxCfg.scopes.join(' ')
+    : 'files.content.write files.metadata.read';
+
+  var dbxAccessToken = null;   // メモリのみ
+  var dbxTokenExpiresAt = 0;   // epoch ms
+
+  function base64UrlEncode(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function randomString(len) {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    var buf = new Uint8Array(len);
+    crypto.getRandomValues(buf);
+    var s = '';
+    for (var i = 0; i < len; i++) s += chars[buf[i] % chars.length];
+    return s;
+  }
+
+  // PKCE: code_verifier（43〜128文字）と S256 の code_challenge を生成
+  function createPkce() {
+    var verifier = randomString(64);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+      .then(function (hash) {
+        return { verifier: verifier, challenge: base64UrlEncode(new Uint8Array(hash)) };
+      });
+  }
+
+  function requestDropboxCode() {
+    return createPkce().then(function (pkce) {
+      return new Promise(function (resolve, reject) {
+        var state = randomString(32);
+        var params = new URLSearchParams({
+          client_id: DBX_APP_KEY,
+          response_type: 'code',
+          code_challenge: pkce.challenge,
+          code_challenge_method: 'S256',
+          redirect_uri: DBX_REDIRECT_URI,
+          scope: DBX_SCOPES,
+          token_access_type: 'online',
+          state: state,
+        });
+        var popup = window.open(
+          'https://www.dropbox.com/oauth2/authorize?' + params.toString(),
+          'cp-dropbox-auth',
+          'width=520,height=720'
+        );
+        if (!popup) { reject(new Error('popup-blocked')); return; }
+
+        var done = false;
+        var timer = null;
+        function cleanup() {
+          window.removeEventListener('message', onMessage);
+          if (timer) clearInterval(timer);
+        }
+        function finish(fn, val) {
+          if (done) return;
+          done = true;
+          cleanup();
+          fn(val);
+        }
+        function onMessage(ev) {
+          // コールバックページ（同一オリジン）からのみ受け付ける
+          if (ev.origin !== window.location.origin) return;
+          var d = ev.data;
+          if (!d || d.type !== 'cp-dropbox-auth') return;
+          if (d.state !== state) { finish(reject, new Error('state-mismatch')); return; }
+          if (d.code) finish(resolve, { code: d.code, verifier: pkce.verifier });
+          else finish(reject, new Error(d.error || 'auth-error'));
+        }
+        window.addEventListener('message', onMessage);
+        // ポップアップを閉じたらキャンセル扱い
+        timer = setInterval(function () {
+          if (popup.closed) finish(reject, new Error('popup-closed'));
+        }, 500);
+      });
+    });
+  }
+
+  function exchangeDropboxToken(code, verifier) {
+    var body = new URLSearchParams({
+      code: code,
+      grant_type: 'authorization_code',
+      client_id: DBX_APP_KEY,
+      redirect_uri: DBX_REDIRECT_URI,
+      code_verifier: verifier,
+    });
+    return fetch('https://api.dropboxapi.com/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    }).then(function (res) {
+      if (!res.ok) throw new Error('token-exchange-failed-' + res.status);
+      return res.json();
+    }).then(function (json) {
+      if (!json.access_token) throw new Error('token-error');
+      dbxAccessToken = json.access_token;
+      dbxTokenExpiresAt = Date.now() + (Number(json.expires_in) || 14400) * 1000;
+      return dbxAccessToken;
+    });
+  }
+
+  function requestDropboxToken() {
+    if (dbxAccessToken && Date.now() < dbxTokenExpiresAt - 60000) {
+      return Promise.resolve(dbxAccessToken);
+    }
+    return requestDropboxCode().then(function (r) {
+      return exchangeDropboxToken(r.code, r.verifier);
+    });
+  }
+
+  // Dropbox-API-Arg ヘッダーはASCIIのみ許容のため、非ASCIIを \uXXXX にエスケープ
+  function dropboxApiArg(obj) {
+    return JSON.stringify(obj).replace(/[\u007f-\uffff]/g, function (c) {
+      return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4);
+    });
+  }
+
+  function uploadToDropbox(blob, name, token) {
+    // App Folder配下に保存。同名ファイルは autorename で自動リネーム
+    var path = '/' + String(name || 'converted-file').replace(/^\/+/, '');
+    return fetch('https://content.dropboxapi.com/2/files/upload', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Dropbox-API-Arg': dropboxApiArg({ path: path, mode: 'add', autorename: true, mute: false }),
+        'Content-Type': 'application/octet-stream',
+      },
+      body: blob,
+    }).then(function (res) {
+      if (res.status === 401) {
+        dbxAccessToken = null;
+        dbxTokenExpiresAt = 0;
+        throw new Error('unauthorized');
+      }
+      if (!res.ok) throw new Error('upload-failed-' + res.status);
+      return res.json().catch(function () { return {}; });
+    });
+  }
+
+  function saveToDropbox(blob, name, btn) {
+    if (!DBX_APP_KEY) { toast('Dropbox保存は現在利用できません'); return Promise.resolve(false); }
+    var label = btn ? btn.innerHTML : null;
+    if (btn) { btn.disabled = true; btn.textContent = 'Dropboxに保存中…'; }
+    return requestDropboxToken()
+      .then(function (token) { return uploadToDropbox(blob, name, token); })
+      .then(function () {
+        toast('Dropboxに保存しました');
+        if (window.gtag) gtag('event', 'cloud_save', { cloud_service: 'dropbox' });
+        return true;
+      })
+      .catch(function (e) {
+        if (e && /popup|closed|cancel|access_denied/i.test(e.message || '')) {
+          toast('Dropboxへの保存をキャンセルしました');
+        } else {
+          toast('Dropboxへの保存に失敗しました。もう一度お試しください');
+        }
+        return false;
+      })
+      .then(function (ok) {
+        if (btn) { btn.disabled = false; if (label !== null) btn.innerHTML = label; }
+        return ok;
+      });
+  }
+
+  var DROPBOX_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l4.5 3L12 9 7.5 6 12 3z"/><path d="M7.5 6L3 9l4.5 3L12 9M16.5 6L21 9l-4.5 3L12 9"/><path d="M7.5 12L12 15l4.5-3L21 15l-4.5 3h-9L3 15l4.5-3z"/></svg>';
+
+  // getter: () => ({blob, name}) を返す関数。クリック時点の結果を保存する
+  function makeDropboxButton(getter) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ghost cp-dropbox-btn';
+    b.style.padding = '9px 18px';
+    b.style.fontSize = '14px';
+    b.innerHTML = DROPBOX_ICON + 'Dropboxに保存';
+    b.onclick = function () {
+      var r = getter();
+      if (r && r.blob) saveToDropbox(r.blob, r.name || 'converted-file', b);
+    };
+    return b;
+  }
+
   window.CPCloudSave = {
     enabled: function () { return !!CLIENT_ID; },
     saveToDrive: saveToDrive,
     makeDriveButton: makeDriveButton,
     driveIcon: DRIVE_ICON,
+    dropboxEnabled: function () { return !!DBX_APP_KEY; },
+    saveToDropbox: saveToDropbox,
+    makeDropboxButton: makeDropboxButton,
+    dropboxIcon: DROPBOX_ICON,
   };
 })();
