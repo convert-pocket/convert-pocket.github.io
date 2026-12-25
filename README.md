@@ -34,17 +34,20 @@
 - [画像モザイク](https://convert-pocket.github.io/image-mosaic/)（全体モザイク・強いぼかし、粗さ3段階）
 - [EXIF・位置情報削除](https://convert-pocket.github.io/exif-remover/)（撮影日時・カメラ・GPS位置情報を表示して削除）
 - [証明写真メーカー](https://convert-pocket.github.io/id-photo/)（履歴書・パスポート・免許証・マイナンバーサイズ、L判印刷シート付き）
+- [自動顔モザイク](https://convert-pocket.github.io/face-mosaic/)（顔を自動検出してモザイク・ぼかし・黒塗り、手動追加対応）
 
 ### 音声
 - [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
 - MP3/WAV/OGG/M4A/FLAC 相互変換、音量アップ、速度変更
 - [音声逆再生](https://convert-pocket.github.io/audio-reverse/) / [音声分割](https://convert-pocket.github.io/audio-split/)（秒数指定で連番MP3、ZIP一括）
+- [音声・動画の文字起こし](https://convert-pocket.github.io/transcribe/)（Whisperで日本語・英語をテキスト化、字幕SRT付き）
 
 ### PDF・その他
 - [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
 - [PDFに透かし](https://convert-pocket.github.io/pdf-watermark/)（全ページに斜め・半透明の透かし文字、日本語対応）
 - [PDFに署名](https://convert-pocket.github.io/pdf-sign/)（手書き署名を最終ページに貼り付け）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/)
+- [使い方ガイド](https://convert-pocket.github.io/guide/)（HEIC→JPG・MP4→MP3・背景透過・QRコード・位置情報削除の解説記事）
 - [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、ハッシュ、UUID、文字数カウントなど）
 
 ## 特徴
@@ -77,6 +80,8 @@ sitemap.xml / robots.txt
 - [RNNoise](https://github.com/xiph/rnnoise) — ノイズ除去
 - [@imgly/background-removal](https://github.com/imgly/background-removal-js) — 背景透過
 - [Tesseract.js](https://github.com/naptha/tesseract.js) — OCR
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) — 顔検出（自動顔モザイク）
+- [Transformers.js](https://github.com/huggingface/transformers.js) + [Whisper](https://github.com/openai/whisper) / ormbg — 文字起こし・背景透過モデル
 - [pdf-lib](https://pdf-lib.js.org/) / [PDF.js](https://mozilla.github.io/pdf.js/) — PDF
 - [JSZip](https://stuk.github.io/jszip/) / [heic2any](https://github.com/alexcorvi/heic2any) / [jsPDF](https://github.com/parallax/jsPDF)
 

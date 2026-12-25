@@ -781,6 +781,7 @@ async function bgSharpBlob(blob){
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function convertBgRemove(job){
+  if(job.bgMode!=='solid'&&job.bgModel==='ormbg')return convertBgOrmbg(job);
   if(job.bgMode==='solid'){
     const out=await bgSolidBlob(job);
     return[{blob:out,name:baseOf(job.file.name)+'_transparent.png'}];
@@ -841,15 +842,214 @@ async function convertOcr(job){
   return[{blob:new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}),name:baseOf(job.file.name)+'.txt'}];
 }
 
+const cpStatus=m=>statusMsg(m);
+const cpProgress=job=>notifyProgress(job);
+
+/* ===== Transformers.js 共通（文字起こし Whisper / 背景透過 ormbg） =====
+   Transformers.js: Hugging Face (Apache-2.0) https://github.com/huggingface/transformers.js
+   Whisperモデル: OpenAI Whisper (MIT) のONNX変換版 onnx-community/whisper-tiny・base (Apache-2.0表記)
+   ormbgモデル: onnx-community/ormbg-ONNX (Apache-2.0、IS-Net系)
+   モデルは初回のみCDN/Hugging Faceから取得され、推論はブラウザ内で実行される。ファイル内容は送信されない */
+let transformersLib=null;
+async function getTransformers(){
+  if(transformersLib)return transformersLib;
+  transformersLib=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/transformers.min.js');
+  try{
+    transformersLib.env.allowLocalModels=false;
+    if(transformersLib.env.backends&&transformersLib.env.backends.onnx&&transformersLib.env.backends.onnx.wasm)
+      transformersLib.env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/';
+  }catch(e){}
+  return transformersLib;
+}
+function modelProgress(job,label){
+  return p=>{
+    if(p&&p.status==='progress'&&p.total>0){
+      job.progress=Math.min(0.6,(p.loaded/p.total)*0.6);cpProgress(job);
+      cpStatus(label+'を読み込んでいます（初回のみ）… '+Math.round(p.loaded/p.total*100)+'%');
+    }
+  };
+}
+
+/* ===== 自動顔モザイク (MediaPipe FaceDetector) =====
+   MediaPipe Tasks Vision: Google (Apache-2.0) https://github.com/google-ai-edge/mediapipe
+   顔検出モデル BlazeFace short range (Apache-2.0)。検出はブラウザ内で実行され、写真は送信されない */
+let faceDetector=null;
+async function getFaceDetector(){
+  if(faceDetector)return faceDetector;
+  cpStatus('顔検出モデルを読み込んでいます（初回のみ）…');
+  const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  faceDetector=await vision.FaceDetector.createFromOptions(fileset,{
+    baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},
+    runningMode:'IMAGE',minDetectionConfidence:0.5,
+  });
+  return faceDetector;
+}
+/* 戻り値: [{x,y,w,h}] 画像サイズに対する割合（0〜1）。少し広げて返す */
+async function detectFaces(file){
+  const bmp=await loadBitmap(file);
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const det=await getFaceDetector();
+  const res=det.detect(bmp);
+  const boxes=[];
+  for(const d of (res.detections||[])){
+    const b=d.boundingBox;if(!b)continue;
+    const pad=0.18;
+    let x=(b.originX-b.width*pad)/w,y=(b.originY-b.height*pad)/h;
+    let bw=(b.width*(1+pad*2))/w,bh=(b.height*(1+pad*2))/h;
+    x=Math.max(0,x);y=Math.max(0,y);
+    bw=Math.min(1-x,bw);bh=Math.min(1-y,bh);
+    if(bw>0.01&&bh>0.01)boxes.push({x,y,w:bw,h:bh});
+  }
+  return boxes;
+}
+/* boxes: [{x,y,w,h}] 割合指定。mode: mosaic/blur/black、strength: small/medium/large */
+async function mosaicFacesBlob(file,boxes,mode,strength){
+  const bmp=await loadBitmap(file);
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(bmp,0,0,w,h);
+  const rel={small:0.06,medium:0.12,large:0.22}[strength]||0.12;
+  for(const b of boxes){
+    const x=Math.round(b.x*w),y=Math.round(b.y*h);
+    const bw=Math.max(2,Math.round(b.w*w)),bh=Math.max(2,Math.round(b.h*h));
+    if(mode==='black'){
+      ctx.fillStyle='#000';ctx.fillRect(x,y,bw,bh);
+    }else if(mode==='blur'){
+      const r=Math.max(6,Math.round(Math.min(bw,bh)*rel*1.6));
+      ctx.save();ctx.beginPath();ctx.rect(x,y,bw,bh);ctx.clip();
+      ctx.filter='blur('+r+'px)';
+      ctx.drawImage(bmp,x-r*2,y-r*2,bw+r*4,bh+r*4,x-r*2,y-r*2,bw+r*4,bh+r*4);
+      ctx.restore();ctx.filter='none';
+    }else{
+      const block=Math.max(4,Math.round(Math.min(bw,bh)*rel));
+      const tw=Math.max(1,Math.ceil(bw/block)),th=Math.max(1,Math.ceil(bh/block));
+      const tc=document.createElement('canvas');tc.width=tw;tc.height=th;
+      tc.getContext('2d').drawImage(bmp,x,y,bw,bh,0,0,tw,th);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(tc,0,0,tw,th,x,y,bw,bh);
+      ctx.imageSmoothingEnabled=true;
+    }
+  }
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function convertFaceMosaic(job){
+  const boxes=(job.faceBoxes&&job.faceBoxes.length)?job.faceBoxes:await detectFaces(job.file);
+  if(!boxes.length)throw new Error('顔が検出できませんでした。横顔・小さい顔・暗い写真では検出できないことがあります。専用ページでは手動で範囲を追加できます');
+  cpStatus(boxes.length+'件の顔にモザイクをかけています…');
+  const blob=await mosaicFacesBlob(job.file,boxes,job.faceMode||'mosaic',job.faceStrength||'medium');
+  job.progress=1;cpProgress(job);
+  return[{blob,name:baseOf(job.file.name)+'_face-mosaic.png'}];
+}
+
+/* ===== 音声・動画の文字起こし (Whisper / Transformers.js) ===== */
+const asrPipelines={};
+async function getAsr(job){
+  const model=job.asrModel==='tiny'?'onnx-community/whisper-tiny':'onnx-community/whisper-base';
+  if(asrPipelines[model])return asrPipelines[model];
+  const {pipeline}=await getTransformers();
+  cpStatus('文字起こしモデルを読み込んでいます（初回のみ、'+(job.asrModel==='tiny'?'約42MB':'約76MB')+'）…');
+  asrPipelines[model]=await pipeline('automatic-speech-recognition',model,{
+    dtype:'q8',progress_callback:modelProgress(job,'文字起こしモデル'),
+  });
+  return asrPipelines[model];
+}
+async function decodeAudio16k(file){
+  const buf=await file.arrayBuffer();
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error('このブラウザは音声の読み込みに対応していません');
+  const ac=new AC();
+  let decoded;
+  try{decoded=await ac.decodeAudioData(buf)}
+  catch(e){throw new Error('音声を読み取れませんでした。MP3・WAV・M4A・MP4など、ブラウザで再生できる形式をお試しください')}
+  finally{ac.close&&ac.close()}
+  const len=Math.max(1,Math.ceil(decoded.duration*16000));
+  const off=new OfflineAudioContext(1,len,16000);
+  const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start();
+  const rendered=await off.startRendering();
+  return rendered.getChannelData(0);
+}
+function srtTime(sec){
+  if(!isFinite(sec)||sec==null)sec=0;
+  const ms=Math.round((sec%1)*1000),s=Math.floor(sec)%60,m=Math.floor(sec/60)%60,h=Math.floor(sec/3600);
+  const p=(n,l)=>String(n).padStart(l,'0');
+  return p(h,2)+':'+p(m,2)+':'+p(s,2)+','+p(ms,3);
+}
+async function convertTranscribe(job){
+  const audio=await decodeAudio16k(job.file);
+  if(audio.length/16000>3600)throw new Error('1時間を超える音声は処理が重すぎるため対応していません。分割してからお試しください');
+  const asr=await getAsr(job);
+  cpStatus('文字起こし中です。音声の長さによって数分かかることがあります…');
+  job.progress=0.65;cpProgress(job);
+  const opts={task:'transcribe',return_timestamps:true,chunk_length_s:30,stride_length_s:5};
+  if(job.asrLang&&job.asrLang!=='auto')opts.language=job.asrLang;
+  const out=await asr(audio,opts);
+  const text=(out.text||'').trim();
+  if(!text)throw new Error('音声を文字起こしできませんでした。無音や雑音が多い場合は認識できないことがあります');
+  const chunks=(out.chunks||[]).filter(ch=>(ch.text||'').trim());
+  let srt='';
+  chunks.forEach((ch,i)=>{
+    const st=ch.timestamp?ch.timestamp[0]:0;
+    let en=ch.timestamp?ch.timestamp[1]:null;
+    if(en==null)en=(chunks[i+1]&&chunks[i+1].timestamp)?chunks[i+1].timestamp[0]:st+2;
+    srt+=(i+1)+'\n'+srtTime(st)+' --> '+srtTime(en)+'\n'+ch.text.trim()+'\n\n';
+  });
+  job.progress=1;cpProgress(job);
+  const results=[{blob:new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}),name:baseOf(job.file.name)+'_文字起こし.txt'}];
+  if(srt)results.push({blob:new Blob([srt],{type:'text/plain;charset=utf-8'}),name:baseOf(job.file.name)+'_字幕.srt'});
+  return results;
+}
+
+/* ===== 背景透過 ormbg (Transformers.js) ===== */
+let ormbgPipeline=null;
+async function convertBgOrmbg(job){
+  const {pipeline,RawImage}=await getTransformers();
+  if(!ormbgPipeline){
+    cpStatus('背景透過モデル（ormbg）を読み込んでいます（初回のみ、約44MB）…');
+    ormbgPipeline=await pipeline('background-removal','onnx-community/ormbg-ONNX',{
+      dtype:'q8',progress_callback:modelProgress(job,'背景透過モデル（ormbg）'),
+    });
+  }
+  let blob=job.file;
+  if(['heic','heif','svg','avif'].includes(job.ext)){
+    const bmp=await loadBitmap(job.file);
+    const c=document.createElement('canvas');c.width=bmp.width||bmp.naturalWidth;c.height=bmp.height||bmp.naturalHeight;
+    c.getContext('2d').drawImage(bmp,0,0);
+    blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  }
+  cpStatus('背景を切り抜いています…');
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await RawImage.read(url);
+    const out=await ormbgPipeline(img);
+    const res=Array.isArray(out)?out[0]:out;
+    const c=document.createElement('canvas');c.width=res.width;c.height=res.height;
+    const ctx=c.getContext('2d');
+    const id=ctx.createImageData(res.width,res.height);
+    if(res.channels===4)id.data.set(res.data);
+    else for(let i=0,j=0;i<res.data.length;i+=res.channels,j+=4){
+      id.data[j]=res.data[i];id.data[j+1]=res.data[i+1]||res.data[i];id.data[j+2]=res.data[i+2]||res.data[i];id.data[j+3]=255;
+    }
+    ctx.putImageData(id,0,0);
+    let png=await new Promise(r=>c.toBlob(r,'image/png'));
+    if(job.bgSharp)png=await bgSharpBlob(png);
+    job.progress=1;cpProgress(job);
+    return[{blob:png,name:baseOf(job.file.name)+'_transparent.png'}];
+  }finally{URL.revokeObjectURL(url)}
+}
+
 /* file: File, target: 変換先キー, opts: {onProgress, onStatus, mergeFiles}
    戻り値: [{blob, name}] */
 export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
+  if(target==='facemosaic')return convertFaceMosaic(job);
+  if(target==='transcribe')return convertTranscribe(job);
   if(target==='ocr')return convertOcr(job);
   if(target==='merge')return convertPdfMerge(job);
   if(target==='pdfpages')return convertPdfExtract(job);
@@ -870,4 +1070,4 @@ export async function convertFile(file,target,opts={}){
   if(ext==='zip')return extractZip(job);
   return convertMedia(job);
 }
-export {extOf,baseOf};
+export {extOf,baseOf,detectFaces,mosaicFacesBlob};

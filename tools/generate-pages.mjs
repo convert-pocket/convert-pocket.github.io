@@ -146,6 +146,12 @@ const PAGES=[
   {slug:'id-photo',kind:'special',tool:'idphoto',cat:'image',title:'証明写真メーカー（履歴書・パスポート・免許証）',h1:'証明写真メーカー',
    desc:'写真から履歴書（3×4cm）・パスポート（3.5×4.5cm）・運転免許証（2.4×3cm）・マイナンバーカード（3.5×4.5cm）サイズの証明写真を作成。顔ガイド付き、L判印刷シート出力対応。アップロード不要・無料・登録不要。',
    lead:'スマホやカメラで撮った写真を、履歴書・パスポート・運転免許証・マイナンバーカードの規定サイズに切り抜いて証明写真にします。顔ガイドに合わせて位置と拡大を調整し、単体画像とコンビニ印刷用のL判シートをダウンロードできます。写真はサーバーに送られません。'},
+  {slug:'face-mosaic',kind:'special',tool:'facemosaic',cat:'image',title:'自動顔モザイク（顔検出・ぼかし・黒塗り）',h1:'自動顔モザイクツール',
+   desc:'写真の顔をAIで自動検出してモザイク・ぼかし・黒塗りを適用。検出漏れはドラッグで手動追加、複数一括＋ZIP対応。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'写真の顔を自動で検出して、モザイク・ぼかし・黒塗りをかけます。SNS投稿前のプライバシー加工に。検出漏れはプレビューをドラッグして手動で範囲を追加できます。写真はサーバーに送られません。'},
+  {slug:'transcribe',kind:'special',tool:'transcribe',cat:'audio',title:'音声・動画の文字起こし（Whisper）',h1:'文字起こしツール',
+   desc:'音声・動画をAI（Whisper）で文字起こししてTXTと字幕SRTを出力。日本語・英語対応、アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'会議・インタビュー・動画の音声を、AI（Whisper）でテキストに変換します。字幕ファイル（SRT）も同時に出力できます。音声はサーバーに送られず、認識はブラウザの中で行われます。'},
   // --- 画像ペア ---
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
@@ -230,6 +236,8 @@ function faqs(p){
   if(p.slug==='image-compare')base.unshift(['画像の大きさが違っても比べられますか？','はい。2枚目（変換後）は1枚目（変換前）の表示サイズに合わせて重ねられます。同じ寸法の画像同士だと位置がぴったり合います。']);
   if(p.slug==='exif-remover')base.unshift(['位置情報だけを消せますか？','このツールは位置情報を含むEXIF情報をすべて削除します。撮影日時やカメラ名も一緒に消えるので、投稿・共有用のコピーとしてお使いください。元の写真は変更されません。']);
   if(p.slug==='id-photo')base.unshift(['コンビニで印刷できますか？','はい。「L判印刷シートをダウンロード」で作った画像をコンビニのマルチコピー機でL判写真プリントすると、規定サイズの証明写真が複数枚まとめて印刷できます。切り取り線に沿って切ってお使いください。']);
+  if(p.slug==='face-mosaic')base.unshift(['顔が検出できないときは？','横顔・小さい顔・暗い写真・顔が隠れている写真では検出できないことがあります。プレビュー上をドラッグすると、手動でモザイク範囲を追加できます。加工後の画像に検出漏れがないか、必ず確認してください。']);
+  if(p.slug==='transcribe')base.unshift(['対応形式と長さの上限は？','MP3・WAV・M4A・OGG・MP4・MOV・WebMなど、ブラウザで再生できる音声・動画に対応しています。1時間を超える音声は処理が重いため、分割してからご利用ください。モデルは初回のみダウンロード（標準base約76MB／軽量tiny約42MB）され、次回からは速く起動します。']);
   if(p.slug==='noise-removal')base.unshift(['どんな音に効きますか？','エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去することもできます。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -478,6 +486,7 @@ function pairBody(p){
         <select id="bgModel">
           <option value="small" selected>標準（small・速い）</option>
           <option value="medium">高精度（medium・初回約84MB）</option>
+          <option value="ormbg">ormbg（初回約44MB）</option>
         </select>
       </div>
       <label class="checkField" id="bgSharpField"><input type="checkbox" id="bgSharp" checked>くっきりモード（半透明部分を締める）</label>
@@ -1440,6 +1449,77 @@ function specialBodyNew(p){
       <button class="btn ghost" id="idSheet" type="button" disabled>${ICONS.dl}L判印刷シートをダウンロード</button>
     </div>
     <p class="status" id="status">顔写真を選んでください。300dpi換算のピクセル数で出力します。L判シートはコンビニの写真プリント（L判）でそのまま印刷できます。</p>
+  </div>`;
+  if(p.tool==='facemosaic')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">顔が写った写真をここにドロップ</h2>
+      <p>複数まとめてOK。Ctrl+Vで貼り付けもできます。写真はアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.heic,.heif,.bmp" multiple hidden>
+    </div>
+    <div class="fileList" id="fileList"></div>
+    <div id="faceWrap" style="display:none;margin-top:16px">
+      <p class="status" style="margin:0 0 8px">1枚目のプレビューです。青枠が検出した顔です。検出漏れは、プレビュー上をドラッグして範囲を追加できます。枠をクリックすると消えます。</p>
+      <div id="faceStage" style="position:relative;display:inline-block;max-width:100%;line-height:0;touch-action:none;cursor:crosshair">
+        <img id="faceImg" alt="プレビュー" style="max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)">
+        <div id="faceBoxes" style="position:absolute;inset:0"></div>
+      </div>
+      <div class="ctl">
+        <button class="btn ghost" id="faceRedetect" type="button">顔を再検出</button>
+        <button class="btn ghost" id="faceClear" type="button">枠を全部消す</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="faceMode">加工</label>
+        <select id="faceMode">
+          <option value="mosaic" selected>モザイク</option>
+          <option value="blur">ぼかし</option>
+          <option value="black">黒塗り</option>
+        </select>
+      </div>
+      <div class="field"><label for="faceStrength">強さ</label>
+        <select id="faceStrength">
+          <option value="small">弱い</option>
+          <option value="medium" selected>標準</option>
+          <option value="large">強い</option>
+        </select>
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}顔にモザイクをかける</button>
+      <button class="btn ghost" id="zipAll" type="button" disabled>${ICONS.dl}ZIPでまとめてダウンロード</button>
+    </div>
+    <p class="status" id="status">写真を選ぶと、顔を自動で検出します。検出はブラウザの中で行われ、写真が送信されることはありません。横顔・小さい顔・暗い写真では検出できないことがあるため、結果を必ず確認してください。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='transcribe')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">音声・動画ファイルをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.mp4,.mov,.webm" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="asrModel">モデル</label>
+        <select id="asrModel">
+          <option value="base" selected>標準 base（日本語の精度が高い・初回約76MB）</option>
+          <option value="tiny">軽量 tiny（速い・初回約42MB）</option>
+        </select>
+      </div>
+      <div class="field"><label for="asrLang">言語</label>
+        <select id="asrLang">
+          <option value="japanese" selected>日本語</option>
+          <option value="english">英語</option>
+          <option value="auto">自動判定</option>
+        </select>
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}文字起こしする</button>
+    </div>
+    <p class="status" id="status">音声・動画を選んで「文字起こしする」を押してください。AIモデル（Whisper）は初回のみダウンロードされ、認識はブラウザの中で行われます。音声が送信されることはありません。結果はTXTと字幕SRTでダウンロードできます。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <textarea id="asrText" rows="8" readonly placeholder="文字起こし結果がここに表示されます" style="width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.7"></textarea>
+    <div class="results" id="results"></div>
   </div>`;
   return null;
 }
@@ -2822,6 +2902,133 @@ $('#idSheet').onclick=async()=>{
   setStatus('L判シート（'+cols*rows+'枚分、'+sheetW+'×'+sheetH+'px）をダウンロードしました。コンビニでL判写真プリントしてください。');
 };
 <\/script>`;
+  if(p.tool==='facemosaic')return `
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+import {detectFaces,mosaicFacesBlob} from '../assets/engine.js';
+${COMMON_JS}
+let files=[],results=[],boxes=[];
+wireDrop($('#drop'),$('#fileInput'),async fs=>{
+  for(const f of fs){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(!['png','jpg','jpeg','webp','heic','heif','bmp'].includes(ext)&&!f.type.startsWith('image/')){toast('対応していない形式です: '+f.name);continue}
+    files.push(f);
+  }
+  renderFiles();
+  if(files.length)await showPreview();
+});
+function renderFiles(){
+  $('#fileList').innerHTML=files.map((f,i)=>'<div class="fileRow"><span class="name">'+escHtml(f.name)+'</span><span class="sub">'+fmtSize(f.size)+'</span><span class="sp"></span><button class="iconbtn" data-del="'+i+'" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>').join('');
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{files.splice(+b.dataset.del,1);renderFiles();if(files.length)await showPreview();else{$('#faceWrap').style.display='none';$('#go').disabled=true}});
+  $('#go').disabled=!files.length;
+}
+async function showPreview(){
+  const img=$('#faceImg');
+  img.src=URL.createObjectURL(files[0]);
+  $('#faceWrap').style.display='';
+  await detect();
+}
+async function detect(){
+  setStatus('顔を検出しています…');
+  try{
+    boxes=await detectFaces(files[0]);
+    drawBoxes();
+    setStatus(boxes.length?boxes.length+'件の顔を検出しました。漏れがあればプレビューをドラッグして範囲を追加してください。':'顔が検出できませんでした。プレビューをドラッグして、手動で範囲を追加してください。');
+  }catch(e){
+    boxes=[];drawBoxes();
+    setStatus('顔検出モデルを読み込めませんでした。プレビューをドラッグして、手動で範囲を追加してください。');
+  }
+}
+function drawBoxes(){
+  $('#faceBoxes').innerHTML=boxes.map((b,i)=>'<div data-box="'+i+'" title="クリックで削除" style="position:absolute;left:'+(b.x*100)+'%;top:'+(b.y*100)+'%;width:'+(b.w*100)+'%;height:'+(b.h*100)+'%;border:2.5px solid #2563eb;background:rgba(37,99,235,.18);border-radius:6px;cursor:pointer"></div>').join('');
+  document.querySelectorAll('[data-box]').forEach(el=>el.onclick=e=>{e.stopPropagation();boxes.splice(+el.dataset.box,1);drawBoxes()});
+}
+$('#faceRedetect').onclick=detect;
+$('#faceClear').onclick=()=>{boxes=[];drawBoxes()};
+let dragStart=null;
+const stage=$('#faceStage');
+stage.addEventListener('pointerdown',e=>{
+  if(e.target.dataset&&e.target.dataset.box!==undefined)return;
+  const r=stage.getBoundingClientRect();
+  dragStart={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointerup',e=>{
+  if(!dragStart)return;
+  const r=stage.getBoundingClientRect();
+  const ex=(e.clientX-r.left)/r.width,ey=(e.clientY-r.top)/r.height;
+  const x=Math.max(0,Math.min(dragStart.x,ex)),y=Math.max(0,Math.min(dragStart.y,ey));
+  const w=Math.abs(ex-dragStart.x),h=Math.abs(ey-dragStart.y);
+  dragStart=null;
+  if(w>0.02&&h>0.02){boxes.push({x,y,w:Math.min(w,1-x),h:Math.min(h,1-y)});drawBoxes();setStatus('範囲を追加しました（合計'+boxes.length+'件）。')}
+});
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
+  let ok=0;
+  for(let i=0;i<files.length;i++){
+    setStatus('処理中… '+(i+1)+' / '+files.length+' 件目');
+    try{
+      const bs=i===0?boxes:await detectFaces(files[i]);
+      if(!bs.length){toast('顔が検出できませんでした: '+files[i].name);continue}
+      const blob=await mosaicFacesBlob(files[i],bs,$('#faceMode').value,$('#faceStrength').value);
+      const name=files[i].name.replace(/\\.[^.]+$/,'')+'_face-mosaic.png';
+      results.push({blob,name});
+      const row=document.createElement('div');row.className='fileRow';
+      row.innerHTML='<img class="resultThumb" alt="モザイク結果プレビュー" src="'+URL.createObjectURL(blob)+'"><span class="name">'+escHtml(name)+'</span><span class="sub">'+bs.length+'件の顔・'+fmtSize(blob.size)+'</span><span class="sp"></span>';
+      const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+      b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
+      row.appendChild(b);$('#results').appendChild(row);
+      ok++;
+      if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>facemosaic'});
+    }catch(e){
+      setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+    }
+  }
+  setStatus(ok+' / '+files.length+' 件の処理が完了しました。検出漏れがないか結果を確認してください。');
+  $('#zipAll').disabled=!results.length;
+  btn.disabled=false;
+};
+$('#zipAll').onclick=async()=>{
+  const zip=new JSZip();
+  for(const r of results)zip.file(r.name,r.blob);
+  download(await zip.generateAsync({type:'blob'}),'face-mosaic.zip');
+};
+<\/script>`;
+  if(p.tool==='transcribe')return `
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null;
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  $('#go').disabled=false;
+  setStatus('モデルと言語を確認して「文字起こしする」を押してください。初回はモデルのダウンロードに時間がかかります。');
+});
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(!file)return;
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';$('#asrText').value='';
+  try{
+    const out=await convertFile(file,'transcribe',{asrModel:$('#asrModel').value,asrLang:$('#asrLang').value,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    for(const r of out){
+      if(r.name.endsWith('.txt'))$('#asrText').value=await r.blob.text();
+      const row=document.createElement('div');row.className='fileRow';
+      row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+      const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+      b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+      row.appendChild(b);$('#results').appendChild(row);
+    }
+    setStatus('文字起こしが完了しました。TXTと字幕SRTをダウンロードできます。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'audio>transcribe'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'文字起こしに失敗しました'));toast(e.message||'文字起こしに失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
   if(p.tool==='gifcompress')return singleScript('gifcompress',
     "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",'gif>gifcompress',
     ['gif'],'GIFファイルを選んでください',
@@ -2871,8 +3078,8 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
-<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../guide/">使い方ガイド</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
@@ -2977,12 +3184,225 @@ ${script}
 `;
 }
 
+
+/* ===== 使い方ガイド（解説記事） =====
+   検索から来た人向けの記事型ページ。文章はすべてオリジナル。
+   各記事から対応ツールへリンクし、Article構造化データを付ける */
+const GUIDES=[
+ {slug:'heic-to-jpg-guide',title:'HEICをJPGに変換する方法【iPhone写真が開けないとき】',
+  desc:'iPhoneで撮ったHEIC写真をJPGに変換する方法を解説。WindowsやWebサービスで開けない・アップロードできないときの対処、画質や容量の注意点、アップロード不要の無料変換手順まで。',
+  tool:['heic-to-jpg','HEIC → JPG 変換ツール'],date:'2026-12-25',
+  body:[
+   ['HEICとは？なぜ開けないことがあるのか','HEICはiPhoneのカメラで標準採用されている画像形式で、JPGよりも容量が小さいのが特長です。ただしWindowsの古い環境や一部のWebサービス、古いアプリでは対応しておらず、「ファイルが開けない」「アップロードできない」ということが起こります。そんなときは、互換性の高いJPGに変換するのが一番確実です。'],
+   ['変換の手順（アップロード不要）','変換ポケットのHEIC → JPG変換ツールを開き、HEICファイルをドラッグ＆ドロップ（またはCtrl+Vで貼り付け）して「変換する」を押すだけです。複数枚まとめて変換でき、ZIPで一括ダウンロードもできます。変換はブラウザの中で行われるため、写真がサーバーに送信されることはありません。家族写真や仕事の写真でも安心して使えます。'],
+   ['画質と容量について','HEICからJPGへの変換では、見た目にはほぼ分からない程度の再圧縮がかかります。容量はHEICより大きくなることが多いので、メール添付やWeb掲載で容量が気になる場合は、変換後に画像圧縮ツールで軽量化するのがおすすめです。元のHEICファイルはそのまま残しておくと、後から高画質版が必要になったときに安心です。'],
+   ['iPhone側で最初からJPGで撮る設定','今後の写真を最初からJPGにしたい場合は、iPhoneの「設定」→「カメラ」→「フォーマット」で「互換性優先」を選ぶとJPGで撮影されます。ただし容量は増えるため、普段はHEICで撮って、必要なときだけ変換する使い方がおすすめです。'],
+   ['位置情報に注意','iPhoneの写真には撮影場所のGPS位置情報が埋め込まれていることがあります。SNSやブログに投稿する前に、EXIF・位置情報削除ツールで位置情報を消しておくとプライバシー面で安心です。'],
+  ]},
+ {slug:'mp4-to-mp3-guide',title:'MP4をMP3に変換する方法【動画から音声だけ抽出】',
+  desc:'MP4動画から音声だけを抜き出してMP3に変換する方法を解説。講義・会議動画の聞き流し、音楽の抽出、ビットレートの選び方、アップロード不要の無料変換手順まで。',
+  tool:['mp4-to-mp3','MP4 → MP3 変換ツール'],date:'2026-12-25',
+  body:[
+   ['動画から音声だけを取り出すメリット','講義やセミナー、会議の録画は、音声だけにすると容量が大幅に小さくなり、スマホで聞き流ししやすくなります。音楽動画から音だけを保存したいときや、文字起こしの前処理としても便利です。'],
+   ['変換の手順（アップロード不要）','変換ポケットのMP4 → MP3変換ツールに動画ファイルをドロップして「変換する」を押すと、音声だけのMP3がダウンロードできます。MOVやWebMなど他の動画形式にも対応しています。処理はブラウザの中で完結するため、社内会議の録画のような外部に出せない動画でも使えます。'],
+   ['ビットレートの選び方','ビットレートは音質と容量のバランスです。会話中心なら128kbpsで十分、音楽や音質を重視するなら192kbps、こだわるなら320kbpsが目安です。変換ポケットでは変換前にビットレートを選べます。'],
+   ['音が小さい・ノイズが気になるとき','録音音量が小さい動画は音量正規化ツールで聞きやすい音量に揃えられます。エアコンやファンの音が入っている場合は、音声ノイズ除去ツールで環境ノイズを減らせます。必要な部分だけ切り取りたいときは音声トリミングが便利です。'],
+   ['文字起こしもできます','抽出した音声は、文字起こしツールでテキスト化できます。会議メモや字幕（SRT）の作成にどうぞ。こちらもアップロード不要でブラウザ内処理です。'],
+  ]},
+ {slug:'background-removal-guide',title:'背景透過（切り抜き）のやり方【写真・QR・ロゴ別】',
+  desc:'画像の背景を透明にする方法を解説。人物・商品写真向けのAI切り抜きと、QRコード・ロゴ・イラスト向けの単色透過の使い分け、きれいに仕上げるコツ、アップロード不要の無料手順まで。',
+  tool:['background-removal','背景透過ツール'],date:'2026-12-25',
+  body:[
+   ['背景透過とは','背景透過は、画像の背景部分を透明にして、人物や商品などの被写体だけを残す加工です。透過PNGにしておくと、資料・サムネイル・ECサイトの商品画像など、別の背景の上に自然に重ねられます。'],
+   ['写真は「AI切り抜き」','人物や商品などの写真は、背景透過ツールの「AI切り抜き（写真向け）」モードが得意です。画像をドロップして変換すると、被写体を自動で判定して背景を透明化します。標準モデル（small）は速く、高精度モデル（medium・初回約84MB）やormbgモデル（初回約44MB）は切り抜きの精度が上がる場合があります。結果は市松模様の背景でプレビュー表示されるので、透明になっている範囲を確認できます。'],
+   ['QRコード・ロゴ・イラストは「単色透過」','背景が単色のQRコードやロゴ、イラストは「単色透過」モードがおすすめです。四隅の色を背景として検出して透明化するため、AI切り抜きで起こりがちな「黒い部分まで半透明になる」問題がありません。許容誤差のスライダーで、どこまでを背景とみなすか調整できます。'],
+   ['きれいに仕上げるコツ','AI切り抜きでは、被写体と背景の色が近い部分や、細い毛・半透明の素材が苦手です。「くっきりモード」をオンにすると半透明に残った部分が締まりますが、細い部分が欠ける場合もあるので、結果を見てオン・オフを切り替えてください。被写体がはっきり写った、背景とのコントラストが強い写真ほどきれいに切り抜けます。'],
+   ['プライバシー面の安心感','変換ポケットの背景透過はブラウザの中で処理されるため、写真がサーバーにアップロードされません。顔写真や商品の未公開写真でも、外部に送信せずに加工できます。'],
+  ]},
+ {slug:'qr-code-guide',title:'QRコードの作り方【URL・Wi-Fi・連絡先・位置情報】',
+  desc:'QRコードを無料で作る方法を解説。URL・テキストだけでなくWi-Fi接続・連絡先（vCard）・メール・電話・SMS・位置情報のQR、色やロゴ入り・透明背景のカスタマイズ、読み取りやすくするコツまで。',
+  tool:['qr-code','QRコード作成ツール'],date:'2026-12-25',
+  body:[
+   ['基本の作り方','QRコード作成ツールで種類（URL・テキストなど）を選び、内容を入力するとその場でQRコードが生成されます。PNGまたはSVGでダウンロードできます。入力内容はブラウザの中で処理され、サーバーに送信されません。パスワードを含むWi-Fi情報でも安心して作れます。'],
+   ['Wi-Fi・連絡先・位置情報のQR','Wi-Fi用QRを作れば、来客が読み取るだけでSSIDとパスワード入力なしに接続できます。連絡先（vCard）用は名刺やプロフィール交換に、位置情報用は待ち合わせ場所や店舗の場所共有に便利です。位置情報は「現在地を取得」ボタンで今いる場所を自動入力することもできます（取得した位置はQR生成にだけ使われ、送信されません）。'],
+   ['色・サイズ・ロゴ・透明背景','前景色と背景色の変更、256〜1024pxのサイズ選択、中央へのロゴ埋め込み、透明背景にも対応しています。ロゴ入りや色付きにする場合は、誤り訂正レベルをQまたはHに上げると読み取りやすくなります。印刷物には大きめサイズ（1024px）やSVGがおすすめです。'],
+   ['読み取りやすくするコツ','QRコードの周囲には余白（クワイエットゾーン）を残し、前景と背景のコントラストを強くするのが基本です。透明背景の場合は、貼り付ける先の背景色とのコントラストを確認してください。完成したら、実際にスマホで読み取れるかテストするのが確実です。'],
+   ['用途の例','店舗のメニュー・レビュー投稿ページへの案内、イベントの受付、資料へのリンク共有、支払い・予約ページへの誘導など。短いURLほどQRの模様が粗くなり読み取りやすくなるため、長いURLは短縮も検討してください。'],
+  ]},
+ {slug:'photo-location-privacy-guide',title:'写真の位置情報を消す方法【SNS投稿前のプライバシー対策】',
+  desc:'スマホ写真に埋め込まれたGPS位置情報（EXIF）を削除する方法を解説。自宅が特定されるリスク、位置情報の確認方法、アップロード不要で安全に削除する手順、顔モザイクとの併用まで。',
+  tool:['exif-remover','EXIF・位置情報削除ツール'],date:'2026-12-25',
+  body:[
+   ['写真には位置情報が埋め込まれている','スマホで撮った写真には、EXIFと呼ばれる情報が埋め込まれていて、撮影日時やカメラ名のほか、GPSによる撮影場所の座標が含まれていることがあります。自宅や職場で撮った写真をそのまま投稿すると、場所が特定されるおそれがあります。多くのSNSは投稿時にEXIFを自動で削除しますが、ブログや掲示板、ファイル共有ではそのまま残る場合があります。'],
+   ['位置情報が入っているか確認する方法','EXIF・位置情報削除ツールに写真をドロップすると、撮影日時・カメラ名・GPS位置情報の有無が表示されます。座標そのものは表示されず、「あり／なし」だけが分かる仕様です。確認もブラウザの中で行われ、写真は送信されません。'],
+   ['削除の手順（アップロード不要）','同じツールで「EXIFを削除する」を押すと、位置情報を含むEXIFをすべて取り除いた画像がダウンロードできます。複数枚まとめて処理してZIPで保存することもできます。元の写真は変更されないので、投稿・共有用のコピーとして使ってください。'],
+   ['顔が写っている写真はモザイクも','位置情報だけでなく、他の人の顔が写った写真を投稿する場合は、自動顔モザイクツールで顔にモザイクやぼかしをかけるのも有効です。顔を自動検出して加工でき、検出漏れは手動で範囲を追加できます。'],
+   ['日頃の対策','スマホのカメラ設定で位置情報の記録をオフにしておくのも一つの方法です。ただし旅行写真の整理には位置情報が便利な面もあるため、記録はオンのまま、投稿前に削除する運用がおすすめです。'],
+  ]},
+];
+function guideHeader(prefix){
+  return `<header><div class="nav">
+  <a class="logo" href="${prefix}"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
+  <nav><a href="${prefix}">トップ</a><a href="${prefix}guide/">使い方ガイド</a></nav>
+  <div class="sp"></div><span class="badge-free">登録不要・無料</span>
+</div></header>`;
+}
+function guideFooter(prefix){
+  return `<footer>
+  <div class="footGrid">
+    <div class="footBrand">
+      <a class="logo" href="${prefix}"><svg viewBox="0 0 100 100" width="30" height="30"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
+      <p>画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。</p>
+      <p>サポートへのお問い合わせ: <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></p>
+    </div>
+    <div class="footCol">
+      <h4>プロダクト</h4>
+      <a href="${prefix}video-compressor/">動画圧縮</a>
+      <a href="${prefix}mp4-to-mp3/">動画をMP3に変換</a>
+      <a href="${prefix}background-removal/">背景透過</a>
+      <a href="${prefix}ocr/">OCR（文字起こし）</a>
+      <a href="${prefix}image-compressor/">画像圧縮</a>
+      <a href="${prefix}pdf-merge/">PDF結合</a>
+      <a href="${prefix}qr-code/">QRコード作成</a>
+      <a href="${prefix}dev-tools/">開発者向けツール</a>
+      <a href="${prefix}#cats">すべてのツールを見る</a>
+    </div>
+    <div class="footCol">
+      <h4>使い方ガイド</h4>
+${GUIDES.map(g=>`      <a href="${prefix}guide/${g.slug}/">${esc(g.title.split('【')[0])}</a>`).join('\n')}
+    </div>
+    <div class="footCol">
+      <h4>私たちについて</h4>
+      <a href="${prefix}terms.html">利用規約</a>
+      <a href="${prefix}privacy.html">プライバシーポリシー</a>
+      <a href="${prefix}licenses.html">オープンソースライセンス</a>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせ</a>
+    </div>
+  </div>
+  <div class="footBottom"><span>© 2026 変換ポケット</span><a href="https://github.com/convert-pocket/convert-pocket.github.io" target="_blank" rel="noopener" style="color:#cbd5e1;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><span>バージョン: v1.1.0</span></div>
+</footer>
+<div id="cookieBar" role="region" aria-label="Cookieに関するお知らせ">
+  <span>当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは<a href="${prefix}privacy.html">プライバシーポリシー</a>をご覧ください。</span>
+  <button id="cookieOk" type="button">OK</button>
+</div>
+<script>
+(function(){try{if(!localStorage.getItem('cp-cookie-ok')){var b=document.getElementById('cookieBar');b.classList.add('show');document.getElementById('cookieOk').addEventListener('click',function(){try{localStorage.setItem('cp-cookie-ok','1')}catch(e){}b.classList.remove('show')});}}catch(e){}})();
+<\/script>
+<div class="toast" id="toast"></div>`;
+}
+const GUIDE_CSS=`
+.article{max-width:820px;margin:auto;padding:36px 20px 8px}
+.article h1{font-size:30px;line-height:1.45}
+.article .meta{color:var(--sub);font-size:13.5px;margin:10px 0 22px}
+.article h2{font-size:21px;margin:34px 0 10px;border-left:4px solid var(--blue);padding-left:12px}
+.article p{margin:0 0 14px}
+.article .cta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;margin:30px 0}
+.article .cta p{color:var(--sub);font-size:14px}
+.guideList{display:grid;gap:14px;max-width:820px;margin:26px auto;padding:0 20px}
+.guideCard{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;color:var(--ink)}
+.guideCard h2{font-size:18px;margin:0 0 6px;border:none;padding:0}
+.guideCard p{color:var(--sub);font-size:14px;margin:0}
+.guideCard:hover{border-color:var(--blue)}
+`;
+function guideHead(prefix,title,desc,url,ld){
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();<\/script>
+<link rel="manifest" href="${prefix}manifest.json">
+<meta name="theme-color" content="#2563eb">
+<title>${esc(title)} | 変換ポケット</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="変換ポケット">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="${prefix}favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="${prefix}favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="${prefix}favicon-192.png">
+<script type="application/ld+json">${ld}<\/script>
+<style>${CSS}${GUIDE_CSS}</style>
+<!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"><\/script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','${GA}');
+<\/script>
+</head>
+<body>
+${guideHeader(prefix)}`;
+}
+function renderGuide(g){
+  const prefix='../../';
+  const url=`${SITE}/guide/${g.slug}/`;
+  const ld=JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:g.title,description:g.desc,url,inLanguage:'ja',datePublished:g.date,dateModified:g.date,author:{'@type':'Organization',name:'変換ポケット'},publisher:{'@type':'Organization',name:'変換ポケット',url:SITE+'/'},mainEntityOfPage:url});
+  const sections=g.body.map(([h,p])=>`    <h2>${esc(h)}</h2>\n    <p>${esc(p)}</p>`).join('\n');
+  const others=GUIDES.filter(x=>x.slug!==g.slug).map(x=>`      <a class="rel" href="../${x.slug}/">${ICONS.arrow}${esc(x.title.split('【')[0])}</a>`).join('\n');
+  return `${guideHead(prefix,g.title,g.desc,url,ld)}
+<div class="article">
+  <h1>${esc(g.title)}</h1>
+  <p class="meta">変換ポケット 使い方ガイド ・ ${esc(g.date)} 更新 ・ アップロード不要・無料</p>
+${sections}
+  <div class="cta">
+    <p>この記事で紹介したツールはこちら。ファイルはアップロードされず、ブラウザの中で処理されます。</p>
+    <a class="btn" href="${prefix}${g.tool[0]}/">${ICONS.conv}${esc(g.tool[1])}を開く</a>
+  </div>
+  <section>
+    <h2>他のガイド</h2>
+    <div class="relGrid">
+${others}
+      <a class="rel" href="../">${ICONS.arrow}使い方ガイド一覧</a>
+    </div>
+  </section>
+</div>
+${guideFooter(prefix)}
+<script src="${prefix}assets/cp-ui.js"><\/script>
+<script src="${prefix}assets/i18n.js"><\/script>
+</body>
+</html>
+`;
+}
+function renderGuideIndex(){
+  const prefix='../';
+  const url=`${SITE}/guide/`;
+  const desc='HEICをJPGに変換する方法、MP4からMP3への変換、背景透過のやり方、QRコードの作り方、写真の位置情報を消す方法など、変換ポケットの使い方ガイド一覧。すべてアップロード不要・無料です。';
+  const ld=JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:'使い方ガイド',description:desc,url,inLanguage:'ja'});
+  const cards=GUIDES.map(g=>`    <a class="guideCard" href="${g.slug}/"><h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p></a>`).join('\n');
+  return `${guideHead(prefix,'使い方ガイド',desc,url,ld)}
+<div class="hero">
+  <h1>使い方ガイド</h1>
+  <p>ファイル変換のやり方や、知っておくと便利なコツを解説しています。紹介するツールはすべてアップロード不要・無料・登録不要です。</p>
+</div>
+<div class="guideList">
+${cards}
+</div>
+${guideFooter(prefix)}
+<script src="${prefix}assets/cp-ui.js"><\/script>
+<script src="${prefix}assets/i18n.js"><\/script>
+</body>
+</html>
+`;
+}
+
 const manifest=[];
 for(const p of PAGES){
   mkdirSync(join(ROOT,p.slug),{recursive:true});
   writeFileSync(join(ROOT,p.slug,'index.html'),renderPage(p));
   rmSync(join(ROOT,p.slug+'.html'),{force:true});
   manifest.push({slug:p.slug,path:p.slug+'/index.html',url:`${SITE}/${p.slug}/`,title:p.title,kind:p.kind});
+}
+mkdirSync(join(ROOT,'guide'),{recursive:true});
+writeFileSync(join(ROOT,'guide','index.html'),renderGuideIndex());
+manifest.push({slug:'guide',path:'guide/index.html',url:`${SITE}/guide/`,title:'使い方ガイド',kind:'guide'});
+for(const g of GUIDES){
+  mkdirSync(join(ROOT,'guide',g.slug),{recursive:true});
+  writeFileSync(join(ROOT,'guide',g.slug,'index.html'),renderGuide(g));
+  manifest.push({slug:'guide/'+g.slug,path:'guide/'+g.slug+'/index.html',url:`${SITE}/guide/${g.slug}/`,title:g.title,kind:'guide'});
 }
 writeFileSync(join(ROOT,'tools','pages.json'),JSON.stringify(manifest,null,2)+'\n');
 console.log(`generated ${manifest.length} pages`);

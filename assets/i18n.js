@@ -55,6 +55,10 @@
     '画像拡大':'Image Upscaler','音声逆再生':'Audio Reverser','動画ループ':'Video Looper','PDFに透かし':'PDF Watermark','画像モザイク':'Image Mosaic','EXIF・位置情報削除':'EXIF / Location Remover','証明写真メーカー':'ID Photo Maker','証明写真':'ID Photo','音声分割':'Audio Splitter','PDFに署名':'PDF Sign',
     '拡大する':'Upscale','逆再生する':'Reverse','ループ動画を作る':'Make loop video','透かしを入れる':'Add watermark',
 
+    '自動顔モザイク':'Face Mosaic','音声・動画の文字起こし':'Transcribe Audio/Video','使い方ガイド':'Guides',
+    '顔にモザイクをかける':'Mosaic faces','文字起こしする':'Transcribe','顔を再検出':'Re-detect faces','枠を全部消す':'Clear boxes',
+    '顔が写った写真をここにドロップ':'Drop a photo with faces here','音声・動画ファイルをここにドロップ':'Drop an audio/video file here',
+    '自動顔モザイクツール':'Face Mosaic Tool','文字起こしツール':'Transcription Tool',
     /* ===== 補完（監査指摘対応） ===== */
     '変換ポケット':'Convert Pocket','カテゴリ':'Categories','スマホ対応':'Works on phones',
     'ファイル変換、':'File conversion, ','アップロードなし':'no upload','で。':'.',

@@ -301,6 +301,20 @@
     "kind": "special"
   },
   {
+    "slug": "face-mosaic",
+    "path": "face-mosaic/index.html",
+    "url": "https://convert-pocket.github.io/face-mosaic/",
+    "title": "自動顔モザイク（顔検出・ぼかし・黒塗り）",
+    "kind": "special"
+  },
+  {
+    "slug": "transcribe",
+    "path": "transcribe/index.html",
+    "url": "https://convert-pocket.github.io/transcribe/",
+    "title": "音声・動画の文字起こし（Whisper）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",
@@ -460,5 +474,47 @@
     "url": "https://convert-pocket.github.io/mp3-to-m4a/",
     "title": "MP3をM4Aに変換",
     "kind": "pair"
+  },
+  {
+    "slug": "guide",
+    "path": "guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/",
+    "title": "使い方ガイド",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/heic-to-jpg-guide",
+    "path": "guide/heic-to-jpg-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/heic-to-jpg-guide/",
+    "title": "HEICをJPGに変換する方法【iPhone写真が開けないとき】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/mp4-to-mp3-guide",
+    "path": "guide/mp4-to-mp3-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/mp4-to-mp3-guide/",
+    "title": "MP4をMP3に変換する方法【動画から音声だけ抽出】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/background-removal-guide",
+    "path": "guide/background-removal-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/background-removal-guide/",
+    "title": "背景透過（切り抜き）のやり方【写真・QR・ロゴ別】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/qr-code-guide",
+    "path": "guide/qr-code-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/qr-code-guide/",
+    "title": "QRコードの作り方【URL・Wi-Fi・連絡先・位置情報】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/photo-location-privacy-guide",
+    "path": "guide/photo-location-privacy-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/photo-location-privacy-guide/",
+    "title": "写真の位置情報を消す方法【SNS投稿前のプライバシー対策】",
+    "kind": "guide"
   }
 ]

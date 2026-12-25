@@ -9,32 +9,6 @@
   <url><loc>https://convert-pocket.github.io/ocr/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/noise-removal/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-compressor/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/png-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/jpg-to-png/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/heic-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/png-to-webp/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/jpg-to-webp/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/webp-to-png/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/webp-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/image-to-pdf/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/pdf-to-png/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/pdf-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mp4-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mp4-to-gif/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mov-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/webm-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mp4-to-webm/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mov-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/avi-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mp3-to-wav/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/wav-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/m4a-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/flac-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/mp3-to-m4a/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/dev-tools/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/terms.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/privacy.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/licenses.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/video-trimmer/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/audio-trimmer/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-blur/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -42,7 +16,6 @@
   <url><loc>https://convert-pocket.github.io/video-rotate/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/audio-merge/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-resize/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://convert-pocket.github.io/gif-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-crop/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/video-speed/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/pdf-compress/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -71,4 +44,39 @@
   <url><loc>https://convert-pocket.github.io/image-compare/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/exif-remover/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/id-photo/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/face-mosaic/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/transcribe/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/png-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/jpg-to-png/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/heic-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/png-to-webp/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/jpg-to-webp/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/webp-to-png/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/webp-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-to-pdf/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/pdf-to-png/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/pdf-to-jpg/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mp4-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mp4-to-gif/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mov-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/webm-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mp4-to-webm/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mov-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/avi-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/gif-to-mp4/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mp3-to-wav/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/wav-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/m4a-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/flac-to-mp3/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/mp3-to-m4a/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/heic-to-jpg-guide/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/mp4-to-mp3-guide/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/background-removal-guide/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/qr-code-guide/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/photo-location-privacy-guide/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://convert-pocket.github.io/dev-tools/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/terms.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://convert-pocket.github.io/privacy.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://convert-pocket.github.io/licenses.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
 </urlset>
