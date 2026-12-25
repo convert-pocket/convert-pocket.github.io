@@ -345,7 +345,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
         <div class="selField"><label for="selTo">変換先</label><select id="selTo"></select></div>
         <button class="btn" id="selGo" type="button" disabled>この変換を適用</button>
       </div>
-      <p class="selNote" id="selNote"></p>
     </div>
   </section>
 
@@ -653,7 +652,6 @@ function renderSelTo(){
   if(!from){
     tabBtns.forEach(b=>{b.style.display='none'});
     $('#selTo').innerHTML='<option value="">—</option>';
-    $('#selNote').textContent='ファイルをドロップすると、変換できる種類がここに表示されます。';
     $('#selGo').disabled=true;return;
   }
   const groups={convert:[],edit:[],tool:[]};
@@ -668,18 +666,6 @@ function renderSelTo(){
   const ts=groups[selTab];
   $('#selTo').innerHTML=ts.map(t=>`<option value="${t}">${selLabel(t)}</option>`).join('');
   $('#selGo').disabled=!ts.length;
-  renderSelNote();
-}
-function renderSelNote(){
-  const from=selFromVal;
-  if($('#selTo').value==='merge'){
-    $('#selNote').textContent='キュー内のPDFを全部まとめて1つの merged.pdf に結合します（PDFが2つ以上必要です）。';
-    return;
-  }
-  const tabName={convert:'変換',edit:'加工・編集',tool:'ツール'}[selTab];
-  $('#selNote').textContent=from==='__all'
-    ?`「${tabName}」タブの処理を、対応しているファイル全部に一括適用できます（${jobs.length}件中、対応するもの）。`
-    :`${from.toUpperCase()} ファイルへの「${tabName}」です。「この変換を適用」で対象ファイル全部にセットされます。`;
 }
 document.querySelectorAll('#selTabs button').forEach(b=>{
   b.onclick=()=>{selTab=b.dataset.selTab;renderSelTo();};
@@ -692,7 +678,6 @@ function updateSelectorFromJobs(){
   if(key!==selExtKey){selExtKey=key;selTab='convert';}
   renderSelTo();
 }
-$('#selTo').onchange=renderSelNote;
 $('#selGo').onclick=()=>{
   const from=selFromVal,to=$('#selTo').value;
   if(!from||!to)return;
