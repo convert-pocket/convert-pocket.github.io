@@ -401,6 +401,101 @@ function wireDrop(dropEl,inputEl,onFiles){
     if(fs.length){e.preventDefault();onFiles(fs)}
   });
 }
+/* 推定出力サイズ（個別ページ共通・自動配線） */
+(function(){
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide'];
+  const slug=(location.pathname.replace(/\/+$/,'').split('/').pop()||'');
+  if(EST_SKIP.includes(slug))return;
+  const EST_TARGETS={"video-compressor":"compressor","video-to-frames":"frames","pdf-merge":"merge","qr-code":"qr","background-removal":"bgremove","ocr":"ocr","noise-removal":"denoise","image-compressor":"compress","video-trimmer":"vtrim","audio-trimmer":"atrim","image-blur":"blur","pdf-extract":"pdfextract","video-rotate":"vrotate","audio-merge":"amerge","image-resize":"iresize","image-crop":"icrop","video-speed":"vspeed","pdf-compress":"pdfcompress","images-to-gif":"imggif","pdf-rotate":"pdfrotate","zip-creator":"zipmake","audio-to-video":"audiovideo","image-text":"imgtext","image-filter":"imgfilter","image-watermark":"watermark","image-round":"imground","svg-to-png":"svgtopng","audio-normalize":"normalize","audio-fade":"fade","audio-pitch":"pitch","video-crop":"vcrop","pdf-to-text":"pdftext","gif-compressor":"gifcompress","image-upscale":"upscale","audio-reverse":"areverse","video-loop":"vloop","pdf-watermark":"pdfwm","image-mosaic":"mosaic","audio-split":"asplit","pdf-sign":"pdfsign","image-compare":"compare","exif-remover":"exif","id-photo":"idphoto","face-mosaic":"facemosaic","transcribe":"transcribe","qr-reader":"qrreader","pdf-pages":"pdfpages","image-join":"imgjoin","color-palette":"palette","pdf-pagenum":"pdfpagenum","video-volume":"voladj","gif-speed":"gifspeed","image-border":"border","image-adjust":"imgadjust","image-split":"imgsplit","image-collage":"collage","image-vignette":"vignette","thumbnail-maker":"thumbnail","audio-silence":"silence","audio-waveform":"waveform","video-subtitle":"subtitle","video-reverse":"vreverse","pdf-split":"pdfsplit","pdf-metadata":"pdfmeta","image-rotate-free":"rotfree","image-flip":"flip","image-grayscale-part":"partcolor","image-tone":"tone","video-snapshot":"snapshot","audio-speed-pitch":"speedpitch","audio-channel":"channel","pdf-images":"pdfimages","pdf-blank":"pdfblank","barcode-maker":"barcode","calendar-maker":"calendar","name-card":"namecard","image-sharpen":"sharpen","image-duotone":"duotone","image-pixel":"pixel","image-ascii":"ascii","video-gif-quality":"gifhq","audio-eq":"audioeq","audio-reverb":"reverb","video-fade":"videofade","pdf-booklet":"pdfbooklet","pdf-crop":"pdfcrop","text-tools":"texttools","image-blur-face":"blurrect","image-annotate":"annotate","image-sns-size":"snssize","video-rotate-meta":"vmeta","audio-loop":"aloop","audio-spectrogram":"spectro","pdf-compare":"pdfcompare","pdf-attach":"pdfattach","invoice-maker":"invoice","resume-maker":"resume","lottery":"lottery","timer-tools":"timer","image-oil":"oil","image-glitch":"glitch","video-boomerang":"boomerang","audio-8d":"audio8d","pdf-redact":"pdfredact","chart-maker":"chart","wordcloud":"wordcloud","password-strength":"pwstrength","png-to-jpg":"jpg","jpg-to-png":"png","heic-to-jpg":"jpg","png-to-webp":"webp","jpg-to-webp":"webp","webp-to-png":"png","webp-to-jpg":"jpg","image-to-pdf":"pdf","pdf-to-png":"png","pdf-to-jpg":"jpg","mp4-to-mp3":"mp3","mp4-to-gif":"gif","mov-to-mp4":"mp4","webm-to-mp4":"mp4","mp4-to-webm":"webm","mov-to-mp3":"mp3","avi-to-mp4":"mp4","gif-to-mp4":"mp4","mp3-to-wav":"wav","wav-to-mp3":"mp3","m4a-to-mp3":"mp3","flac-to-mp3":"mp3","mp3-to-m4a":"m4a"};
+  const OVERRIDE={compressor:'v720',imgcompress:'compress',frames:'thumb',merge:'merge',pdfextract:'pdfpages',audiovideo:'mp4',exif:'noexif',subtitle:'subtitle',snapshot:'thumb',imgjoin:'png',spectrogram:'waveform',blurrect:'mosaic',annotate:'png',snssize:'jpg',vmeta:'vmeta',aloop:'mp3',pdfattach:'pdfmeta',pdfcompare:'pdfmeta'};
+  let target=OVERRIDE[slug]||EST_TARGETS[slug];
+  if(!target)return;
+  let estFiles=[];
+  let estMod=null;
+  function loadEst(){
+    if(!estMod)estMod=import('../assets/engine.js').then(m=>m.estimateOutputSize).catch(()=>null);
+    return estMod;
+  }
+  function scrapeOpts(){
+    const o={};
+    document.querySelectorAll('input[id],select[id]').forEach(el=>{
+      if(el.type==='file')return;
+      let v=el.type==='checkbox'?el.checked:el.value;
+      if(typeof v==='string'&&v!==''&&!isNaN(Number(v)))v=Number(v);
+      o[el.id]=v;
+    });
+    // よくあるIDの別名をエンジン側のキーへ寄せる
+    if(o.res&&typeof o.res==='string'&&o.res.startsWith('v'))target=o.res;
+    if(o.compFormat===undefined&&o.format!==undefined)o.compFormat=o.format;
+    if(o.width===undefined&&o.resizeWidth!==undefined)o.width=o.resizeWidth;
+    if(o.rate===undefined&&o.speed!==undefined)o.rate=o.speed;
+    if(o.start===undefined&&o.startSec!==undefined)o.start=o.startSec;
+    if(o.end===undefined&&o.endSec!==undefined)o.end=o.endSec;
+    return o;
+  }
+  async function refresh(){
+    if(!estFiles.length)return;
+    const estimate=await loadEst();
+    if(!estimate)return;
+    const opts=scrapeOpts();
+    const rows=document.querySelectorAll('#fileList .fileRow');
+    if(rows.length){
+      for(const row of rows){
+        const nameEl=row.querySelector('.name');
+        const f=estFiles.find(x=>nameEl&&x.name===nameEl.textContent)||estFiles[0];
+        let span=row.querySelector('.estSize');
+        if(!span){
+          span=document.createElement('span');
+          span.className='sub estSize';
+          span.style.cssText='color:var(--accent,#2563eb);font-weight:600;white-space:nowrap';
+          const sp=row.querySelector('.sp');
+          if(sp)row.insertBefore(span,sp);else row.appendChild(span);
+        }
+        try{
+          const bytes=await estimate(f,target,opts);
+          span.textContent='推定出力サイズ ~'+fmtSize(Math.round(bytes));
+        }catch(e){}
+      }
+      return;
+    }
+    // 単一ファイル型: ドロップの下に表示
+    const f=estFiles[estFiles.length-1];
+    let box=document.querySelector('#cpEstSize');
+    if(!box){
+      box=document.createElement('p');
+      box.id='cpEstSize';box.className='status estSize';
+      box.style.cssText='color:var(--accent,#2563eb);font-weight:600';
+      const drop=document.querySelector('#drop');
+      if(drop&&drop.parentElement)drop.parentElement.insertBefore(box,drop.nextSibling);
+      else return;
+    }
+    try{
+      const bytes=await estimate(f,target,opts);
+      box.textContent='推定出力サイズ ~'+fmtSize(Math.round(bytes))+'（目安）';
+    }catch(e){}
+  }
+  let timer=null;
+  function schedule(){clearTimeout(timer);timer=setTimeout(refresh,200)}
+  document.addEventListener('change',e=>{
+    if(e.target&&e.target.type==='file'&&e.target.files&&e.target.files.length){
+      const fs=[...e.target.files];
+      estFiles=document.querySelector('#fileList')?estFiles.concat(fs):fs;
+      schedule();
+    }else schedule();
+  },true);
+  document.addEventListener('drop',e=>{
+    const fs=e.dataTransfer&&e.dataTransfer.files?[...e.dataTransfer.files]:[];
+    if(fs.length){estFiles=document.querySelector('#fileList')?estFiles.concat(fs):fs;schedule()}
+  },true);
+  document.addEventListener('paste',e=>{
+    const fs=e.clipboardData&&e.clipboardData.files?[...e.clipboardData.files]:[];
+    if(fs.length){estFiles=document.querySelector('#fileList')?estFiles.concat(fs):fs;schedule()}
+  },true);
+  document.addEventListener('input',schedule,true);
+  // ファイル一覧の再描画（削除等）に追従
+  const list=document.querySelector('#fileList');
+  if(list)new MutationObserver(()=>schedule()).observe(list,{childList:true});
+})();
 
 let beforeUrl='',afterUrl='';
 function setPos(pct){
