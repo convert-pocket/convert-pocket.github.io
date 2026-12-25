@@ -38,7 +38,7 @@ async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
   const isVidIn=['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp'].includes(job.ext);
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4',gifspeed:'gif',voladj:isVidIn?'mp4':'mp3',speedpitch:'mp3',channel:'mp3'}[job.target]||job.target;
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4',gifspeed:'gif',voladj:isVidIn?'mp4':'mp3',speedpitch:'mp3',channel:'mp3',vmeta:(['mp4','mov','webm','mkv','m4v'].includes(job.ext)?job.ext:'mp4'),aloop:'mp3'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
   const isTrim=['vtrim','atrim'].includes(job.target);
@@ -98,6 +98,33 @@ async function convertMedia(job){
     else if(m==='swap')args.push('-vn','-af','pan=stereo|c0=c1|c1=c0','-b:a',br+'k');
     else if(m==='left')args.push('-vn','-af','pan=stereo|c0=c0|c1=c0','-b:a',br+'k');
     else args.push('-vn','-af','pan=stereo|c0=c1|c1=c1','-b:a',br+'k');}
+  if(job.target==='vmeta'){
+    // メタデータ編集: 映像・音声はコピー（再エンコードなし）でメタデータだけ書き換える
+    args.length=0;
+    args.push('-i',inName,'-map','0:v?','-map','0:a?','-c','copy');
+    if(job.metaClear)args.push('-map_metadata','-1');
+    const meta=[['title',job.metaTitle],['artist',job.metaArtist],['comment',job.metaComment],['description',job.metaDesc]];
+    for(const [k,v] of meta)if(v)args.push('-metadata',k+'='+String(v).slice(0,500));
+    if(['mp4','mov','m4v'].includes(outExt))args.push('-movflags','+faststart');
+  }
+  if(job.target==='aloop'){
+    // 音声ループ: 指定区間を入力として繰り返し読み込み、concatでつなぐ
+    const st=Math.max(0,Number(job.start)||0),en=Number(job.end);
+    if(!(en>st))throw new Error('終了秒は開始秒より大きくしてください');
+    const times=Math.max(2,Math.min(100,Math.round(Number(job.loopTimes)||4)));
+    const dur=en-st,total=dur*times;
+    const fi=Math.max(0,Math.min(30,Number(job.fadeIn)||0));
+    const fo=Math.max(0,Math.min(30,Number(job.fadeOut)||0));
+    args.length=0;
+    for(let i=0;i<times;i++)args.push('-ss',String(st),'-t',String(dur),'-i',inName);
+    let fc='';for(let i=0;i<times;i++)fc+='['+i+':a]';
+    fc+='concat=n='+times+':v=0:a=1';
+    const fades=[];
+    if(fi>0)fades.push('afade=t=in:st=0:d='+fi);
+    if(fo>0&&total>fo)fades.push('afade=t=out:st='+(total-fo).toFixed(3)+':d='+fo);
+    fc+=fades.length?'[cat];[cat]'+fades.join(',')+'[out]':'[out]';
+    args.push('-filter_complex',fc,'-map','[out]','-b:a',br+'k');
+  }
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -125,7 +152,7 @@ async function convertMedia(job){
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif',speedpitch:'_'+(job.rate||1.25)+'x.mp3',channel:'_'+(job.channelMode||'mono')+'.mp3'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif',speedpitch:'_'+(job.rate||1.25)+'x.mp3',channel:'_'+(job.channelMode||'mono')+'.mp3',vmeta:'_meta.'+outExt,aloop:'_loop.mp3'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -1705,7 +1732,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos,metaTitle:opts.metaTitle,metaArtist:opts.metaArtist,metaComment:opts.metaComment,metaDesc:opts.metaDesc,metaClear:opts.metaClear,loopTimes:opts.loopTimes};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='facemosaic')return convertFaceMosaic(job);

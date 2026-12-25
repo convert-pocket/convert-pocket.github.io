@@ -609,6 +609,90 @@
     "kind": "special"
   },
   {
+    "slug": "image-blur-face",
+    "path": "image-blur-face/index.html",
+    "url": "https://convert-pocket.github.io/image-blur-face/",
+    "title": "手動ぼかし・モザイク（範囲指定）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-annotate",
+    "path": "image-annotate/index.html",
+    "url": "https://convert-pocket.github.io/image-annotate/",
+    "title": "画像注釈（矢印・枠・文字・手書き）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-sns-size",
+    "path": "image-sns-size/index.html",
+    "url": "https://convert-pocket.github.io/image-sns-size/",
+    "title": "SNSサイズ一括リサイズ（X・Instagram・YouTube）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-rotate-meta",
+    "path": "video-rotate-meta/index.html",
+    "url": "https://convert-pocket.github.io/video-rotate-meta/",
+    "title": "動画メタデータ編集（タイトル・作者・コメント）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-loop",
+    "path": "audio-loop/index.html",
+    "url": "https://convert-pocket.github.io/audio-loop/",
+    "title": "音声ループ作成（指定区間を繰り返し）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-spectrogram",
+    "path": "audio-spectrogram/index.html",
+    "url": "https://convert-pocket.github.io/audio-spectrogram/",
+    "title": "スペクトログラム画像生成（音声の周波数解析）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-compare",
+    "path": "pdf-compare/index.html",
+    "url": "https://convert-pocket.github.io/pdf-compare/",
+    "title": "PDF比較（2つのPDFの差分チェック）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-attach",
+    "path": "pdf-attach/index.html",
+    "url": "https://convert-pocket.github.io/pdf-attach/",
+    "title": "PDFにファイル添付（添付ファイル埋め込み）",
+    "kind": "special"
+  },
+  {
+    "slug": "invoice-maker",
+    "path": "invoice-maker/index.html",
+    "url": "https://convert-pocket.github.io/invoice-maker/",
+    "title": "請求書メーカー（明細・消費税計算・PDF出力）",
+    "kind": "special"
+  },
+  {
+    "slug": "resume-maker",
+    "path": "resume-maker/index.html",
+    "url": "https://convert-pocket.github.io/resume-maker/",
+    "title": "履歴書メーカー（JIS風レイアウト・写真付きPDF）",
+    "kind": "special"
+  },
+  {
+    "slug": "lottery",
+    "path": "lottery/index.html",
+    "url": "https://convert-pocket.github.io/lottery/",
+    "title": "抽選・ルーレット（候補入力・公平な乱数）",
+    "kind": "special"
+  },
+  {
+    "slug": "timer-tools",
+    "path": "timer-tools/index.html",
+    "url": "https://convert-pocket.github.io/timer-tools/",
+    "title": "タイマー・ストップウォッチ・ポモドーロ",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",
