@@ -1336,13 +1336,221 @@ async function convertPdfMeta(job){
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_metadata.pdf'}];
 }
 
+
+/* ===== バッチ2: 画像シャープ/デュオトーン/ドット絵/アスキー ===== */
+function cpHexRgb(hex,fb){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return fb;const n=parseInt(m[1],16);return[(n>>16)&255,(n>>8)&255,n&255]}
+async function convertSharpen(job){
+  const bmp=await loadBitmap(job.file);
+  let w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const sc=Math.min(1,4000/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,w,h);
+  const amt=cpClamp(job.sharpenAmt,0,300,100)/100;
+  const src=ctx.getImageData(0,0,w,h),out=ctx.createImageData(w,h);
+  const d=src.data,o=out.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    const xm=Math.max(0,x-1),xp=Math.min(w-1,x+1),ym=Math.max(0,y-1),yp=Math.min(h-1,y+1);
+    for(let ch=0;ch<3;ch++){
+      const center=d[i+ch];
+      const blur=(d[(y*w+xm)*4+ch]+d[(y*w+xp)*4+ch]+d[(ym*w+x)*4+ch]+d[(yp*w+x)*4+ch])/4;
+      o[i+ch]=Math.max(0,Math.min(255,center+(center-blur)*amt));
+    }
+    o[i+3]=d[i+3];
+  }
+  ctx.putImageData(out,0,0);
+  const blob=await cpCanvasBlob(c,'image/png');
+  return[{blob,name:baseOf(job.file.name)+'_sharpen.png'}];
+}
+async function convertDuotone(job){
+  const bmp=await loadBitmap(job.file);
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,w,h);
+  const dark=cpHexRgb(job.duoDark,[30,27,75]),light=cpHexRgb(job.duoLight,[254,243,199]);
+  const img=ctx.getImageData(0,0,w,h),d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    const lum=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255;
+    d[i]=dark[0]+(light[0]-dark[0])*lum;
+    d[i+1]=dark[1]+(light[1]-dark[1])*lum;
+    d[i+2]=dark[2]+(light[2]-dark[2])*lum;
+  }
+  ctx.putImageData(img,0,0);
+  const blob=await cpCanvasBlob(c,'image/png');
+  return[{blob,name:baseOf(job.file.name)+'_duotone.png'}];
+}
+async function convertPixel(job){
+  const bmp=await loadBitmap(job.file);
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const dots=Math.round(cpClamp(job.pixelDots,8,400,64));
+  const dh=Math.max(1,Math.round(dots*h/w));
+  const small=document.createElement('canvas');small.width=dots;small.height=dh;
+  small.getContext('2d').drawImage(bmp,0,0,dots,dh);
+  const scale=Math.max(1,Math.round(Math.min(1600,w)/dots));
+  const c=document.createElement('canvas');c.width=dots*scale;c.height=dh*scale;
+  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(small,0,0,c.width,c.height);
+  const blob=await cpCanvasBlob(c,'image/png');
+  return[{blob,name:baseOf(job.file.name)+'_pixel.png'}];
+}
+async function convertAscii(job){
+  const bmp=await loadBitmap(job.file);
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const cols=Math.round(cpClamp(job.asciiCols,20,240,100));
+  const rows=Math.max(1,Math.round(cols*h/w*0.5));
+  const small=document.createElement('canvas');small.width=cols;small.height=rows;
+  const sctx=small.getContext('2d',{willReadFrequently:true});
+  sctx.fillStyle='#fff';sctx.fillRect(0,0,cols,rows);
+  sctx.drawImage(bmp,0,0,cols,rows);
+  const d=sctx.getImageData(0,0,cols,rows).data;
+  const chars=job.asciiInvert?' .:-=+*#%@':'@%#*+=-:. ';
+  const lines=[];
+  for(let y=0;y<rows;y++){
+    let line='';
+    for(let x=0;x<cols;x++){
+      const i=(y*cols+x)*4;
+      const lum=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255;
+      line+=chars[Math.min(chars.length-1,Math.floor(lum*chars.length))];
+    }
+    lines.push(line.replace(/\s+$/,''));
+  }
+  const text=lines.join('\n');
+  const fs=12,cw=7.2,lh=12;
+  const c=document.createElement('canvas');c.width=Math.ceil(cols*cw)+16;c.height=rows*lh+16;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle=job.asciiInvert?'#111827':'#ffffff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle=job.asciiInvert?'#f9fafb':'#111827';
+  ctx.font=fs+'px monospace';ctx.textBaseline='top';
+  lines.forEach((ln,i)=>ctx.fillText(ln,8,8+i*lh));
+  const png=await cpCanvasBlob(c,'image/png');
+  return[
+    {blob:new Blob([text],{type:'text/plain'}),name:baseOf(job.file.name)+'_ascii.txt'},
+    {blob:png,name:baseOf(job.file.name)+'_ascii.png'},
+  ];
+}
+async function convertGifHq(job){
+  const fps=[8,10,12,15,20,24].includes(Number(job.gifFps))?Number(job.gifFps):12;
+  const width=[320,480,640,800,960].includes(Number(job.gifWidth))?Number(job.gifWidth):640;
+  const vf=`fps=${fps},scale='min(${width},iw)':-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5`;
+  return cpFfmpegSimple(job,(i,o)=>['-i',i,'-vf',vf,'-loop','0',o],'out.gif','image/gif',baseOf(job.file.name)+'_hq.gif');
+}
+async function convertAudioEq(job){
+  const presets={
+    bass:'bass=g=10:f=100:w=0.6,treble=g=-2:f=8000',
+    treble:'treble=g=8:f=8000:w=0.6,bass=g=-2:f=100',
+    voice:'highpass=f=120,equalizer=f=1000:width_type=o:width=2:g=4,equalizer=f=3000:width_type=o:width=2:g=5,treble=g=3:f=8000',
+    flat:'equalizer=f=60:width_type=o:width=2:g=3,equalizer=f=8000:width_type=o:width=2:g=3',
+  };
+  const af=presets[job.eqPreset]||presets.bass;
+  const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
+  return cpFfmpegSimple(job,(i,o)=>['-i',i,'-vn','-af',af+',alimiter=limit=0.95','-b:a',br+'k',o],'out.mp3','audio/mpeg',baseOf(job.file.name)+'_eq.mp3');
+}
+async function convertReverb(job){
+  const presets={
+    small:'aecho=0.8:0.85:40|70:0.35|0.25',
+    hall:'aecho=0.8:0.9:90|150|230:0.4|0.3|0.2',
+    echo:'aecho=0.8:0.9:400:0.45',
+    cave:'aecho=0.8:0.95:180|320|520:0.5|0.4|0.3',
+  };
+  const af=presets[job.reverbPreset]||presets.hall;
+  const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
+  return cpFfmpegSimple(job,(i,o)=>['-i',i,'-vn','-af',af+',alimiter=limit=0.95','-b:a',br+'k',o],'out.mp3','audio/mpeg',baseOf(job.file.name)+'_reverb.mp3');
+}
+function cpVideoDuration(file){
+  return new Promise(resolve=>{
+    try{
+      const v=document.createElement('video');v.preload='metadata';
+      const url=URL.createObjectURL(file);
+      const done=d=>{URL.revokeObjectURL(url);resolve(d)};
+      v.onloadedmetadata=()=>done(isFinite(v.duration)?v.duration:0);
+      v.onerror=()=>done(0);
+      setTimeout(()=>done(0),5000);
+      v.src=url;
+    }catch(e){resolve(0)}
+  });
+}
+async function convertVideoFade(job){
+  const fin=cpClamp(job.fadeIn,0,10,1),fout=cpClamp(job.fadeOut,0,10,1);
+  const dur=await cpVideoDuration(job.file);
+  const vfParts=[];
+  if(fin>0)vfParts.push(`fade=t=in:st=0:d=${fin}`);
+  if(fout>0&&dur>0)vfParts.push(`fade=t=out:st=${Math.max(0,dur-fout).toFixed(2)}:d=${fout}`);
+  const vf=(vfParts.length?vfParts.join(',')+',':'')+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p';
+  const afParts=[];
+  if(fin>0)afParts.push(`afade=t=in:st=0:d=${fin}`);
+  if(fout>0&&dur>0)afParts.push(`afade=t=out:st=${Math.max(0,dur-fout).toFixed(2)}:d=${fout}`);
+  try{
+    const args=(i,o)=>['-i',i,'-vf',vf,...(afParts.length?['-af',afParts.join(',')]:[]),'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart',o];
+    return await cpFfmpegSimple(job,args,'out.mp4','video/mp4',baseOf(job.file.name)+'_fade.mp4');
+  }catch(e){
+    return cpFfmpegSimple(job,(i,o)=>['-i',i,'-vf',vf,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',o],'out.mp4','video/mp4',baseOf(job.file.name)+'_fade.mp4');
+  }
+}
+async function convertPdfBooklet(job){
+  const {PDFDocument}=await getPdfLib();
+  const src=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const n=src.getPageCount();
+  if(n<4)throw new Error('小冊子面付けには4ページ以上のPDFが必要です');
+  const total=Math.ceil(n/4)*4;
+  const order=[];
+  for(let i=0;i<total/2;i+=2)order.push(total-i,i+1,i+2,total-i-1);
+  const out=await PDFDocument.create();
+  if(job.bookletMode==='2up'){
+    const embedded=await out.embedPdf(await job.file.arrayBuffer(),Array.from({length:n},(_,i)=>i));
+    const W=841.89,H=595.28;
+    for(let s=0;s<order.length;s+=2){
+      const page=out.addPage([W,H]);
+      [order[s],order[s+1]].forEach((pnum,side)=>{
+        if(pnum>n)return;
+        const ep=embedded[pnum-1];
+        const scale=Math.min((W/2)/ep.width,H/ep.height);
+        const dw=ep.width*scale,dh=ep.height*scale;
+        page.drawPage(ep,{x:side*(W/2)+(W/2-dw)/2,y:(H-dh)/2,width:dw,height:dh});
+      });
+      job.progress=(s+2)/order.length;cpProgress(job);
+    }
+  }else{
+    for(let k=0;k<order.length;k++){
+      const pnum=order[k];
+      if(pnum<=n){
+        const [page]=await out.copyPages(src,[pnum-1]);
+        out.addPage(page);
+      }else{
+        const ref=src.getPage(0).getSize();
+        out.addPage([ref.width,ref.height]);
+      }
+      job.progress=(k+1)/order.length;cpProgress(job);
+    }
+  }
+  const bytes=await out.save();
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_booklet.pdf'}];
+}
+async function convertPdfCrop(job){
+  const {PDFDocument}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const L=cpClamp(job.cropL,0,45,5)/100,R=cpClamp(job.cropR,0,45,5)/100;
+  const T=cpClamp(job.cropT,0,45,5)/100,B=cpClamp(job.cropB,0,45,5)/100;
+  if(L+R>=0.95||T+B>=0.95)throw new Error('切り取り量が大きすぎます');
+  const pages=doc.getPages();
+  pages.forEach((page,i)=>{
+    const box=page.getCropBox();
+    const x=box.x+box.width*L,y=box.y+box.height*B;
+    const w=box.width*(1-L-R),h=box.height*(1-T-B);
+    page.setCropBox(x,y,w,h);
+    page.setMediaBox(x,y,w,h);
+    job.progress=(i+1)/pages.length;cpProgress(job);
+  });
+  const bytes=await doc.save({useObjectStreams:true});
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_cropped.pdf'}];
+}
+
 /* file: File, target: 変換先キー, opts: {onProgress, onStatus, mergeFiles}
    戻り値: [{blob, name}] */
 export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='facemosaic')return convertFaceMosaic(job);
@@ -1373,6 +1581,16 @@ export async function convertFile(file,target,opts={}){
   if(target==='subtitle')return convertSubtitle(job);
   if(target==='pdfsplit')return convertPdfSplit(job);
   if(target==='pdfmeta')return convertPdfMeta(job);
+  if(target==='sharpen')return convertSharpen(job);
+  if(target==='duotone')return convertDuotone(job);
+  if(target==='pixel')return convertPixel(job);
+  if(target==='ascii')return convertAscii(job);
+  if(target==='gifhq')return convertGifHq(job);
+  if(target==='audioeq')return convertAudioEq(job);
+  if(target==='reverb')return convertReverb(job);
+  if(target==='videofade')return convertVideoFade(job);
+  if(target==='pdfbooklet')return convertPdfBooklet(job);
+  if(target==='pdfcrop')return convertPdfCrop(job);
   if(ext==='gif'&&(target==='mp4'||target==='gifcompress'||target==='gifspeed'))return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);

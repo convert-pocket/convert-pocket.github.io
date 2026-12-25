@@ -210,6 +210,39 @@ const PAGES=[
    desc:'PDFのタイトル・作者・件名・キーワードを表示・編集して保存。文書プロパティの整理に。アップロード不要、ブラウザ内処理、無料・登録不要。',
    lead:'PDFに埋め込まれたタイトル・作者・件名・キーワードを確認して書き換えられます。提出・共有前の文書情報の整理にどうぞ。ファイルはサーバーに送られません。'},
   // --- 画像ペア ---
+  {slug:'image-sharpen',kind:'special',tool:'sharpen',cat:'image',title:'画像シャープ・鮮明化（輪郭強調）',h1:'画像シャープツール',
+   desc:'ぼやけた画像の輪郭を強調して鮮明化。強さ調整付き、複数一括対応。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'画像の輪郭を強調して、くっきり鮮明にします。強さを調整できます。複数ファイルのまとめ処理にも対応しています。'},
+  {slug:'image-duotone',kind:'special',tool:'duotone',cat:'image',title:'デュオトーン・色付け（2色グラデーション）',h1:'デュオトーンツール',
+   desc:'写真を暗部と明部の2色グラデーションに変換するデュオトーン加工。色は自由に選択可能。アップロード不要、無料・登録不要。',
+   lead:'写真の明暗を2色のグラデーションに置き換える、おしゃれなデュオトーン加工です。暗部の色と明部の色を選べます。'},
+  {slug:'image-pixel',kind:'special',tool:'pixel',cat:'image',title:'ドット絵化（ピクセルアート変換）',h1:'ドット絵化ツール',
+   desc:'写真やイラストをドット絵（ピクセルアート）に変換。横のドット数を指定可能。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'画像を粗いドット絵に変換します。横のドット数を少なくするほどレトロな雰囲気になります。'},
+  {slug:'image-ascii',kind:'special',tool:'ascii',cat:'image',title:'アスキーアート変換（画像→テキスト・PNG）',h1:'アスキーアート変換ツール',
+   desc:'画像を文字で描くアスキーアートに変換。テキスト（TXT）と画像（PNG）の両方を出力。アップロード不要、無料・登録不要。',
+   lead:'画像の明暗を文字の濃淡に置き換えたアスキーアートを作ります。コピーできるテキストと、画像の両方をダウンロードできます。'},
+  {slug:'video-gif-quality',kind:'special',tool:'gifhq',cat:'video',title:'動画→GIF高画質変換（fps・幅指定）',h1:'動画→GIF高画質ツール',
+   desc:'動画をパレット最適化で高画質なGIFアニメーションに変換。fpsと幅を指定可能。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'動画から色のきれいなGIFアニメーションを作ります。fpsと幅を指定でき、パレット最適化で色あせを抑えます。長い動画は容量が大きくなるため、短い動画がおすすめです。'},
+  {slug:'audio-eq',kind:'special',tool:'audioeq',cat:'audio',title:'イコライザー（低音ブースト・高音・声強調）',h1:'イコライザーツール',
+   desc:'低音ブースト・高音強調・声（ボーカル）強調のプリセットで音質を調整してMP3出力。動画からの音声抽出にも対応。アップロード不要、無料。',
+   lead:'プリセットを選ぶだけで音のバランスを調整します。低音を効かせたい、声を聞き取りやすくしたいときに。動画ファイルは音声を抽出してMP3で出力します。'},
+  {slug:'audio-reverb',kind:'special',tool:'reverb',cat:'audio',title:'リバーブ・エコー（残響効果）',h1:'リバーブ・エコーツール',
+   desc:'音声にホール・部屋・洞窟のような残響（リバーブ）やエコーをかけてMP3出力。動画からの音声抽出にも対応。アップロード不要、無料。',
+   lead:'音声に残響効果をかけます。小さな部屋、ホール、エコー、洞窟の4種類から選べます。動画ファイルは音声を抽出してMP3で出力します。'},
+  {slug:'video-fade',kind:'special',tool:'videofade',cat:'video',title:'動画フェードイン・フェードアウト',h1:'動画フェードツール',
+   desc:'動画の冒頭と末尾にフェードイン・フェードアウトを秒数指定でかけてMP4出力。音声も連動。アップロード不要、ブラウザ内処理、無料。',
+   lead:'動画のはじめと終わりを、秒数を指定してなめらかにフェードさせます。音声も一緒にフェードします。'},
+  {slug:'pdf-booklet',kind:'special',tool:'pdfbooklet',cat:'pdf',title:'PDF小冊子面付け（中綴じ印刷用）',h1:'PDF小冊子面付けツール',
+   desc:'PDFを中綴じ小冊子の印刷順に並べ替え。両面印刷して折るだけで冊子に。2アップ面付けにも対応。アップロード不要、無料・登録不要。',
+   lead:'ページ順を中綴じ小冊子の印刷順に並べ替えます。両面印刷（短辺綴じ）して半分に折り、中央をホチキスで留めれば冊子になります。'},
+  {slug:'pdf-crop',kind:'special',tool:'pdfcrop',cat:'pdf',title:'PDF余白カット（トリミング）',h1:'PDF余白カットツール',
+   desc:'PDFの上下左右の余白を%指定でカットしてトリミング。全ページ一括。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'PDFの余白を上下左右それぞれ%で指定して切り取ります。スキャンした書類の余白を詰めたいときに。'},
+  {slug:'text-tools',kind:'special',tool:'texttools',cat:'tool',title:'テキスト整形（重複行削除・ソート・全角半角変換）',h1:'テキスト整形ツール',
+   desc:'重複行の削除、行のソート、行番号付け、空白削除、全角半角変換などをブラウザの中で。入力内容は送信されません。無料・登録不要。',
+   lead:'テキストを貼り付けて、重複行の削除・ソート・行番号・空白削除・全角半角変換などの整形ができます。入力内容は送信されません。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -546,6 +579,7 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました')}catch(e){toast('コピーに失敗しました')}}
 function wireDrop(dropEl,inputEl,onFiles){
   dropEl.onclick=e=>{if(e.target.tagName!=='INPUT')inputEl.click()};
   inputEl.onchange=()=>{onFiles([...inputEl.files]);inputEl.value=''};
@@ -1948,6 +1982,132 @@ function specialBodyNew(p){
     <p class="status" id="status">PDFを選ぶと現在のメタデータが表示されます。書き換えて「メタデータを保存する」を押してください。空欄にするとその情報は削除されます。</p>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='sharpen')return multiImgBody('鮮明化する画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="sharpenAmt">シャープの強さ <span id="sharpenAmtVal">100</span></label>
+        <input type="range" id="sharpenAmt" min="0" max="300" step="10" value="100" style="width:200px" oninput="document.getElementById('sharpenAmtVal').textContent=this.value">
+      </div>`,'鮮明化する','画像を選んで強さを指定してください。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。');
+  if(p.tool==='duotone')return multiImgBody('デュオトーンにする画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="duoDark">暗部の色</label>
+        <input type="color" id="duoDark" value="#1e1b4b" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <div class="field"><label for="duoLight">明部の色</label>
+        <input type="color" id="duoLight" value="#fef3c7" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>`,'デュオトーンにする','画像を選んで2色を指定してください。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。');
+  if(p.tool==='pixel')return multiImgBody('ドット絵にする画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="pixelDots">横のドット数</label>
+        <input type="number" id="pixelDots" min="8" max="400" step="1" value="64" style="width:110px">
+      </div>`,'ドット絵にする','画像を選んで横のドット数を指定してください。少なくするほど粗くレトロになります。複数ファイルのまとめ処理にも対応しています。');
+  if(p.tool==='ascii')return multiImgBody('アスキーアートにする画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="asciiCols">横の文字数</label>
+        <input type="number" id="asciiCols" min="20" max="240" step="10" value="100" style="width:110px">
+      </div>
+      <div class="field"><label for="asciiInvert">背景</label>
+        <select id="asciiInvert">
+          <option value="" selected>白背景・黒文字</option>
+          <option value="1">黒背景・白文字</option>
+        </select>
+      </div>`,'アスキーアートにする','画像を選んでください。テキスト（TXT）と画像（PNG）の両方を出力します。複数ファイルのまとめ処理にも対応しています。');
+  if(p.tool==='gifhq')return singleBody('動画ファイルをここにドロップ','video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v',`
+      <div class="field"><label for="gifFps">fps（なめらかさ）</label>
+        <select id="gifFps">
+          <option value="8">8fps（軽量）</option>
+          <option value="10">10fps</option>
+          <option value="12" selected>12fps（標準）</option>
+          <option value="15">15fps</option>
+          <option value="20">20fps</option>
+          <option value="24">24fps（なめらか）</option>
+        </select>
+      </div>
+      <div class="field"><label for="gifWidth">幅px</label>
+        <select id="gifWidth">
+          <option value="320">320px（軽量）</option>
+          <option value="480">480px</option>
+          <option value="640" selected>640px（標準）</option>
+          <option value="800">800px</option>
+          <option value="960">960px（大きく）</option>
+        </select>
+      </div>`,'GIFを作る','動画を選んでfpsと幅を指定してください。パレット最適化で色のきれいなGIFを作ります。長い動画は容量が大きくなるため、短い動画がおすすめです。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='audioeq')return singleBody('音声・動画ファイルをここにドロップ',AUDVID_ACCEPT,`
+      <div class="field"><label for="eqPreset">プリセット</label>
+        <select id="eqPreset">
+          <option value="bass" selected>低音ブースト</option>
+          <option value="treble">高音強調</option>
+          <option value="voice">声・ボーカル強調</option>
+          <option value="flat">ドンシャリ（低音＋高音）</option>
+        </select>
+      </div>
+      ${BITRATE_CTL}`,'イコライザーをかける','音声・動画を選んでプリセットを指定してください。MP3で出力します。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='reverb')return singleBody('音声・動画ファイルをここにドロップ',AUDVID_ACCEPT,`
+      <div class="field"><label for="reverbPreset">残響の種類</label>
+        <select id="reverbPreset">
+          <option value="small">小さな部屋</option>
+          <option value="hall" selected>ホール</option>
+          <option value="echo">エコー（やまびこ）</option>
+          <option value="cave">洞窟</option>
+        </select>
+      </div>
+      ${BITRATE_CTL}`,'リバーブをかける','音声・動画を選んで残響の種類を指定してください。MP3で出力します。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='videofade')return singleBody('動画ファイルをここにドロップ','video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v',`
+      <div class="field"><label for="fadeIn">フェードイン秒数</label>
+        <input type="number" id="fadeIn" min="0" max="10" step="0.5" value="1" style="width:100px">
+      </div>
+      <div class="field"><label for="fadeOut">フェードアウト秒数</label>
+        <input type="number" id="fadeOut" min="0" max="10" step="0.5" value="1" style="width:100px">
+      </div>`,'フェードをかける','動画を選んで秒数を指定してください。映像と音声の両方にフェードがかかります。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='pdfbooklet')return singleBody('PDFファイルをここにドロップ','.pdf,application/pdf',`
+      <div class="field"><label for="bookletMode">面付けの方法</label>
+        <select id="bookletMode">
+          <option value="order" selected>ページ順の並べ替え（プリンタの小冊子印刷用）</option>
+          <option value="2up">2アップ面付け（A4横に2ページずつ配置）</option>
+        </select>
+      </div>`,'小冊子用に面付けする','4ページ以上のPDFを選んでください。ページ数が4の倍数でない場合は白紙が補われます。両面印刷（短辺綴じ）して折れば中綴じ冊子になります。');
+  if(p.tool==='pdfcrop')return singleBody('PDFファイルをここにドロップ','.pdf,application/pdf',`
+      <div class="field"><label for="cropAll">四辺まとめて %</label>
+        <input type="number" id="cropAll" min="0" max="45" step="1" value="5" style="width:90px" oninput="for(const id of ['cropL','cropR','cropT','cropB'])document.getElementById(id).value=this.value">
+      </div>
+      <div class="field"><label for="cropL">左 %</label>
+        <input type="number" id="cropL" min="0" max="45" step="1" value="5" style="width:80px">
+      </div>
+      <div class="field"><label for="cropR">右 %</label>
+        <input type="number" id="cropR" min="0" max="45" step="1" value="5" style="width:80px">
+      </div>
+      <div class="field"><label for="cropT">上 %</label>
+        <input type="number" id="cropT" min="0" max="45" step="1" value="5" style="width:80px">
+      </div>
+      <div class="field"><label for="cropB">下 %</label>
+        <input type="number" id="cropB" min="0" max="45" step="1" value="5" style="width:80px">
+      </div>`,'余白をカットする','PDFを選んで、切り取る余白を上下左右それぞれ%で指定してください。全ページに同じ割合で適用されます。');
+  if(p.tool==='texttools')return `
+  <div class="toolBox">
+    <div class="ctl" style="align-items:flex-start">
+      <div class="field" style="flex:1 1 320px"><label for="ttIn">入力テキスト</label>
+        <textarea id="ttIn" rows="10" placeholder="ここにテキストを貼り付けてください" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit"></textarea>
+      </div>
+      <div class="field" style="flex:1 1 320px"><label for="ttOut">結果</label>
+        <textarea id="ttOut" rows="10" readonly placeholder="結果がここに表示されます" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit"></textarea>
+      </div>
+    </div>
+    <div class="ctl">
+      <button class="btn ghost" type="button" data-tt="dedupe">重複行を削除</button>
+      <button class="btn ghost" type="button" data-tt="sort">行をソート（昇順）</button>
+      <button class="btn ghost" type="button" data-tt="sortdesc">行をソート（降順）</button>
+      <button class="btn ghost" type="button" data-tt="number">行番号を付ける</button>
+      <button class="btn ghost" type="button" data-tt="nonumber">行番号を外す</button>
+      <button class="btn ghost" type="button" data-tt="trim">行頭・行末の空白削除</button>
+      <button class="btn ghost" type="button" data-tt="blank">空行を削除</button>
+      <button class="btn ghost" type="button" data-tt="zen2han">全角→半角</button>
+      <button class="btn ghost" type="button" data-tt="han2zen">半角→全角</button>
+      <button class="btn ghost" type="button" data-tt="upper">大文字に</button>
+      <button class="btn ghost" type="button" data-tt="lower">小文字に</button>
+      <button class="btn ghost" type="button" data-tt="reverse">行の順序を逆に</button>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="ttCopy" type="button">${ICONS.dl}結果をコピー</button>
+      <button class="btn ghost" id="ttDl" type="button">${ICONS.dl}TXTでダウンロード</button>
+      <button class="btn ghost" id="ttSwap" type="button">結果を入力に戻す</button>
+    </div>
+    <p class="status" id="status">テキストを貼り付けて、整形ボタンを押してください。入力内容は送信されません。</p>
   </div>`;
   return null;
 }
@@ -3746,10 +3906,6 @@ wireDrop($('#drop'),$('#fileInput'),fs=>{
   $('#go').disabled=false;
   setStatus('色数を選んで「色を抽出する」を押してください。');
 });
-async function copyText(t,msg){
-  try{await navigator.clipboard.writeText(t);toast(msg||('コピーしました: '+t))}
-  catch(e){toast('コピーできませんでした')}
-}
 $('#go').onclick=async()=>{
   if(!file)return;
   const btn=$('#go');btn.disabled=true;
@@ -4098,6 +4254,79 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",'gif>gifcompress',
     ['gif'],'GIFファイルを選んでください',
     "const ratio=file.size?Math.round((1-r.blob.size/file.size)*100):0;setStatus('圧縮完了: '+fmtSize(file.size)+' → '+fmtSize(r.blob.size)+(ratio>0?'（'+ratio+'%削減）':ratio<0?'（このGIFはこれ以上小さくなりませんでした）':'（サイズは変わりませんでした）'));");
+  if(p.tool==='sharpen')return multiImgScript('sharpen',
+    "{sharpenAmt:Number($('#sharpenAmt').value)}",
+    'image>sharpen','sharpen-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='duotone')return multiImgScript('duotone',
+    "{duoDark:$('#duoDark').value,duoLight:$('#duoLight').value}",
+    'image>duotone','duotone-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='pixel')return multiImgScript('pixel',
+    "{pixelDots:parseInt($('#pixelDots').value,10)||64}",
+    'image>pixel','pixel-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='ascii')return multiImgScript('ascii',
+    "{asciiCols:parseInt($('#asciiCols').value,10)||100,asciiInvert:$('#asciiInvert').value==='1'}",
+    'image>ascii','ascii-art.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='gifhq')return singleScript('gifhq',
+    "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",
+    'video>gifhq',['mp4','mov','webm','mkv','avi','m4v'],'動画ファイルを選んでください',
+    "setStatus('高画質GIFが完成しました。');");
+  if(p.tool==='audioeq')return singleScript('audioeq',
+    "{eqPreset:$('#eqPreset').value,bitrate:$('#bitrate').value}",
+    'media>audioeq',['mp3','wav','ogg','m4a','flac','aac','opus','mp4','mov','webm','mkv','avi','m4v'],'対応していない形式です',
+    "setStatus('イコライザーの適用が完了しました。');");
+  if(p.tool==='reverb')return singleScript('reverb',
+    "{reverbPreset:$('#reverbPreset').value,bitrate:$('#bitrate').value}",
+    'media>reverb',['mp3','wav','ogg','m4a','flac','aac','opus','mp4','mov','webm','mkv','avi','m4v'],'対応していない形式です',
+    "setStatus('リバーブの適用が完了しました。');");
+  if(p.tool==='videofade')return singleScript('videofade',
+    "{fadeIn:parseFloat($('#fadeIn').value)||0,fadeOut:parseFloat($('#fadeOut').value)||0}",
+    'video>videofade',['mp4','mov','webm','mkv','avi','m4v'],'動画ファイルを選んでください',
+    "setStatus('フェードの適用が完了しました。');");
+  if(p.tool==='pdfbooklet')return singleScript('pdfbooklet',
+    "{bookletMode:$('#bookletMode').value}",
+    'pdf>pdfbooklet',['pdf'],'PDFファイルを選んでください',
+    "setStatus('小冊子面付けが完了しました。両面印刷（短辺綴じ）して折ってください。');");
+  if(p.tool==='pdfcrop')return singleScript('pdfcrop',
+    "{cropL:Number($('#cropL').value),cropR:Number($('#cropR').value),cropT:Number($('#cropT').value),cropB:Number($('#cropB').value)}",
+    'pdf>pdfcrop',['pdf'],'PDFファイルを選んでください',
+    "setStatus('余白カットが完了しました。');");
+  if(p.tool==='texttools')return `
+<script type="module">
+${COMMON_JS}
+function zen2han(s){
+  return s.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ');
+}
+function han2zen(s){
+  return s.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'　');
+}
+const ops={
+  dedupe:ls=>[...new Set(ls)],
+  sort:ls=>[...ls].sort((a,b)=>a.localeCompare(b,'ja')),
+  sortdesc:ls=>[...ls].sort((a,b)=>b.localeCompare(a,'ja')),
+  number:ls=>ls.map((l,i)=>(i+1)+'. '+l),
+  nonumber:ls=>ls.map(l=>l.replace(/^\\s*\\d+\\s*[.)、:]\\s*/,'')),
+  trim:ls=>ls.map(l=>l.trim()),
+  blank:ls=>ls.filter(l=>l.trim()!==''),
+  reverse:ls=>[...ls].reverse(),
+};
+document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{
+  const input=$('#ttIn').value;
+  if(!input){toast('テキストを入力してください');return}
+  const kind=b.dataset.tt;
+  let out;
+  if(kind==='zen2han')out=zen2han(input);
+  else if(kind==='han2zen')out=han2zen(input);
+  else if(kind==='upper')out=input.toUpperCase();
+  else if(kind==='lower')out=input.toLowerCase();
+  else out=ops[kind](input.replace(/\\r\\n?/g,'\\n').split('\\n')).join('\\n');
+  $('#ttOut').value=out;
+  setStatus('整形しました（'+out.split('\\n').length+' 行 / '+out.length+' 文字）。');
+  if(window.gtag)gtag('event','conversion',{conversion_pair:'text>texttools'});
+});
+$('#ttCopy').onclick=()=>{if($('#ttOut').value)copyText($('#ttOut').value,'結果をコピーしました')};
+$('#ttDl').onclick=()=>{if($('#ttOut').value)download(new Blob([$('#ttOut').value],{type:'text/plain'}),'text-tools.txt')};
+$('#ttSwap').onclick=()=>{$('#ttIn').value=$('#ttOut').value;setStatus('結果を入力に戻しました。続けて整形できます。')};
+<\/script>`;
   return pairScript(p);
 }
 
@@ -4143,8 +4372,8 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../zip-creator/">ZIP作成</a>
-<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../guide/">使い方ガイド</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-gif-quality/">動画→GIF高画質</a><a href="../video-fade/">動画フェード</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../image-sharpen/">画像シャープ・鮮明化</a><a href="../image-duotone/">デュオトーン</a><a href="../image-pixel/">ドット絵化</a><a href="../image-ascii/">アスキーアート変換</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../audio-eq/">イコライザー</a><a href="../audio-reverb/">リバーブ・エコー</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../pdf-booklet/">PDF小冊子面付け</a><a href="../pdf-crop/">PDF余白カット</a><a href="../zip-creator/">ZIP作成</a>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
