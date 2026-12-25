@@ -151,7 +151,7 @@
     if(!nav)return;
     var btn=document.createElement('button');
     btn.id='cpInstallBtn';btn.type='button';btn.className='cpInstallBtn';
-    btn.innerHTML=DOWNLOAD+'<span>アプリとしてインストール</span>';
+    btn.innerHTML=DOWNLOAD+'<span>インストール</span>';btn.title='アプリとしてインストール';btn.setAttribute('aria-label','アプリとしてインストール');
     btn.onclick=function(){
       if(deferredInstall){
         deferredInstall.prompt();
