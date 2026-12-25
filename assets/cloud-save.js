@@ -110,10 +110,54 @@
     });
   }
 
+
+  var SPINNER_ICON = '<svg class="cp-cloud-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
+  var statusCssInjected = false;
+  function injectStatusCss() {
+    if (statusCssInjected) return;
+    statusCssInjected = true;
+    var st = document.createElement('style');
+    st.textContent =
+      '.cp-cloud-spinner{width:16px;height:16px;flex:none;animation:cp-cloud-spin .8s linear infinite}' +
+      '@keyframes cp-cloud-spin{to{transform:rotate(360deg)}}' +
+      '.cp-cloud-status{display:inline-flex;align-items:center;gap:7px;margin-left:10px;' +
+      'font-size:13px;color:var(--muted,#64748b);white-space:nowrap;vertical-align:middle}' +
+      '.cp-cloud-status .cp-cloud-spinner{width:14px;height:14px}' +
+      '.cp-cloud-arrow[aria-busy="true"]{opacity:.8;color:var(--accent,#2563eb)}';
+    document.head.appendChild(st);
+  }
+  // 保存中表示: 矢印ボタンの場合は矢印内にスピナー＋ボタン横にステータス文言（レイアウトを崩さない）
+  // 通常ボタンの場合はボタン内にスピナー＋文言。戻り値は終了時に呼ぶ関数。
+  function beginSaving(btn, text) {
+    injectStatusCss();
+    if (!btn) return function () {};
+    var label = btn.innerHTML;
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    var status = null;
+    if (btn.classList && btn.classList.contains('cp-cloud-arrow')) {
+      btn.innerHTML = SPINNER_ICON;
+      status = document.createElement('span');
+      status.className = 'cp-cloud-status';
+      status.setAttribute('role', 'status');
+      status.innerHTML = SPINNER_ICON + text;
+      var wrap = btn.parentElement;
+      if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(status, wrap.nextSibling);
+      else if (wrap) wrap.appendChild(status);
+    } else {
+      btn.innerHTML = SPINNER_ICON + text;
+    }
+    return function () {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.innerHTML = label;
+      if (status && status.parentElement) status.parentElement.removeChild(status);
+    };
+  }
+
   function saveToDrive(blob, name, btn) {
     if (!CLIENT_ID) { toast('Drive保存は現在利用できません'); return Promise.resolve(false); }
-    var label = btn ? btn.innerHTML : null;
-    if (btn) { btn.disabled = true; btn.textContent = 'Driveに保存中…'; }
+    var endSaving = beginSaving(btn, 'Driveに保存中…');
     return requestToken()
       .then(function (token) { return uploadToDrive(blob, name, token); })
       .then(function () {
@@ -129,10 +173,7 @@
         }
         return false;
       })
-      .then(function (ok) {
-        if (btn) { btn.disabled = false; if (label !== null) btn.innerHTML = label; }
-        return ok;
-      });
+      .then(function (ok) { endSaving(); return ok; });
   }
 
   var DRIVE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18.3 12 3.5 3.5 0 0 1 17.5 18H7z"/><path d="M12 12v6M9.5 15.5L12 13l2.5 2.5"/></svg>';
@@ -301,8 +342,7 @@
 
   function saveToDropbox(blob, name, btn) {
     if (!DBX_APP_KEY) { toast('Dropbox保存は現在利用できません'); return Promise.resolve(false); }
-    var label = btn ? btn.innerHTML : null;
-    if (btn) { btn.disabled = true; btn.textContent = 'Dropboxに保存中…'; }
+    var endSaving = beginSaving(btn, 'Dropboxに保存中…');
     return requestDropboxToken()
       .then(function (token) { return uploadToDropbox(blob, name, token); })
       .then(function () {
@@ -318,10 +358,7 @@
         }
         return false;
       })
-      .then(function (ok) {
-        if (btn) { btn.disabled = false; if (label !== null) btn.innerHTML = label; }
-        return ok;
-      });
+      .then(function (ok) { endSaving(); return ok; });
   }
 
   var DROPBOX_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l4.5 3L12 9 7.5 6 12 3z"/><path d="M7.5 6L3 9l4.5 3L12 9M16.5 6L21 9l-4.5 3L12 9"/><path d="M7.5 12L12 15l4.5-3L21 15l-4.5 3h-9L3 15l4.5-3z"/></svg>';
