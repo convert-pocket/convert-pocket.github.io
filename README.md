@@ -78,12 +78,13 @@
 - [PDF内画像抽出](https://convert-pocket.github.io/pdf-images/)（埋め込み画像を元の画質で抽出） / [PDF白紙追加・空白削除](https://convert-pocket.github.io/pdf-blank/)
 - [PDF比較](https://convert-pocket.github.io/pdf-compare/)（2つのPDFの差分チェック） / [PDFファイル添付](https://convert-pocket.github.io/pdf-attach/)（任意ファイルをPDFに埋め込み） / [PDF黒塗り](https://convert-pocket.github.io/pdf-redact/)（範囲指定、テキスト層も除去）
 - [グラフ作成](https://convert-pocket.github.io/chart-maker/)（棒・折れ線・円グラフPNG） / [ワードクラウド](https://convert-pocket.github.io/wordcloud/)（頻出語を可視化） / [パスワード強度チェック](https://convert-pocket.github.io/password-strength/)（推定解読時間表示）
+- [ファビコン生成](https://convert-pocket.github.io/favicon-maker/)（画像からico・PNG一式ZIP＋HTMLタグ）
 - [請求書メーカー](https://convert-pocket.github.io/invoice-maker/)（明細・消費税自動計算、PDF出力） / [履歴書メーカー](https://convert-pocket.github.io/resume-maker/)（JIS風、写真貼付） / [抽選・ルーレット](https://convert-pocket.github.io/lottery/) / [タイマー・ストップウォッチ・ポモドーロ](https://convert-pocket.github.io/timer-tools/)
 - [テキスト整形](https://convert-pocket.github.io/text-tools/)（重複行削除・ソート・行番号・全角半角変換）
 - [バーコード作成](https://convert-pocket.github.io/barcode-maker/)（JAN・EAN・CODE128、PNG・SVG） / [カレンダー作成](https://convert-pocket.github.io/calendar-maker/)（祝日表示） / [名刺メーカー](https://convert-pocket.github.io/name-card/)（A4印刷シート付き）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/) / [QR・バーコード読み取り](https://convert-pocket.github.io/qr-reader/)（画像・カメラ対応）
 - [使い方ガイド](https://convert-pocket.github.io/guide/)（HEIC→JPG・MP4→MP3・背景透過・QRコード・位置情報削除の解説記事）
-- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、正規表現置換、グラデーションCSS生成、影（box-shadow）生成、文字コード変換（Shift_JIS⇔UTF-8）、コントラスト比チェック（WCAG）、アスペクト比計算、パーセント・割合計算、進数変換、ローマ数字変換、日付計算、カラーネーム検索（伝統色対応）、計算式・電卓、ハッシュ、UUID、文字数カウントなど）
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、正規表現置換、グラデーションCSS生成、影（box-shadow）生成、文字コード変換（Shift_JIS⇔UTF-8）、コントラスト比チェック（WCAG）、アスペクト比計算、パーセント・割合計算、進数変換、ローマ数字変換、日付計算、カラーネーム検索（伝統色対応）、計算式・電卓、XML整形・XML⇔JSON、JSON→TypeScript、curl→コード変換、ケース変換、PX→REM、User-Agent解析、URL解析、メタタグ生成、TOML⇔JSON、JSONPath、Chmod計算、サブネット計算、HTML/CSS/JS圧縮・整形、HMAC生成、AES暗号化、gitignore生成、HTTPステータスコード一覧、ハッシュ、UUID、文字数カウントなど全52タブ）
 
 ## 特徴
 

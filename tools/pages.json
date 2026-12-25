@@ -749,6 +749,13 @@
     "kind": "special"
   },
   {
+    "slug": "favicon-maker",
+    "path": "favicon-maker/index.html",
+    "url": "https://convert-pocket.github.io/favicon-maker/",
+    "title": "ファビコン生成（ico・PNG一式ZIP）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

@@ -24,7 +24,7 @@
     '.cpRecentGrid a svg{width:16px;height:16px;color:var(--sub,#64748b);flex:none}'+
     '.cpInstallBtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--blue,#2563eb);background:var(--blue,#2563eb);color:#fff;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;flex:none;white-space:nowrap}'+
     '.cpInstallBtn svg{width:16px;height:16px}'+
-    '.cpInstallBtn:hover{opacity:.9}'+
+    '.cpInstallBtn:hover{opacity:.9}'+'@media(max-width:640px){.cpInstallBtn{padding:0 9px;height:34px}.cpInstallBtn span{display:none}.cpThemeBtn{width:34px;height:34px}.nav{gap:5px!important;padding:10px 8px!important}.nav .logo{font-size:13.5px;gap:5px}.nav .logo svg{width:23px;height:23px}.nav .allTools>button{font-size:12.5px;padding:8px 2px}#langToggle{padding:4px 7px!important}}'+
     '.cpInstallHint{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;max-width:min(92vw,420px);background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:14px;box-shadow:0 12px 36px rgba(15,23,42,.22);padding:14px 16px;font-size:14px;line-height:1.6}'+
     '.cpInstallHint button{margin-top:8px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:700}';
   document.head.appendChild(style);

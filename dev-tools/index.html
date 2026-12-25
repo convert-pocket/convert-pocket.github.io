@@ -140,9 +140,13 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .badge-free{display:none}#langToggle{padding:4px 9px!important;font-size:12px!important}.pair .fmt{white-space:normal}.nav{gap:14px}}
 @media(max-width:640px){.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
 
-.devTabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
-.devTabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;color:var(--sub);font-family:inherit;font-size:14px}
-.devTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.devTabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin:26px 0 0}
+.devTabs button{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:16px 18px;font-weight:700;cursor:pointer;color:var(--ink);font-family:inherit;font-size:15px;text-align:left;transition:.15s;display:flex;flex-direction:column;gap:4px;min-width:0}
+.devTabs button:hover{border-color:var(--blue);box-shadow:0 6px 20px rgba(37,99,235,.12);transform:translateY(-2px)}
+.devTabs button small{color:var(--sub);font-size:12.5px;font-weight:500;line-height:1.55}
+.devTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 24px rgba(37,99,235,.28)}
+.devTabs button.on small{color:#dbeafe}
+@media(max-width:560px){.devTabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.devTabs button{padding:13px 14px;font-size:14px}}
 .devPanel{display:none}
 .devPanel.on{display:block}
 .devPanel textarea,.devPanel input[type=text],.devPanel input[type=number]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;background:#fff;color:var(--ink)}
@@ -230,7 +234,7 @@ gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
   <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-boomerang/">ブーメラン動画</a><a href="../video-gif-quality/">動画→GIF高画質</a><a href="../video-fade/">動画フェード</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a><a href="../video-snapshot/">動画スクリーンショット</a><a href="../video-rotate-meta/">動画メタデータ編集</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../image-sharpen/">画像シャープ・鮮明化</a><a href="../image-duotone/">デュオトーン</a><a href="../image-pixel/">ドット絵化</a><a href="../image-ascii/">アスキーアート変換</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a><a href="../image-rotate-free/">画像自由回転</a><a href="../image-flip/">画像反転</a><a href="../image-grayscale-part/">部分カラー</a><a href="../image-tone/">トーンカーブ・ガンマ</a><a href="../image-blur-face/">手動ぼかし・モザイク</a><a href="../image-annotate/">画像注釈</a><a href="../image-sns-size/">SNSサイズ一括リサイズ</a><a href="../image-oil/">油絵・水彩風フィルター</a><a href="../image-glitch/">グリッチ加工</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../audio-eq/">イコライザー</a><a href="../audio-reverb/">リバーブ・エコー</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a><a href="../audio-speed-pitch/">速度＋ピッチ変更</a><a href="../audio-channel/">モノラル⇔ステレオ</a><a href="../audio-loop/">音声ループ作成</a><a href="../audio-spectrogram/">スペクトログラム生成</a><a href="../audio-8d/">8Dオーディオ風</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../pdf-booklet/">PDF小冊子面付け</a><a href="../pdf-crop/">PDF余白カット</a><a href="../zip-creator/">ZIP作成</a>
-<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a><a href="../pdf-images/">PDF内画像抽出</a><a href="../pdf-blank/">PDF白紙追加・空白削除</a><a href="../barcode-maker/">バーコード作成</a><a href="../calendar-maker/">カレンダー作成</a><a href="../name-card/">名刺メーカー</a><a href="../pdf-compare/">PDF比較</a><a href="../pdf-attach/">PDFファイル添付</a><a href="../pdf-redact/">PDF黒塗り</a><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../lottery/">抽選・ルーレット</a><a href="../timer-tools/">タイマー</a><a href="../chart-maker/">グラフ作成</a><a href="../wordcloud/">ワードクラウド</a><a href="../password-strength/">パスワード強度チェック</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a><a href="../pdf-images/">PDF内画像抽出</a><a href="../pdf-blank/">PDF白紙追加・空白削除</a><a href="../barcode-maker/">バーコード作成</a><a href="../calendar-maker/">カレンダー作成</a><a href="../name-card/">名刺メーカー</a><a href="../pdf-compare/">PDF比較</a><a href="../pdf-attach/">PDFファイル添付</a><a href="../pdf-redact/">PDF黒塗り</a><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../lottery/">抽選・ルーレット</a><a href="../timer-tools/">タイマー</a><a href="../chart-maker/">グラフ作成</a><a href="../wordcloud/">ワードクラウド</a><a href="../password-strength/">パスワード強度チェック</a><a href="../favicon-maker/">ファビコン生成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
@@ -242,7 +246,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
 <div class="hero">
   <h1>開発者向けツール</h1>
-  <p>JSON整形・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現・Markdown・単位変換・モールス信号・ローマ字変換・JWTデコード・YAML⇔JSON・SQL整形・Cron式の説明・正規表現置換・グラデーションCSS生成・影（box-shadow）生成・文字コード変換（Shift_JIS⇔UTF-8）など。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
+  <p>JSON整形・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現・Markdown・単位変換・モールス信号・ローマ字変換・JWTデコード・YAML⇔JSON・SQL整形・Cron式の説明・正規表現置換・グラデーションCSS生成・影（box-shadow）生成・文字コード変換（Shift_JIS⇔UTF-8）、XML整形、JSON→TypeScript、curl変換、ケース変換、メタタグ生成、AES暗号化、サブネット計算など52ツール。すべてブラウザの中で処理され、入力内容が送信されることはありません。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>入力内容は送信なし</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>無料・登録不要</span>
@@ -252,41 +256,58 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
 
 <div class="wrap">
   <div class="devTabs" id="devTabs">
-    <button type="button" data-tab="json" class="on">JSON整形</button>
-    <button type="button" data-tab="b64">Base64（テキスト）</button>
-    <button type="button" data-tab="imgb64">画像Base64</button>
-    <button type="button" data-tab="url">URLエンコード</button>
-    <button type="button" data-tab="hash">ハッシュ生成</button>
-    <button type="button" data-tab="uuid">UUID生成</button>
-    <button type="button" data-tab="count">文字数カウント</button>
-    <button type="button" data-tab="csvjson">CSV⇔JSON</button>
-    <button type="button" data-tab="password">パスワード生成</button>
-    <button type="button" data-tab="color">カラーコード変換</button>
-    <button type="button" data-tab="regex">正規表現テスター</button>
-    <button type="button" data-tab="unixtime">UNIXタイムスタンプ</button>
-    <button type="button" data-tab="markdown">Markdownプレビュー</button>
-    <button type="button" data-tab="dummy">ダミーテキスト生成</button>
-    <button type="button" data-tab="unit">単位変換</button>
-    <button type="button" data-tab="picker">画像カラーピッカー</button>
-    <button type="button" data-tab="diff">テキスト差分比較</button>
-    <button type="button" data-tab="morse">モールス信号変換</button>
-    <button type="button" data-tab="romaji">ローマ字変換</button>
-    <button type="button" data-tab="jwt">JWTデコード</button>
-    <button type="button" data-tab="yaml">YAML⇔JSON</button>
-    <button type="button" data-tab="sql">SQL整形</button>
-    <button type="button" data-tab="cron">Cron式の説明</button>
-    <button type="button" data-tab="rereplace">正規表現置換</button>
-    <button type="button" data-tab="gradient">グラデーションCSS生成</button>
-    <button type="button" data-tab="shadow">影（box-shadow）生成</button>
-    <button type="button" data-tab="charset">文字コード変換</button>
-    <button type="button" data-tab="contrast">コントラスト比チェック</button>
-    <button type="button" data-tab="aspect">アスペクト比計算</button>
-    <button type="button" data-tab="percent">パーセント・割合計算</button>
-    <button type="button" data-tab="radix">進数変換</button>
-    <button type="button" data-tab="roman">ローマ数字変換</button>
-    <button type="button" data-tab="datecalc">日付計算</button>
-    <button type="button" data-tab="colorname">カラーネーム検索</button>
-    <button type="button" data-tab="calc">計算式・電卓</button>
+    <button type="button" data-tab="json" class="on"><span class="devTabTitle">JSON整形</span><small>JSONを整形・圧縮・検証</small></button>
+    <button type="button" data-tab="b64"><span class="devTabTitle">Base64（テキスト）</span><small>テキスト⇔Base64変換</small></button>
+    <button type="button" data-tab="imgb64"><span class="devTabTitle">画像Base64</span><small>画像⇔Base64・data URI</small></button>
+    <button type="button" data-tab="url"><span class="devTabTitle">URLエンコード</span><small>URLエンコード・デコード</small></button>
+    <button type="button" data-tab="hash"><span class="devTabTitle">ハッシュ生成</span><small>SHA-1/256/512ハッシュ生成</small></button>
+    <button type="button" data-tab="uuid"><span class="devTabTitle">UUID生成</span><small>UUID v4をまとめて生成</small></button>
+    <button type="button" data-tab="count"><span class="devTabTitle">文字数カウント</span><small>文字数・行数・バイト数</small></button>
+    <button type="button" data-tab="csvjson"><span class="devTabTitle">CSV⇔JSON</span><small>CSVとJSONを相互変換</small></button>
+    <button type="button" data-tab="password"><span class="devTabTitle">パスワード生成</span><small>安全なパスワード生成</small></button>
+    <button type="button" data-tab="color"><span class="devTabTitle">カラーコード変換</span><small>HEX/RGB/HSL相互変換</small></button>
+    <button type="button" data-tab="regex"><span class="devTabTitle">正規表現テスター</span><small>正規表現のマッチ確認</small></button>
+    <button type="button" data-tab="unixtime"><span class="devTabTitle">UNIXタイムスタンプ</span><small>UNIX時間⇔日時変換</small></button>
+    <button type="button" data-tab="markdown"><span class="devTabTitle">Markdownプレビュー</span><small>Markdownのプレビュー表示</small></button>
+    <button type="button" data-tab="dummy"><span class="devTabTitle">ダミーテキスト生成</span><small>ダミーテキスト生成</small></button>
+    <button type="button" data-tab="unit"><span class="devTabTitle">単位変換</span><small>長さ・重さ・温度などの換算</small></button>
+    <button type="button" data-tab="picker"><span class="devTabTitle">画像カラーピッカー</span><small>画像から色を取得</small></button>
+    <button type="button" data-tab="diff"><span class="devTabTitle">テキスト差分比較</span><small>2つのテキストの差分比較</small></button>
+    <button type="button" data-tab="morse"><span class="devTabTitle">モールス信号変換</span><small>モールス信号⇔文字変換</small></button>
+    <button type="button" data-tab="romaji"><span class="devTabTitle">ローマ字変換</span><small>かな⇔ローマ字変換</small></button>
+    <button type="button" data-tab="jwt"><span class="devTabTitle">JWTデコード</span><small>JWTの中身を表示</small></button>
+    <button type="button" data-tab="yaml"><span class="devTabTitle">YAML⇔JSON</span><small>YAMLとJSONを相互変換</small></button>
+    <button type="button" data-tab="sql"><span class="devTabTitle">SQL整形</span><small>SQLクエリを整形</small></button>
+    <button type="button" data-tab="cron"><span class="devTabTitle">Cron式の説明</span><small>Cron式の説明と次回実行</small></button>
+    <button type="button" data-tab="rereplace"><span class="devTabTitle">正規表現置換</span><small>正規表現で置換</small></button>
+    <button type="button" data-tab="gradient"><span class="devTabTitle">グラデーションCSS生成</span><small>CSSグラデーション生成</small></button>
+    <button type="button" data-tab="shadow"><span class="devTabTitle">影（box-shadow）生成</span><small>box-shadow CSS生成</small></button>
+    <button type="button" data-tab="charset"><span class="devTabTitle">文字コード変換</span><small>Shift_JIS⇔UTF-8変換</small></button>
+    <button type="button" data-tab="contrast"><span class="devTabTitle">コントラスト比チェック</span><small>WCAGコントラスト比判定</small></button>
+    <button type="button" data-tab="aspect"><span class="devTabTitle">アスペクト比計算</span><small>アスペクト比の計算</small></button>
+    <button type="button" data-tab="percent"><span class="devTabTitle">パーセント・割合計算</span><small>割合・増減率の計算</small></button>
+    <button type="button" data-tab="radix"><span class="devTabTitle">進数変換</span><small>2進数・16進数など進数変換</small></button>
+    <button type="button" data-tab="roman"><span class="devTabTitle">ローマ数字変換</span><small>ローマ数字⇔数字変換</small></button>
+    <button type="button" data-tab="datecalc"><span class="devTabTitle">日付計算</span><small>日数差・年齢の計算</small></button>
+    <button type="button" data-tab="colorname"><span class="devTabTitle">カラーネーム検索</span><small>色名とHEXの検索</small></button>
+    <button type="button" data-tab="calc"><span class="devTabTitle">計算式・電卓</span><small>計算式の評価・電卓</small></button>
+    <button type="button" data-tab="xml"><span class="devTabTitle">XML整形・変換</span><small>XML整形とXML⇔JSON変換</small></button>
+    <button type="button" data-tab="jsonts"><span class="devTabTitle">JSON→TypeScript</span><small>JSONから型定義を生成</small></button>
+    <button type="button" data-tab="curl"><span class="devTabTitle">curl→コード変換</span><small>fetch / Pythonコードに変換</small></button>
+    <button type="button" data-tab="caseconv"><span class="devTabTitle">ケース変換</span><small>camelCase・snake_case等へ変換</small></button>
+    <button type="button" data-tab="pxrem"><span class="devTabTitle">PX→REM変換</span><small>pxとremを相互変換</small></button>
+    <button type="button" data-tab="ua"><span class="devTabTitle">User-Agent解析</span><small>ブラウザ・OS・デバイスを判定</small></button>
+    <button type="button" data-tab="urlparse"><span class="devTabTitle">URL解析</span><small>URLを分解しクエリをJSON化</small></button>
+    <button type="button" data-tab="meta"><span class="devTabTitle">メタタグ生成</span><small>OGP・Twitterカード生成とプレビュー</small></button>
+    <button type="button" data-tab="toml"><span class="devTabTitle">TOML⇔JSON</span><small>TOMLとJSONを相互変換</small></button>
+    <button type="button" data-tab="jsonpath"><span class="devTabTitle">JSONPathテスター</span><small>JSONPath式でJSONを検索</small></button>
+    <button type="button" data-tab="chmod"><span class="devTabTitle">Chmod計算</span><small>ファイル権限の数値・記号変換</small></button>
+    <button type="button" data-tab="subnet"><span class="devTabTitle">サブネット計算</span><small>IPv4ネットワーク範囲を計算</small></button>
+    <button type="button" data-tab="minify"><span class="devTabTitle">コード圧縮・整形</span><small>HTML/CSS/JSの圧縮と整形</small></button>
+    <button type="button" data-tab="hmac"><span class="devTabTitle">HMAC生成</span><small>HMAC署名を生成</small></button>
+    <button type="button" data-tab="aes"><span class="devTabTitle">AES暗号化</span><small>パスワードで暗号化・復号</small></button>
+    <button type="button" data-tab="gitignore"><span class="devTabTitle">gitignore生成</span><small>.gitignoreを自動生成</small></button>
+    <button type="button" data-tab="httpstatus"><span class="devTabTitle">HTTPステータス</span><small>ステータスコード一覧・検索</small></button>
   </div>
 
   <div class="toolBox devPanel on" id="panel-json">
@@ -860,6 +881,236 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <div id="calcKeys" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:520px;margin-top:16px"></div>
     <p class="status">四則演算・べき乗（^）・剰余（%）・括弧、関数 sqrt / sin / cos / tan / log（常用）/ ln / abs / floor / ceil / round、定数 pi / e に対応。角度はラジアンです。evalは使わず、安全なパーサーで計算します。</p>
     <div id="calcHistory" style="margin-top:10px"></div>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-xml">
+    <label for="xmlIn">XML入力</label>
+    <textarea id="xmlIn" rows="7" placeholder="&lt;root&gt;&lt;item id=&quot;1&quot;&gt;変換ポケット&lt;/item&gt;&lt;/root&gt;"></textarea>
+    <div class="devRow">
+      <button class="btn" id="xmlFormat" type="button">XMLを整形</button>
+      <button class="btn ghost" id="xmlToJson" type="button">XML → JSON</button>
+      <button class="btn ghost" id="jsonToXml" type="button">JSON → XML</button>
+      <button class="btn ghost" data-copy="xmlOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="xmlErr"></p>
+    <label for="xmlOut">結果（JSON→XMLの場合は上の欄にJSONを入力）</label>
+    <textarea id="xmlOut" rows="7" readonly></textarea>
+    <p class="status">属性は「@属性名」、テキストは「#text」としてJSON化します。同じ名前の要素が複数ある場合は配列になります。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-jsonts">
+    <label for="tsIn">JSON入力</label>
+    <textarea id="tsIn" rows="7" placeholder='{"id":1,"name":"変換ポケット","tags":["free"],"author":{"name":"haru"}}'></textarea>
+    <div class="devRow">
+      <label style="margin:0">ルート型名 <input type="text" id="tsName" value="Root" style="width:160px"></label>
+      <button class="btn" id="tsGo" type="button">TypeScript型を生成</button>
+      <button class="btn ghost" data-copy="tsOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="tsErr"></p>
+    <label for="tsOut">生成された型定義</label>
+    <textarea id="tsOut" rows="9" readonly></textarea>
+    <p class="status">ネストしたオブジェクトは別のinterfaceに切り出します。配列の要素型は先頭要素から推定します。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-curl">
+    <label for="curlIn">curlコマンド入力</label>
+    <textarea id="curlIn" rows="5" placeholder="curl -X POST https://example.com/api -H 'Content-Type: application/json' -d '{&quot;name&quot;:&quot;test&quot;}'"></textarea>
+    <div class="devRow">
+      <button class="btn" id="curlFetch" type="button">fetchに変換</button>
+      <button class="btn ghost" id="curlPython" type="button">Python (requests) に変換</button>
+      <button class="btn ghost" data-copy="curlOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="curlErr"></p>
+    <label for="curlOut">変換結果</label>
+    <textarea id="curlOut" rows="9" readonly></textarea>
+    <p class="status">-X / -H / -d / --data / -u / -b などの主要オプションに対応する簡易変換です。複雑なオプションは変換されない場合があります。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-caseconv">
+    <label for="caseIn">テキスト入力</label>
+    <input type="text" id="caseIn" placeholder="例: convert pocket file name / convertPocketFile" style="width:100%">
+    <div id="caseResults" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"></div>
+    <p class="status">入力すると各命名規則に変換します。行をクリックするとコピーできます。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-pxrem">
+    <div class="devRow" style="margin-top:0">
+      <div style="flex:1 1 180px"><label for="pxIn" style="margin-top:0">px</label><input type="number" id="pxIn" value="16" step="any" style="width:100%"></div>
+      <div style="flex:1 1 180px"><label for="remIn" style="margin-top:0">rem</label><input type="number" id="remIn" value="1" step="any" style="width:100%"></div>
+      <div style="flex:1 1 180px"><label for="pxBase" style="margin-top:0">基準フォントサイズ (px)</label><input type="number" id="pxBase" value="16" min="1" step="any" style="width:100%"></div>
+    </div>
+    <div id="pxremResult" style="margin-top:16px;line-height:2;font-size:15.5px"></div>
+    <p class="status">pxとremは相互に連動します。よく使うサイズの早見表も表示します。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-ua">
+    <label for="uaIn">User-Agent文字列</label>
+    <textarea id="uaIn" rows="3" placeholder="Mozilla/5.0 ..."></textarea>
+    <div class="devRow">
+      <button class="btn" id="uaGo" type="button">解析する</button>
+      <button class="btn ghost" id="uaMine" type="button">自分のUAを入れる</button>
+    </div>
+    <div id="uaResult" style="margin-top:14px;line-height:2;font-size:15.5px"></div>
+    <p class="status">ブラウザ・OS・デバイスの種類を推定する簡易解析です。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-urlparse">
+    <label for="upIn">URL入力</label>
+    <input type="text" id="upIn" placeholder="https://example.com/path/page?q=変換&page=2#section" style="width:100%">
+    <div class="devRow">
+      <button class="btn" id="upGo" type="button">解析する</button>
+      <button class="btn ghost" data-copy="upOut" type="button">クエリJSONをコピー</button>
+    </div>
+    <p class="devErr" id="upErr"></p>
+    <div id="upResult" style="margin-top:10px;line-height:2;font-size:15px;word-break:break-all"></div>
+    <label for="upOut">クエリパラメーター（JSON）</label>
+    <textarea id="upOut" rows="5" readonly></textarea>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-meta">
+    <div class="devRow" style="margin-top:0">
+      <div style="flex:1 1 280px"><label for="metaTitle" style="margin-top:0">タイトル</label><input type="text" id="metaTitle" value="変換ポケット - 無料ファイル変換" style="width:100%"></div>
+      <div style="flex:1 1 280px"><label for="metaUrl" style="margin-top:0">URL</label><input type="text" id="metaUrl" value="https://convert-pocket.github.io/" style="width:100%"></div>
+    </div>
+    <label for="metaDesc">説明文（description）</label>
+    <textarea id="metaDesc" rows="2">アップロード不要でブラウザ内変換。無料・登録不要。</textarea>
+    <label for="metaImg">OGP画像URL</label>
+    <input type="text" id="metaImg" placeholder="https://example.com/ogp.png" style="width:100%">
+    <div class="devRow">
+      <button class="btn" id="metaGo" type="button">メタタグを生成</button>
+      <button class="btn ghost" data-copy="metaOut" type="button">結果をコピー</button>
+    </div>
+    <label>リンクカードのプレビュー</label>
+    <div id="metaPreview" style="border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:520px;background:var(--card)"></div>
+    <label for="metaOut">生成されたメタタグ</label>
+    <textarea id="metaOut" rows="9" readonly></textarea>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-toml">
+    <label for="tomlIn">入力（TOMLまたはJSON）</label>
+    <textarea id="tomlIn" rows="7" placeholder="title = &quot;変換ポケット&quot;&#10;[owner]&#10;name = &quot;haru&quot;"></textarea>
+    <div class="devRow">
+      <button class="btn" id="tomlToJson" type="button">TOML → JSON</button>
+      <button class="btn ghost" id="jsonToToml" type="button">JSON → TOML</button>
+      <button class="btn ghost" data-copy="tomlOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="tomlErr"></p>
+    <label for="tomlOut">結果</label>
+    <textarea id="tomlOut" rows="7" readonly></textarea>
+    <p class="status">簡易パーサーです。キー=値、[テーブル]、[[配列テーブル]]、文字列・数値・真偽値・配列・インラインテーブルに対応します。複数行文字列や日時型などには対応していません。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-jsonpath">
+    <label for="jpJson">JSON入力</label>
+    <textarea id="jpJson" rows="6" placeholder='{"store":{"book":[{"title":"A","price":100},{"title":"B","price":200}]}}'></textarea>
+    <label for="jpExpr">JSONPath式</label>
+    <input type="text" id="jpExpr" placeholder="$.store.book[*].title" style="width:100%">
+    <div class="devRow">
+      <button class="btn" id="jpGo" type="button">評価する</button>
+      <button class="btn ghost" data-copy="jpOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="jpErr"></p>
+    <label for="jpOut">結果</label>
+    <textarea id="jpOut" rows="6" readonly></textarea>
+    <p class="status">簡易対応: $ / .キー / [n] / [*] / ..キー（再帰検索）/ [?(@.キー==値)] のフィルター。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-chmod">
+    <div id="chmodGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div>
+    <div class="devRow">
+      <div><label for="chmodNum" style="margin:0">数値表記</label><input type="text" id="chmodNum" value="755" maxlength="4" style="width:120px;font-size:18px;font-weight:700"></div>
+      <div><label for="chmodSym" style="margin:0">記号表記</label><input type="text" id="chmodSym" value="rwxr-xr-x" maxlength="10" style="width:170px;font-size:18px;font-weight:700"></div>
+    </div>
+    <div id="chmodResult" style="margin-top:14px;line-height:2;font-size:15.5px"></div>
+    <p class="status">チェックボックス・数値・記号は相互に連動します。setuid / setgid / sticky bit にも対応します。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-subnet">
+    <div class="devRow" style="margin-top:0">
+      <div style="flex:1 1 240px"><label for="snIp" style="margin-top:0">IPv4アドレス</label><input type="text" id="snIp" value="192.168.1.10" style="width:100%"></div>
+      <div style="flex:1 1 160px"><label for="snPrefix" style="margin-top:0">プレフィックス長 (CIDR)</label><input type="number" id="snPrefix" value="24" min="0" max="32" style="width:100%"></div>
+      <button class="btn" id="snGo" type="button">計算する</button>
+    </div>
+    <p class="devErr" id="snErr"></p>
+    <div id="snResult" style="margin-top:10px;line-height:2;font-size:15.5px"></div>
+    <p class="status">ネットワークアドレス・ブロードキャスト・利用可能ホスト範囲・サブネットマスクを計算します。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-minify">
+    <label for="minIn">コード入力</label>
+    <textarea id="minIn" rows="7" placeholder="HTML / CSS / JavaScript のコードを貼り付け"></textarea>
+    <div class="devRow">
+      <label style="margin:0">種類
+        <select id="minKind">
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="js">JavaScript</option>
+        </select>
+      </label>
+      <button class="btn" id="minGo" type="button">圧縮する</button>
+      <button class="btn ghost" id="minPretty" type="button">整形する</button>
+      <button class="btn ghost" data-copy="minOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="minErr"></p>
+    <p class="devOk" id="minStat"></p>
+    <label for="minOut">結果</label>
+    <textarea id="minOut" rows="7" readonly></textarea>
+    <p class="status">簡易変換です。文字列リテラルやテンプレートリテラルの中身は保護しますが、正規表現リテラルなど複雑なコードでは意図と違う結果になる場合があります。圧縮前後の動作確認をおすすめします。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-hmac">
+    <label for="hmacMsg">メッセージ</label>
+    <textarea id="hmacMsg" rows="3" placeholder="署名したいテキスト"></textarea>
+    <div class="devRow">
+      <div style="flex:1 1 240px"><label for="hmacKey" style="margin:0">秘密鍵</label><input type="text" id="hmacKey" placeholder="secret key" style="width:100%"></div>
+      <label style="margin:0">方式
+        <select id="hmacAlgo">
+          <option value="SHA-256">HMAC-SHA256</option>
+          <option value="SHA-1">HMAC-SHA1</option>
+          <option value="SHA-384">HMAC-SHA384</option>
+          <option value="SHA-512">HMAC-SHA512</option>
+        </select>
+      </label>
+      <button class="btn" id="hmacGo" type="button">生成する</button>
+      <button class="btn ghost" data-copy="hmacOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="hmacErr"></p>
+    <label for="hmacOut">HMAC（16進数）</label>
+    <textarea id="hmacOut" rows="3" readonly></textarea>
+    <p class="status">Web Crypto APIでブラウザ内で計算します。メッセージと鍵が送信されることはありません。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-aes">
+    <label for="aesIn">テキスト入力（復号の場合はBase64の暗号文）</label>
+    <textarea id="aesIn" rows="4" placeholder="暗号化したいテキスト、または復号したいBase64文字列"></textarea>
+    <div class="devRow">
+      <div style="flex:1 1 240px"><label for="aesPass" style="margin:0">パスワード</label><input type="text" id="aesPass" placeholder="パスワード" style="width:100%"></div>
+      <button class="btn" id="aesEnc" type="button">暗号化する</button>
+      <button class="btn ghost" id="aesDec" type="button">復号する</button>
+      <button class="btn ghost" data-copy="aesOut" type="button">結果をコピー</button>
+    </div>
+    <p class="devErr" id="aesErr"></p>
+    <label for="aesOut">結果</label>
+    <textarea id="aesOut" rows="4" readonly></textarea>
+    <p class="status">AES-GCM（256bit）＋PBKDF2（SHA-256、10万回）でパスワードから鍵を導出します。ソルトとIVは暗号文（Base64）の先頭に含まれるため、同じパスワードで復号できます。入力内容は送信されません。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-gitignore">
+    <div id="giChecks" style="display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:6px"></div>
+    <div class="devRow">
+      <button class="btn" id="giGo" type="button">.gitignoreを生成</button>
+      <button class="btn ghost" data-copy="giOut" type="button">結果をコピー</button>
+    </div>
+    <label for="giOut">生成された .gitignore</label>
+    <textarea id="giOut" rows="12" readonly></textarea>
+    <p class="status">言語・環境を選ぶと、代表的な除外パターンをまとめた .gitignore を生成します。</p>
+  </div>
+
+  <div class="toolBox devPanel" id="panel-httpstatus">
+    <label for="hsQuery">ステータスコードまたはキーワードで検索</label>
+    <input type="text" id="hsQuery" placeholder="例: 404 / Not Found / リダイレクト" style="width:100%">
+    <div id="hsResults" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"></div>
+    <p class="status">主要なHTTPステータスコードと意味の一覧です。空欄で全件表示します。</p>
   </div>
 
   <div class="adSlot" data-ad-slot="dev"></div>
@@ -2249,6 +2500,812 @@ dcRender();
     if(k==='⌫'){input.value=input.value.slice(0,-1);input.focus();return}
     input.value+=k;input.focus();
   });
+})();
+/* ===== OpenReplay参考バッチ: 追加タブ ===== */
+function devGa(name){if(window.gtag)gtag('event','conversion',{conversion_pair:'dev>'+name});}
+const escD=escHtmlDev;
+
+/* XML整形・XML⇔JSON */
+(function(){
+  function parseXml(text){
+    const doc=new DOMParser().parseFromString(text,'text/xml');
+    const err=doc.querySelector('parsererror');
+    if(err)throw new Error('XMLとして読み取れませんでした');
+    return doc;
+  }
+  function nodeToObj(node){
+    const obj={};
+    for(const a of node.attributes||[])obj['@'+a.name]=a.value;
+    let text='';
+    for(const child of node.childNodes){
+      if(child.nodeType===3||child.nodeType===4)text+=child.nodeValue;
+      else if(child.nodeType===1){
+        const v=nodeToObj(child);
+        if(obj[child.nodeName]===undefined)obj[child.nodeName]=v;
+        else if(Array.isArray(obj[child.nodeName]))obj[child.nodeName].push(v);
+        else obj[child.nodeName]=[obj[child.nodeName],v];
+      }
+    }
+    text=text.trim();
+    const keys=Object.keys(obj);
+    if(!keys.length)return text;
+    if(text)obj['#text']=text;
+    return obj;
+  }
+  function pretty(node,depth){
+    const pad='  '.repeat(depth);
+    const attrs=[...(node.attributes||[])].map(a=>' '+a.name+'="'+a.value.replace(/"/g,'&quot;')+'"').join('');
+    const elems=[...node.childNodes].filter(c=>c.nodeType===1);
+    const text=[...node.childNodes].filter(c=>c.nodeType===3||c.nodeType===4).map(c=>c.nodeValue).join('').trim();
+    if(!elems.length){
+      if(!text)return pad+'<'+node.nodeName+attrs+'/>';
+      return pad+'<'+node.nodeName+attrs+'>'+escD(text)+'</'+node.nodeName+'>';
+    }
+    let s=pad+'<'+node.nodeName+attrs+'>\n';
+    if(text)s+=pad+'  '+escD(text)+'\n';
+    s+=elems.map(e=>pretty(e,depth+1)).join('\n');
+    return s+'\n'+pad+'</'+node.nodeName+'>';
+  }
+  function objToXml(name,value,depth){
+    const pad='  '.repeat(depth);
+    if(value===null||typeof value!=='object')return pad+'<'+name+'>'+escD(String(value??''))+'</'+name+'>';
+    if(Array.isArray(value))return value.map(v=>objToXml(name,v,depth)).join('\n');
+    let attrs='',inner='';
+    for(const [k,v] of Object.entries(value)){
+      if(k.startsWith('@'))attrs+=' '+k.slice(1)+'="'+escD(String(v))+'"';
+      else if(k==='#text')inner+=pad+'  '+escD(String(v))+'\n';
+      else inner+=objToXml(k,v,depth+1)+'\n';
+    }
+    if(!inner)return pad+'<'+name+attrs+'/>';
+    return pad+'<'+name+attrs+'>\n'+inner+pad+'</'+name+'>';
+  }
+  function run(fn){
+    const err=$('#xmlErr');err.textContent='';
+    try{$('#xmlOut').value=fn();devGa('xml');}
+    catch(e){$('#xmlOut').value='';err.textContent=e.message;}
+  }
+  $('#xmlFormat').onclick=()=>run(()=>pretty(parseXml($('#xmlIn').value).documentElement,0));
+  $('#xmlToJson').onclick=()=>run(()=>{
+    const root=parseXml($('#xmlIn').value).documentElement;
+    return JSON.stringify({[root.nodeName]:nodeToObj(root)},null,2);
+  });
+  $('#jsonToXml').onclick=()=>run(()=>{
+    const v=JSON.parse($('#xmlIn').value);
+    if(v===null||typeof v!=='object'||Array.isArray(v))throw new Error('ルートがオブジェクトのJSONを入力してください');
+    const entries=Object.entries(v);
+    if(entries.length===1)return objToXml(entries[0][0],entries[0][1],0);
+    return objToXml('root',v,0);
+  });
+})();
+
+/* JSON→TypeScript型生成 */
+(function(){
+  function pascal(s){return s.replace(/[^a-zA-Z0-9]+(.)/g,(_,c)=>c.toUpperCase()).replace(/^./,c=>c.toUpperCase()).replace(/[^a-zA-Z0-9]/g,'')||'Item';}
+  function generate(root,name){
+    const defs=new Map();
+    function typeOf(v,ctxName){
+      if(v===null)return 'null';
+      if(Array.isArray(v)){
+        if(!v.length)return 'unknown[]';
+        const types=[...new Set(v.map(x=>typeOf(x,ctxName)))];
+        return (types.length>1?'('+types.join(' | ')+')':types[0])+'[]';
+      }
+      if(typeof v==='object'){
+        const iname=pascal(ctxName);
+        if(!defs.has(iname)){
+          defs.set(iname,null);
+          const lines=Object.entries(v).map(([k,val])=>{
+            const key=/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k)?k:JSON.stringify(k);
+            return '  '+key+': '+typeOf(val,iname+pascal(k))+';';
+          });
+          defs.set(iname,'interface '+iname+' {\n'+lines.join('\n')+'\n}');
+        }
+        return iname;
+      }
+      return typeof v;
+    }
+    const rootType=typeOf(root,name);
+    const parts=[...defs.values()].filter(Boolean);
+    if(rootType!==pascal(name)||!parts.length)parts.push('type '+pascal(name)+' = '+rootType+';');
+    return parts.join('\n\n');
+  }
+  $('#tsGo').onclick=()=>{
+    const err=$('#tsErr');err.textContent='';
+    try{
+      const v=JSON.parse($('#tsIn').value);
+      $('#tsOut').value=generate(v,$('#tsName').value.trim()||'Root');
+      devGa('jsonts');
+    }catch(e){$('#tsOut').value='';err.textContent='JSONエラー: '+e.message;}
+  };
+})();
+
+/* curl→コード変換 */
+(function(){
+  function tokenize(s){
+    const out=[];let cur='',q=null;
+    for(let i=0;i<s.length;i++){
+      const c=s[i];
+      if(q){
+        if(c===q)q=null;
+        else if(c==='\\'&&q==='"'&&i+1<s.length)cur+=s[++i];
+        else cur+=c;
+      }else if(c==="'"||c==='"')q=c;
+      else if(c==='\\'&&i+1<s.length){const n=s[++i];if(n!=='\n')cur+=n;}
+      else if(/\s/.test(c)){if(cur){out.push(cur);cur='';}}
+      else cur+=c;
+    }
+    if(cur)out.push(cur);
+    return out;
+  }
+  function parseCurl(text){
+    const tokens=tokenize(text.replace(/\\\n/g,' '));
+    if(!tokens.length||tokens[0]!=='curl')throw new Error('curlで始まるコマンドを入力してください');
+    const r={method:null,url:'',headers:{},data:null,user:null};
+    for(let i=1;i<tokens.length;i++){
+      const t=tokens[i];
+      const next=()=>tokens[++i]??'';
+      if(t==='-X'||t==='--request')r.method=next().toUpperCase();
+      else if(t==='-H'||t==='--header'){const h=next();const idx=h.indexOf(':');if(idx>0)r.headers[h.slice(0,idx).trim()]=h.slice(idx+1).trim();}
+      else if(['-d','--data','--data-raw','--data-binary','--data-ascii'].includes(t)){r.data=next();if(!r.method)r.method='POST';}
+      else if(t==='--data-urlencode'){const d=next();r.data=r.data?r.data+'&'+d:d;if(!r.method)r.method='POST';}
+      else if(t==='-u'||t==='--user')r.user=next();
+      else if(t==='-b'||t==='--cookie')r.headers['Cookie']=next();
+      else if(t==='-A'||t==='--user-agent')r.headers['User-Agent']=next();
+      else if(t==='-e'||t==='--referer')r.headers['Referer']=next();
+      else if(t.startsWith('-')){/* 未対応オプションは読み飛ばす */}
+      else if(!r.url)r.url=t;
+    }
+    if(!r.url)throw new Error('URLが見つかりませんでした');
+    if(!r.method)r.method=r.data?'POST':'GET';
+    return r;
+  }
+  function run(kind){
+    const err=$('#curlErr');err.textContent='';
+    try{
+      const r=parseCurl($('#curlIn').value.trim());
+      if(kind==='fetch'){
+        const opts={method:r.method};
+        if(Object.keys(r.headers).length)opts.headers=r.headers;
+        if(r.user)opts.headers={...opts.headers,Authorization:'Basic '+btoa(r.user)};
+        if(r.data!==null)opts.body=r.data;
+        $('#curlOut').value='const response = await fetch('+JSON.stringify(r.url)+', '+JSON.stringify(opts,null,2)+');\nconst data = await response.text();\nconsole.log(data);';
+      }else{
+        let s='import requests\n\n';
+        s+='headers = '+JSON.stringify(r.headers,null,4).replace(/"/g,"'")+'\n';
+        if(r.data!==null)s+='data = '+JSON.stringify(r.data)+'\n';
+        s+='\nresponse = requests.'+r.method.toLowerCase()+'(\n    '+JSON.stringify(r.url)+',\n    headers=headers,';
+        if(r.data!==null)s+='\n    data=data,';
+        if(r.user){const [u,...rest]=r.user.split(':');s+='\n    auth=('+JSON.stringify(u)+', '+JSON.stringify(rest.join(':'))+'),';}
+        s+='\n)\nprint(response.text)';
+        $('#curlOut').value=s;
+      }
+      devGa('curl');
+    }catch(e){$('#curlOut').value='';err.textContent=e.message;}
+  }
+  $('#curlFetch').onclick=()=>run('fetch');
+  $('#curlPython').onclick=()=>run('python');
+})();
+
+/* ケース変換 */
+(function(){
+  function words(s){
+    return s.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2')
+      .split(/[^a-zA-Z0-9]+/).filter(Boolean).map(w=>w.toLowerCase());
+  }
+  const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+  const styles=[
+    ['camelCase',ws=>ws.map((w,i)=>i?cap(w):w).join('')],
+    ['PascalCase',ws=>ws.map(cap).join('')],
+    ['snake_case',ws=>ws.join('_')],
+    ['SCREAMING_SNAKE_CASE',ws=>ws.join('_').toUpperCase()],
+    ['kebab-case',ws=>ws.join('-')],
+    ['Train-Case',ws=>ws.map(cap).join('-')],
+    ['dot.case',ws=>ws.join('.')],
+    ['Title Case',ws=>ws.map(cap).join(' ')],
+    ['UPPERCASE',ws=>ws.join(' ').toUpperCase()],
+    ['lowercase',ws=>ws.join(' ')],
+  ];
+  function render(){
+    const ws=words($('#caseIn').value);
+    $('#caseResults').innerHTML=ws.length?styles.map(([name,fn])=>{
+      const v=fn(ws);
+      return '<button type="button" class="fileRow" data-case-copy="'+escD(v)+'" style="text-align:left;cursor:pointer;background:var(--card);font-family:inherit"><span class="sub" style="min-width:190px;font-weight:700">'+name+'</span><span class="name" style="font-family:ui-monospace,Menlo,Consolas,monospace">'+escD(v)+'</span></button>';
+    }).join(''):'<p class="status">テキストを入力してください。</p>';
+    document.querySelectorAll('[data-case-copy]').forEach(b=>b.onclick=async()=>{
+      try{await navigator.clipboard.writeText(b.dataset.caseCopy);toast('コピーしました');}catch(e){toast('コピーに失敗しました');}
+    });
+  }
+  $('#caseIn').addEventListener('input',render);
+  render();
+})();
+
+/* PX→REM変換 */
+(function(){
+  const fmt=v=>String(Math.round(v*10000)/10000);
+  function render(from){
+    const base=parseFloat($('#pxBase').value)||16;
+    if(from==='px')$('#remIn').value=fmt((parseFloat($('#pxIn').value)||0)/base);
+    else if(from==='rem')$('#pxIn').value=fmt((parseFloat($('#remIn').value)||0)*base);
+    const px=parseFloat($('#pxIn').value)||0;
+    const rows=[8,10,12,14,16,18,20,24,32,40,48,64].map(v=>'<span class="chips" style="display:inline-flex"><span>'+v+'px = '+fmt(v/base)+'rem</span></span>').join(' ');
+    $('#pxremResult').innerHTML='<strong>'+fmt(px)+'px = '+fmt(px/base)+'rem</strong>（基準 '+base+'px）<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">'+rows+'</div>';
+  }
+  $('#pxIn').addEventListener('input',()=>render('px'));
+  $('#remIn').addEventListener('input',()=>render('rem'));
+  $('#pxBase').addEventListener('input',()=>render('px'));
+  render('px');
+})();
+
+/* User-Agent解析 */
+(function(){
+  function analyze(ua){
+    let browser='不明',os='不明',device='デスクトップ';
+    const m=re=>ua.match(re);
+    let mm;
+    if(mm=m(/Edg(?:A|iOS)?\/([\d.]+)/))browser='Microsoft Edge '+mm[1];
+    else if(mm=m(/OPR\/([\d.]+)/))browser='Opera '+mm[1];
+    else if(mm=m(/Firefox\/([\d.]+)/))browser='Firefox '+mm[1];
+    else if(mm=m(/Chrome\/([\d.]+)/))browser='Google Chrome '+mm[1];
+    else if(mm=m(/Version\/([\d.]+).*Safari/))browser='Safari '+mm[1];
+    else if(/Safari/.test(ua))browser='Safari';
+    if(mm=m(/Windows NT ([\d.]+)/))os='Windows (NT '+mm[1]+')';
+    else if(mm=m(/Android ([\d.]+)/))os='Android '+mm[1];
+    else if(mm=m(/(?:iPhone|iPad).*OS ([\d_]+)/))os='iOS '+mm[1].replace(/_/g,'.');
+    else if(mm=m(/Mac OS X ([\d_]+)/))os='macOS '+mm[1].replace(/_/g,'.');
+    else if(/CrOS/.test(ua))os='ChromeOS';
+    else if(/Linux/.test(ua))os='Linux';
+    if(/iPad|Tablet/.test(ua))device='タブレット';
+    else if(/Mobile|iPhone|Android.*Mobile/.test(ua))device='スマートフォン';
+    else if(/Android/.test(ua))device='タブレット（推定）';
+    const engine=/AppleWebKit/.test(ua)?'WebKit系':(/Gecko\//.test(ua)?'Gecko':'不明');
+    return {browser,os,device,engine};
+  }
+  function run(){
+    const ua=$('#uaIn').value.trim();
+    if(!ua){$('#uaResult').innerHTML='<span class="devErr">User-Agent文字列を入力してください</span>';return;}
+    const r=analyze(ua);
+    $('#uaResult').innerHTML='ブラウザ: <strong>'+escD(r.browser)+'</strong><br>OS: <strong>'+escD(r.os)+'</strong><br>デバイス: <strong>'+escD(r.device)+'</strong><br>レンダリングエンジン: <strong>'+escD(r.engine)+'</strong>';
+    devGa('ua');
+  }
+  $('#uaGo').onclick=run;
+  $('#uaMine').onclick=()=>{$('#uaIn').value=navigator.userAgent;run();};
+})();
+
+/* URL解析 */
+(function(){
+  function run(){
+    const err=$('#upErr');err.textContent='';
+    try{
+      const u=new URL($('#upIn').value.trim());
+      const query={};
+      for(const [k,v] of u.searchParams){
+        if(query[k]===undefined)query[k]=v;
+        else if(Array.isArray(query[k]))query[k].push(v);
+        else query[k]=[query[k],v];
+      }
+      const rows=[['プロトコル',u.protocol],['ホスト',u.host],['ホスト名',u.hostname],['ポート',u.port||'(デフォルト)'],['パス',u.pathname],['クエリ文字列',u.search||'(なし)'],['フラグメント',u.hash||'(なし)'],['オリジン',u.origin]];
+      $('#upResult').innerHTML=rows.map(([k,v])=>k+': <strong>'+escD(v)+'</strong>').join('<br>');
+      $('#upOut').value=JSON.stringify(query,null,2);
+      devGa('urlparse');
+    }catch(e){$('#upResult').innerHTML='';$('#upOut').value='';err.textContent='URLとして読み取れませんでした（https:// から入力してください）';}
+  }
+  $('#upGo').onclick=run;
+  $('#upIn').addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+})();
+
+/* メタタグ生成・プレビュー */
+(function(){
+  function run(){
+    const title=$('#metaTitle').value.trim(),desc=$('#metaDesc').value.trim(),url=$('#metaUrl').value.trim(),img=$('#metaImg').value.trim();
+    const lines=[
+      '<title>'+escD(title)+'</title>',
+      '<meta name="description" content="'+escD(desc)+'">',
+      '<link rel="canonical" href="'+escD(url)+'">',
+      '<meta property="og:type" content="website">',
+      '<meta property="og:title" content="'+escD(title)+'">',
+      '<meta property="og:description" content="'+escD(desc)+'">',
+      '<meta property="og:url" content="'+escD(url)+'">',
+    ];
+    if(img)lines.push('<meta property="og:image" content="'+escD(img)+'">');
+    lines.push('<meta name="twitter:card" content="'+(img?'summary_large_image':'summary')+'">');
+    lines.push('<meta name="twitter:title" content="'+escD(title)+'">');
+    lines.push('<meta name="twitter:description" content="'+escD(desc)+'">');
+    if(img)lines.push('<meta name="twitter:image" content="'+escD(img)+'">');
+    $('#metaOut').value=lines.join('\n');
+    let host=url;
+    try{host=new URL(url).hostname;}catch(e){}
+    $('#metaPreview').innerHTML=
+      (img?'<div style="aspect-ratio:1.91/1;background:#e2e8f0"><img src="'+escD(img)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentNode.style.display=\'none\'"></div>':'')+
+      '<div style="padding:14px 16px"><div style="color:var(--sub);font-size:12.5px">'+escD(host)+'</div>'+
+      '<div style="font-weight:800;font-size:16px;line-height:1.45;margin:2px 0">'+escD(title)+'</div>'+
+      '<div style="color:var(--sub);font-size:13.5px;line-height:1.6">'+escD(desc)+'</div></div>';
+    devGa('meta');
+  }
+  $('#metaGo').onclick=run;
+  ['metaTitle','metaDesc','metaUrl','metaImg'].forEach(id=>$('#'+id).addEventListener('input',run));
+  run();
+})();
+
+/* TOML⇔JSON（簡易） */
+(function(){
+  function parseValue(s){
+    s=s.trim();
+    if(s.startsWith('"')&&s.endsWith('"'))return JSON.parse(s);
+    if(s.startsWith("'")&&s.endsWith("'"))return s.slice(1,-1);
+    if(s==='true')return true;
+    if(s==='false')return false;
+    if(s.startsWith('[')&&s.endsWith(']')){
+      const inner=s.slice(1,-1).trim();
+      if(!inner)return [];
+      return splitTop(inner).map(parseValue);
+    }
+    if(s.startsWith('{')&&s.endsWith('}')){
+      const obj={};
+      const inner=s.slice(1,-1).trim();
+      if(inner)for(const part of splitTop(inner)){
+        const idx=part.indexOf('=');
+        obj[part.slice(0,idx).trim().replace(/^"|"$/g,'')]=parseValue(part.slice(idx+1));
+      }
+      return obj;
+    }
+    const num=Number(s.replace(/_/g,''));
+    if(s!==''&&!isNaN(num))return num;
+    throw new Error('値を読み取れません: '+s);
+  }
+  function splitTop(s){
+    const out=[];let depth=0,cur='',q=null;
+    for(const c of s){
+      if(q){cur+=c;if(c===q)q=null;continue;}
+      if(c==='"'||c==="'"){q=c;cur+=c;continue;}
+      if(c==='['||c==='{')depth++;
+      if(c===']'||c==='}')depth--;
+      if(c===','&&depth===0){out.push(cur.trim());cur='';continue;}
+      cur+=c;
+    }
+    if(cur.trim())out.push(cur.trim());
+    return out;
+  }
+  function parseToml(text){
+    const root={};let current=root;
+    for(let raw of text.split(/\r?\n/)){
+      let line=raw.trim();
+      if(!line||line.startsWith('#'))continue;
+      const commentIdx=findComment(line);
+      if(commentIdx>=0)line=line.slice(0,commentIdx).trim();
+      if(!line)continue;
+      let m;
+      if(m=line.match(/^\[\[(.+)\]\]$/)){
+        const path=m[1].trim().split('.').map(p=>p.trim());
+        let obj=root;
+        for(const p of path.slice(0,-1))obj=obj[p]=obj[p]||{};
+        const last=path[path.length-1];
+        if(!Array.isArray(obj[last]))obj[last]=[];
+        current={};obj[last].push(current);
+      }else if(m=line.match(/^\[(.+)\]$/)){
+        const path=m[1].trim().split('.').map(p=>p.trim());
+        current=root;
+        for(const p of path)current=current[p]=current[p]||{};
+      }else{
+        const idx=line.indexOf('=');
+        if(idx<0)throw new Error('行を読み取れません: '+raw);
+        const key=line.slice(0,idx).trim().replace(/^"|"$/g,'');
+        current[key]=parseValue(line.slice(idx+1));
+      }
+    }
+    return root;
+  }
+  function findComment(line){
+    let q=null;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(q){if(c===q)q=null;}
+      else if(c==='"'||c==="'")q=c;
+      else if(c==='#')return i;
+    }
+    return -1;
+  }
+  function tomlValue(v){
+    if(typeof v==='string')return JSON.stringify(v);
+    if(typeof v==='number'||typeof v==='boolean')return String(v);
+    if(Array.isArray(v))return '['+v.map(tomlValue).join(', ')+']';
+    if(v&&typeof v==='object')return '{ '+Object.entries(v).map(([k,val])=>k+' = '+tomlValue(val)).join(', ')+' }';
+    return '""';
+  }
+  function toToml(obj,prefix){
+    let scalars='',tables='';
+    for(const [k,v] of Object.entries(obj)){
+      if(v&&typeof v==='object'&&!Array.isArray(v)){
+        tables+='\n['+(prefix?prefix+'.':'')+k+']\n'+toToml(v,(prefix?prefix+'.':'')+k);
+      }else if(Array.isArray(v)&&v.length&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
+        for(const item of v)tables+='\n[['+(prefix?prefix+'.':'')+k+']]\n'+toToml(item,(prefix?prefix+'.':'')+k);
+      }else scalars+=k+' = '+tomlValue(v)+'\n';
+    }
+    return scalars+tables;
+  }
+  function run(fn){
+    const err=$('#tomlErr');err.textContent='';
+    try{$('#tomlOut').value=fn();devGa('toml');}
+    catch(e){$('#tomlOut').value='';err.textContent='変換エラー: '+e.message;}
+  }
+  $('#tomlToJson').onclick=()=>run(()=>JSON.stringify(parseToml($('#tomlIn').value),null,2));
+  $('#jsonToToml').onclick=()=>run(()=>{
+    const v=JSON.parse($('#tomlIn').value);
+    if(v===null||typeof v!=='object'||Array.isArray(v))throw new Error('ルートがオブジェクトのJSONを入力してください');
+    return toToml(v,'').trim();
+  });
+})();
+
+/* JSONPathテスター（簡易） */
+(function(){
+  function tokenize(expr){
+    if(!expr.startsWith('$'))throw new Error('式は $ から始めてください');
+    const tokens=[];let i=1;
+    while(i<expr.length){
+      if(expr.startsWith('..',i)){
+        i+=2;
+        const m=expr.slice(i).match(/^[A-Za-z_$][A-Za-z0-9_$]*/);
+        if(!m)throw new Error('.. の後にキー名が必要です');
+        tokens.push({t:'deep',k:m[0]});i+=m[0].length;
+      }else if(expr[i]==='.'){
+        i++;
+        if(expr[i]==='*'){tokens.push({t:'wild'});i++;continue;}
+        const m=expr.slice(i).match(/^[A-Za-z_$][A-Za-z0-9_$]*/);
+        if(!m)throw new Error('. の後にキー名が必要です');
+        tokens.push({t:'key',k:m[0]});i+=m[0].length;
+      }else if(expr[i]==='['){
+        const end=expr.indexOf(']',i);
+        if(end<0)throw new Error('] が閉じていません');
+        const inner=expr.slice(i+1,end).trim();
+        if(inner==='*')tokens.push({t:'wild'});
+        else if(/^-?\d+$/.test(inner))tokens.push({t:'index',k:parseInt(inner,10)});
+        else if(/^'[^']*'$/.test(inner)||/^"[^"]*"$/.test(inner))tokens.push({t:'key',k:inner.slice(1,-1)});
+        else{
+          const fm=inner.match(/^\?\(@\.([A-Za-z_$][A-Za-z0-9_$]*)\s*(==|!=|>=|<=|>|<)\s*(.+)\)$/);
+          if(!fm)throw new Error('対応していないブラケット式です: ['+inner+']');
+          let val=fm[3].trim();
+          if(/^'.*'$/.test(val)||/^".*"$/.test(val))val=val.slice(1,-1);
+          else if(!isNaN(Number(val)))val=Number(val);
+          else if(val==='true')val=true;
+          else if(val==='false')val=false;
+          tokens.push({t:'filter',k:fm[1],op:fm[2],val});
+        }
+        i=end+1;
+      }else throw new Error('式の書き方を確認してください（位置 '+i+'）');
+    }
+    return tokens;
+  }
+  function deepCollect(v,key,out){
+    if(v&&typeof v==='object'){
+      if(!Array.isArray(v)&&key in v)out.push(v[key]);
+      for(const val of Object.values(v))deepCollect(val,key,out);
+    }
+  }
+  function evaluate(root,tokens){
+    let current=[root];
+    for(const tok of tokens){
+      const next=[];
+      for(const v of current){
+        if(tok.t==='key'){if(v&&typeof v==='object'&&tok.k in v)next.push(v[tok.k]);}
+        else if(tok.t==='index'){if(Array.isArray(v)){const idx=tok.k<0?v.length+tok.k:tok.k;if(idx>=0&&idx<v.length)next.push(v[idx]);}}
+        else if(tok.t==='wild'){if(v&&typeof v==='object')next.push(...Object.values(v));}
+        else if(tok.t==='deep')deepCollect(v,tok.k,next);
+        else if(tok.t==='filter'){
+          const items=Array.isArray(v)?v:[v];
+          for(const item of items){
+            if(item&&typeof item==='object'&&tok.k in item){
+              const a=item[tok.k],b=tok.val;
+              const ok=tok.op==='=='?a==b:tok.op==='!='?a!=b:tok.op==='>'?a>b:tok.op==='<'?a<b:tok.op==='>='?a>=b:a<=b;
+              if(ok)next.push(item);
+            }
+          }
+        }
+      }
+      current=next;
+    }
+    return current;
+  }
+  $('#jpGo').onclick=()=>{
+    const err=$('#jpErr');err.textContent='';
+    try{
+      const root=JSON.parse($('#jpJson').value);
+      const results=evaluate(root,tokenize($('#jpExpr').value.trim()));
+      $('#jpOut').value=JSON.stringify(results.length===1?results[0]:results,null,2)+'\n\n（'+results.length+'件一致）';
+      devGa('jsonpath');
+    }catch(e){$('#jpOut').value='';err.textContent='エラー: '+e.message;}
+  };
+})();
+
+/* Chmod計算 */
+(function(){
+  const groups=[['所有者 (user)','u'],['グループ (group)','g'],['その他 (other)','o']];
+  const perms=[['読み取り r',4],['書き込み w',2],['実行 x',1]];
+  $('#chmodGrid').innerHTML=groups.map(([label,g])=>
+    '<div style="border:1px solid var(--line);border-radius:12px;padding:14px"><strong>'+label+'</strong>'+
+    perms.map(([pl,v])=>'<label class="devCheck" style="display:flex;margin-top:8px"><input type="checkbox" data-chmod="'+g+'" value="'+v+'">'+pl+'</label>').join('')+
+    '</div>').join('')+
+    '<div style="border:1px solid var(--line);border-radius:12px;padding:14px"><strong>特殊ビット</strong>'+
+    [['setuid',4],['setgid',2],['sticky',1]].map(([pl,v])=>'<label class="devCheck" style="display:flex;margin-top:8px"><input type="checkbox" data-chmod="s" value="'+v+'">'+pl+'</label>').join('')+
+    '</div>';
+  function symOf(digit,special,which){
+    let s=(digit&4?'r':'-')+(digit&2?'w':'-');
+    const x=digit&1;
+    if(which==='u'&&(special&4))s+=x?'s':'S';
+    else if(which==='g'&&(special&2))s+=x?'s':'S';
+    else if(which==='o'&&(special&1))s+=x?'t':'T';
+    else s+=x?'x':'-';
+    return s;
+  }
+  function render(digits,special){
+    document.querySelectorAll('[data-chmod]').forEach(cb=>{
+      const d=cb.dataset.chmod==='s'?special:digits['ugo'.indexOf(cb.dataset.chmod)];
+      cb.checked=!!(d&parseInt(cb.value,10));
+    });
+    $('#chmodNum').value=(special?String(special):'')+digits.join('');
+    $('#chmodSym').value=symOf(digits[0],special,'u')+symOf(digits[1],special,'g')+symOf(digits[2],special,'o');
+    const desc=digits.map((d,i)=>{
+      const parts=[];
+      if(d&4)parts.push('読み取り');
+      if(d&2)parts.push('書き込み');
+      if(d&1)parts.push('実行');
+      return groups[i][0]+': '+(parts.join('・')||'権限なし');
+    }).join('<br>');
+    $('#chmodResult').innerHTML='コマンド例: <strong style="font-family:ui-monospace,Menlo,Consolas,monospace">chmod '+$('#chmodNum').value+' ファイル名</strong><br>'+desc;
+  }
+  function fromChecks(){
+    const digits=[0,0,0];let special=0;
+    document.querySelectorAll('[data-chmod]').forEach(cb=>{
+      if(!cb.checked)return;
+      if(cb.dataset.chmod==='s')special+=parseInt(cb.value,10);
+      else digits['ugo'.indexOf(cb.dataset.chmod)]+=parseInt(cb.value,10);
+    });
+    render(digits,special);devGa('chmod');
+  }
+  document.querySelectorAll('[data-chmod]').forEach(cb=>cb.addEventListener('change',fromChecks));
+  $('#chmodNum').addEventListener('input',()=>{
+    const v=$('#chmodNum').value.trim();
+    if(!/^[0-7]{3,4}$/.test(v))return;
+    const nums=v.split('').map(Number);
+    if(nums.length===4)render(nums.slice(1),nums[0]);else render(nums,0);
+  });
+  $('#chmodSym').addEventListener('input',()=>{
+    const v=$('#chmodSym').value.trim();
+    if(!/^[rwxstST-]{9}$/.test(v))return;
+    const digits=[0,0,0];let special=0;
+    for(let g=0;g<3;g++){
+      const part=v.slice(g*3,g*3+3);
+      if(part[0]==='r')digits[g]+=4;
+      if(part[1]==='w')digits[g]+=2;
+      if('xst'.includes(part[2]))digits[g]+=1;
+      if('sS'.includes(part[2])&&g<2)special+=g===0?4:2;
+      if('tT'.includes(part[2])&&g===2)special+=1;
+    }
+    render(digits,special);
+  });
+  render([7,5,5],0);
+})();
+
+/* サブネット計算 */
+(function(){
+  function ipToNum(ip){
+    const parts=ip.split('.');
+    if(parts.length!==4)throw new Error('IPv4アドレスの形式が正しくありません');
+    let n=0;
+    for(const p of parts){
+      if(!/^\d+$/.test(p)||Number(p)>255)throw new Error('IPv4アドレスの形式が正しくありません');
+      n=n*256+Number(p);
+    }
+    return n>>>0;
+  }
+  const numToIp=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+  function run(){
+    const err=$('#snErr');err.textContent='';
+    try{
+      const ip=ipToNum($('#snIp').value.trim());
+      const prefix=parseInt($('#snPrefix').value,10);
+      if(isNaN(prefix)||prefix<0||prefix>32)throw new Error('プレフィックス長は0〜32で入力してください');
+      const mask=prefix===0?0:(0xFFFFFFFF<<(32-prefix))>>>0;
+      const network=(ip&mask)>>>0;
+      const broadcast=(network|(~mask>>>0))>>>0;
+      const total=Math.pow(2,32-prefix);
+      const usable=prefix>=31?total:total-2;
+      const first=prefix>=31?network:network+1;
+      const last=prefix>=31?broadcast:broadcast-1;
+      $('#snResult').innerHTML=
+        'ネットワークアドレス: <strong>'+numToIp(network)+'/'+prefix+'</strong><br>'+
+        'ブロードキャスト: <strong>'+numToIp(broadcast)+'</strong><br>'+
+        'サブネットマスク: <strong>'+numToIp(mask)+'</strong><br>'+
+        'ワイルドカードマスク: <strong>'+numToIp(~mask>>>0)+'</strong><br>'+
+        '利用可能ホスト範囲: <strong>'+numToIp(first)+' 〜 '+numToIp(last)+'</strong><br>'+
+        'アドレス総数: <strong>'+total.toLocaleString()+'</strong> / 利用可能ホスト数: <strong>'+usable.toLocaleString()+'</strong>';
+      devGa('subnet');
+    }catch(e){$('#snResult').innerHTML='';err.textContent=e.message;}
+  }
+  $('#snGo').onclick=run;
+  run();
+})();
+
+/* HTML/CSS/JS圧縮・整形（簡易） */
+(function(){
+  function protectStrings(code){
+    const store=[];
+    const masked=code.replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,m=>{
+      store.push(m);return '\u0001'+(store.length-1)+'\u0002';
+    });
+    return {masked,restore:s=>s.replace(/\u0001(\d+)\u0002/g,(_,i)=>store[Number(i)])};
+  }
+  function minify(kind,code){
+    if(kind==='html'){
+      return code.replace(/<!--[\s\S]*?-->/g,'').replace(/>\s+</g,'><').replace(/\s{2,}/g,' ').trim();
+    }
+    const {masked,restore}=protectStrings(code);
+    let s=masked.replace(/\/\*[\s\S]*?\*\//g,'');
+    if(kind==='css'){
+      s=s.replace(/\s+/g,' ').replace(/\s*([{}:;,>~+])\s*/g,'$1').replace(/;}/g,'}').trim();
+    }else{
+      s=s.replace(/(^|[^:])\/\/[^\n]*/g,'$1')
+         .replace(/\s+/g,' ')
+         .replace(/\s*([{}();,:=+\-*\/%<>!&|?[\]])\s*/g,'$1')
+         .replace(/;}/g,'}')
+         .trim();
+    }
+    return restore(s);
+  }
+  function pretty(kind,code){
+    if(kind==='html'){
+      let depth=0;const out=[];
+      for(const tok of code.replace(/>\s+</g,'><').split(/(?=<)/)){
+        const t=tok.trim();if(!t)continue;
+        if(/^<\//.test(t))depth=Math.max(0,depth-1);
+        out.push('  '.repeat(depth)+t);
+        if(/^<[^!?\/][^>]*[^\/]>$/.test(t)&&!/^<(br|hr|img|input|meta|link)\b/.test(t))depth++;
+      }
+      return out.join('\n');
+    }
+    if(kind==='css'){
+      return code.replace(/\s+/g,' ').replace(/\{/g,' {\n  ').replace(/;/g,';\n  ').replace(/\}/g,'\n}\n').replace(/\n\s*\n/g,'\n').trim();
+    }
+    const {masked,restore}=protectStrings(code);
+    let depth=0,out='';
+    for(const c of masked){
+      if(c==='{'){out+=' {\n'+'  '.repeat(++depth);}
+      else if(c==='}'){out=out.replace(/\s+$/,'')+'\n'+'  '.repeat(--depth)+'}\n'+'  '.repeat(depth);}
+      else if(c===';')out+=';\n'+'  '.repeat(depth);
+      else out+=c;
+    }
+    return restore(out.replace(/[ \t]+\n/g,'\n').trim());
+  }
+  function run(mode){
+    const err=$('#minErr');err.textContent='';
+    const input=$('#minIn').value;
+    if(!input.trim()){err.textContent='コードを入力してください';return;}
+    try{
+      const out=mode==='min'?minify($('#minKind').value,input):pretty($('#minKind').value,input);
+      $('#minOut').value=out;
+      const before=new Blob([input]).size,after=new Blob([out]).size;
+      $('#minStat').textContent=before.toLocaleString()+' B → '+after.toLocaleString()+' B'+(before?'（'+Math.round((1-after/before)*100)+'%削減）':'');
+      devGa('minify');
+    }catch(e){err.textContent='変換エラー: '+e.message;}
+  }
+  $('#minGo').onclick=()=>run('min');
+  $('#minPretty').onclick=()=>run('pretty');
+})();
+
+/* HMAC生成 */
+(function(){
+  $('#hmacGo').onclick=async()=>{
+    const err=$('#hmacErr');err.textContent='';
+    try{
+      const enc=new TextEncoder();
+      const key=await crypto.subtle.importKey('raw',enc.encode($('#hmacKey').value),{name:'HMAC',hash:$('#hmacAlgo').value},false,['sign']);
+      const sig=await crypto.subtle.sign('HMAC',key,enc.encode($('#hmacMsg').value));
+      $('#hmacOut').value=[...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+      devGa('hmac');
+    }catch(e){$('#hmacOut').value='';err.textContent='生成に失敗しました: '+e.message;}
+  };
+})();
+
+/* AES暗号化・復号 */
+(function(){
+  const b64enc=bytes=>{let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s);};
+  const b64dec=str=>Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0));
+  async function deriveKey(password,salt){
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  $('#aesEnc').onclick=async()=>{
+    const err=$('#aesErr');err.textContent='';
+    try{
+      if(!$('#aesPass').value)throw new Error('パスワードを入力してください');
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const key=await deriveKey($('#aesPass').value,salt);
+      const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode($('#aesIn').value)));
+      const packed=new Uint8Array(salt.length+iv.length+cipher.length);
+      packed.set(salt,0);packed.set(iv,salt.length);packed.set(cipher,salt.length+iv.length);
+      $('#aesOut').value=b64enc(packed);
+      devGa('aes');
+    }catch(e){$('#aesOut').value='';err.textContent=e.message;}
+  };
+  $('#aesDec').onclick=async()=>{
+    const err=$('#aesErr');err.textContent='';
+    try{
+      if(!$('#aesPass').value)throw new Error('パスワードを入力してください');
+      const packed=b64dec($('#aesIn').value.trim());
+      if(packed.length<29)throw new Error('暗号文の形式が正しくありません');
+      const salt=packed.slice(0,16),iv=packed.slice(16,28),cipher=packed.slice(28);
+      const key=await deriveKey($('#aesPass').value,salt);
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+      $('#aesOut').value=new TextDecoder().decode(plain);
+      devGa('aes');
+    }catch(e){$('#aesOut').value='';err.textContent='復号に失敗しました（パスワードまたは暗号文を確認してください）';}
+  };
+})();
+
+/* gitignore生成 */
+(function(){
+  const TEMPLATES={
+    'Node.js':['node_modules/','npm-debug.log*','yarn-error.log*','.env','.env.local','dist/','coverage/'],
+    'Python':['__pycache__/','*.py[cod]','.venv/','venv/','.env','*.egg-info/','.pytest_cache/'],
+    'Java':['*.class','target/','build/','.gradle/','*.jar','*.war'],
+    'Go':['*.exe','*.test','*.out','vendor/','go.work'],
+    'Rust':['target/','Cargo.lock','**/*.rs.bk'],
+    'Ruby':['.bundle/','vendor/bundle/','log/','tmp/','*.gem'],
+    'PHP':['vendor/','composer.lock','.env','*.log'],
+    'macOS':['.DS_Store','._*','.Spotlight-V100','.Trashes'],
+    'Windows':['Thumbs.db','Desktop.ini','$RECYCLE.BIN/'],
+    'VS Code':['.vscode/','*.code-workspace'],
+    'JetBrains':['.idea/','*.iml','out/'],
+    '汎用':['.env','*.log','tmp/','temp/','.cache/'],
+  };
+  $('#giChecks').innerHTML=Object.keys(TEMPLATES).map((name,i)=>
+    '<label class="devCheck"><input type="checkbox" data-gi="'+escD(name)+'"'+(i===0?' checked':'')+'>'+escD(name)+'</label>').join('');
+  function run(){
+    const selected=[...document.querySelectorAll('[data-gi]:checked')].map(cb=>cb.dataset.gi);
+    const seen=new Set();const lines=[];
+    for(const name of selected){
+      lines.push('# '+name);
+      for(const pattern of TEMPLATES[name]){
+        if(!seen.has(pattern)){seen.add(pattern);lines.push(pattern);}
+      }
+      lines.push('');
+    }
+    $('#giOut').value=lines.join('\n').trim();
+    if(selected.length)devGa('gitignore');
+  }
+  $('#giGo').onclick=run;
+  document.querySelectorAll('[data-gi]').forEach(cb=>cb.addEventListener('change',run));
+  run();
+})();
+
+/* HTTPステータスコード一覧 */
+(function(){
+  const CODES=[
+    [100,'Continue','リクエストの継続が可能'],[101,'Switching Protocols','プロトコルの切り替え'],
+    [200,'OK','リクエスト成功'],[201,'Created','リソースを作成した'],[202,'Accepted','リクエストを受理した（未完了）'],
+    [204,'No Content','成功したが返す本文がない'],[206,'Partial Content','部分的なコンテンツを返した'],
+    [301,'Moved Permanently','恒久的なリダイレクト'],[302,'Found','一時的なリダイレクト'],
+    [304,'Not Modified','変更なし（キャッシュ利用可）'],[307,'Temporary Redirect','一時リダイレクト（メソッド維持）'],
+    [308,'Permanent Redirect','恒久リダイレクト（メソッド維持）'],
+    [400,'Bad Request','リクエストが不正'],[401,'Unauthorized','認証が必要'],[403,'Forbidden','アクセス禁止'],
+    [404,'Not Found','リソースが見つからない'],[405,'Method Not Allowed','許可されていないメソッド'],
+    [408,'Request Timeout','リクエストがタイムアウト'],[409,'Conflict','競合が発生した'],
+    [410,'Gone','リソースが恒久的に削除された'],[413,'Payload Too Large','リクエストが大きすぎる'],
+    [415,'Unsupported Media Type','対応していないメディアタイプ'],[422,'Unprocessable Content','内容を処理できない'],
+    [429,'Too Many Requests','リクエストが多すぎる（レート制限）'],
+    [500,'Internal Server Error','サーバー内部エラー'],[501,'Not Implemented','未実装の機能'],
+    [502,'Bad Gateway','ゲートウェイが不正な応答を受けた'],[503,'Service Unavailable','サービス利用不可（過負荷・メンテナンス）'],
+    [504,'Gateway Timeout','ゲートウェイがタイムアウト'],
+  ];
+  function render(){
+    const q=$('#hsQuery').value.trim().toLowerCase();
+    const hits=CODES.filter(([code,name,desc])=>!q||String(code).includes(q)||name.toLowerCase().includes(q)||desc.includes(q));
+    $('#hsResults').innerHTML=hits.length?hits.map(([code,name,desc])=>{
+      const color=code<300?'var(--ok)':code<400?'var(--blue)':code<500?'#d97706':'var(--err)';
+      return '<div class="fileRow"><span class="name" style="color:'+color+';min-width:52px">'+code+'</span><span class="name">'+escD(name)+'</span><span class="sub">'+escD(desc)+'</span></div>';
+    }).join(''):'<p class="status">該当するコードがありません。</p>';
+  }
+  $('#hsQuery').addEventListener('input',render);
+  render();
 })();
 </script>
 <script src="../assets/cp-ui.js"></script>

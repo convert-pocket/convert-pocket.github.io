@@ -339,6 +339,9 @@ const PAGES=[
   {slug:'password-strength',kind:'special',tool:'pwstrength',cat:'tool',title:'パスワード強度チェッカー（解読時間の推定）',h1:'パスワード強度チェッカー',
    desc:'パスワードの強さ（エントロピー）を評価し、総当たり攻撃での推定解読時間と改善アドバイスを表示。入力内容は送信されず、ブラウザの中だけで判定します。無料・登録不要。',
    lead:'パスワードを入力すると、強さのスコアと「総当たりで解読されるまでの推定時間」を表示します。入力内容は送信されず、このページの中だけで判定されます。'},
+  {slug:'favicon-maker',kind:'special',tool:'favicon',cat:'tool',title:'ファビコン生成（ico・PNG一式ZIP）',h1:'ファビコン生成ツール',
+   desc:'ロゴ画像1枚からfavicon.ico（16/32/48px入り）・PNG各サイズ・apple-touch-icon・site.webmanifestを一括生成してZIPダウンロード。HTMLタグも出力。アップロード不要、無料・登録不要。',
+   lead:'ロゴやアイコンの画像を選ぶと、Webサイトに必要なファビコン一式（ico・PNG各サイズ・apple-touch-icon・manifest）をZIPにまとめて生成します。画像はサーバーに送られません。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -465,6 +468,7 @@ function faqs(p){
   if(p.slug==='chart-maker')base.unshift(['データの入力形式は？','1行に「ラベル,数値」の形式で入力してください。カンマの代わりにタブや空白でも区切れます。円グラフでは割合（%）も表示されます。']);
   if(p.slug==='wordcloud')base.unshift(['日本語の文章でも使えますか？','はい。漢字・カタカナ・英単語のまとまりを言葉として数えます。ひらがなの助詞などは除外されるため、名詞中心のクラウドになります。']);
   if(p.slug==='password-strength')base.unshift(['入力したパスワードは送信されますか？','いいえ。判定はすべてブラウザの中で行われ、入力内容がネットワークに送られることはありません。推定解読時間は、文字の種類と長さから計算した総当たり攻撃の目安です。']);
+  if(p.slug==='favicon-maker')base.unshift(['元の画像はどんなものがいいですか？','512×512px以上の正方形PNGがおすすめです。長方形の画像は中央に収まるよう配置されます。背景を透明にしたい場合は透過PNGを使ってください。生成されるZIPにはHTMLに貼るタグの例も入っています。']);
   return base.length>3?[base[0],base[1],base[2]]:base;
 }
 function related(p){
@@ -710,7 +714,7 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 /* 推定出力サイズ（個別ページ共通・自動配線） */
 (function(){
-  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide'];
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide'];
   const slug=(location.pathname.replace(/\\/+$/,'').split('/').pop()||'');
   if(EST_SKIP.includes(slug))return;
   const EST_TARGETS=${JSON.stringify(Object.fromEntries(PAGES.map(p=>[p.slug,p.target||p.tool])))};
@@ -2918,6 +2922,44 @@ convert-pocket.github.io</textarea>
       <ul id="pwAdvice" style="margin:10px 0 0 20px;color:var(--sub);font-size:14.5px"></ul>
     </div>
     <p class="status" id="status">判定はすべてブラウザの中で行われ、入力内容が送信されることはありません。推定解読時間は総当たり攻撃（1秒に100億回試行）を想定した目安です。</p>
+  </div>`;
+  if(p.tool==='favicon')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">ロゴ・アイコン画像をここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。正方形の画像（512×512px以上）がおすすめです。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+    <div id="favPreview" style="display:none;margin-top:20px">
+      <div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;justify-content:center" id="favSizes"></div>
+      <p class="status" id="favMeta" style="text-align:center"></p>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="favBg">背景</label>
+        <select id="favBg">
+          <option value="transparent" selected>透明（元のまま）</option>
+          <option value="#ffffff">白</option>
+          <option value="#2563eb">青</option>
+          <option value="#0f172a">黒に近い紺</option>
+        </select>
+      </div>
+      <div class="field"><label for="favPad">余白</label>
+        <select id="favPad">
+          <option value="0" selected>なし</option>
+          <option value="0.1">10%</option>
+          <option value="0.2">20%（maskable向け）</option>
+        </select>
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.dl}ファビコン一式ZIPをダウンロード</button>
+    </div>
+    <p class="status" id="status">画像を選ぶと、favicon.ico（16/32/48px入り）・PNG各サイズ（16〜512px）・apple-touch-icon・site.webmanifest をZIPにまとめて生成します。</p>
+    <div class="field" style="margin-top:14px"><label for="favHtml">HTMLに貼るタグ</label>
+      <textarea id="favHtml" rows="7" readonly style="width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:13.5px;font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff"></textarea>
+    </div>
+    <div class="ctl">
+      <button class="btn ghost" id="favCopy" type="button">タグをコピー</button>
+    </div>
   </div>`;
   return null;
 }
@@ -6860,6 +6902,113 @@ $('#pwIn').addEventListener('input',()=>{
 $('#pwShow').onchange=e=>{$('#pwIn').type=e.target.checked?'text':'password';};
 render();
 <\/script>`;
+  if(p.tool==='favicon')return `
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
+<script type="module">
+${COMMON_JS}
+let srcImg=null,srcName='';
+const SIZES=[16,32,48,180,192,512];
+const HTML_SNIPPET=[
+  '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+  '<link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">',
+  '<link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16">',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">',
+  '<link rel="manifest" href="/site.webmanifest">',
+].join('\\n');
+$('#favHtml').value=HTML_SNIPPET;
+$('#favCopy').onclick=()=>copyText($('#favHtml').value,'タグをコピーしました');
+function drawIcon(size){
+  const c=document.createElement('canvas');c.width=size;c.height=size;
+  const ctx=c.getContext('2d');
+  const bg=$('#favBg').value;
+  if(bg!=='transparent'){ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);}
+  const pad=size*parseFloat($('#favPad').value);
+  const inner=size-pad*2;
+  const scale=Math.min(inner/srcImg.naturalWidth,inner/srcImg.naturalHeight);
+  const w=srcImg.naturalWidth*scale,h=srcImg.naturalHeight*scale;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(srcImg,(size-w)/2,(size-h)/2,w,h);
+  return c;
+}
+const canvasBlob=c=>new Promise(res=>c.toBlob(res,'image/png'));
+function renderPreview(){
+  if(!srcImg)return;
+  $('#favPreview').style.display='block';
+  $('#favSizes').innerHTML=[16,32,48,96].map(s=>{
+    const url=drawIcon(s).toDataURL('image/png');
+    return '<figure style="text-align:center;margin:0"><img src="'+url+'" width="'+Math.max(s,32)+'" height="'+Math.max(s,32)+'" alt="" style="image-rendering:auto;border:1px solid var(--line);border-radius:6px;background:repeating-conic-gradient(#f1f5f9 0% 25%,#fff 0% 50%) 0 0/12px 12px"><figcaption class="sub" style="font-size:12px;color:var(--sub);font-weight:700">'+s+'×'+s+'</figcaption></figure>';
+  }).join('');
+  $('#favMeta').textContent=srcName+' ・ '+srcImg.naturalWidth+'×'+srcImg.naturalHeight+'px';
+  $('#go').disabled=false;
+  setStatus('生成するサイズ: favicon.ico（16/32/48）・PNG 16/32/48/180/192/512・apple-touch-icon（180）・site.webmanifest');
+}
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  const f=fs.find(x=>x.type.startsWith('image/'));
+  if(!f){toast('画像ファイルを選んでください');return;}
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{srcImg=img;srcName=f.name;renderPreview();};
+  img.onerror=()=>toast('画像を読み取れませんでした');
+  img.src=url;
+});
+$('#favBg').onchange=renderPreview;
+$('#favPad').onchange=renderPreview;
+async function buildIco(pngBySize){
+  const entries=[16,32,48].map(s=>({size:s,data:new Uint8Array(pngBySize[s])}));
+  const headerSize=6+entries.length*16;
+  let offset=headerSize;
+  const total=headerSize+entries.reduce((a,e)=>a+e.data.length,0);
+  const buf=new ArrayBuffer(total);
+  const view=new DataView(buf);
+  view.setUint16(0,0,true);view.setUint16(2,1,true);view.setUint16(4,entries.length,true);
+  entries.forEach((e,i)=>{
+    const o=6+i*16;
+    view.setUint8(o,e.size>=256?0:e.size);
+    view.setUint8(o+1,e.size>=256?0:e.size);
+    view.setUint8(o+2,0);view.setUint8(o+3,0);
+    view.setUint16(o+4,1,true);view.setUint16(o+6,32,true);
+    view.setUint32(o+8,e.data.length,true);
+    view.setUint32(o+12,offset,true);
+    new Uint8Array(buf,offset,e.data.length).set(e.data);
+    offset+=e.data.length;
+  });
+  return new Blob([buf],{type:'image/x-icon'});
+}
+$('#go').onclick=async()=>{
+  if(!srcImg)return;
+  const btn=$('#go');btn.disabled=true;
+  try{
+    setStatus('ファビコンを生成中…');
+    const zip=new JSZip();
+    const pngBySize={};
+    for(const s of SIZES){
+      const blob=await canvasBlob(drawIcon(s));
+      pngBySize[s]=await blob.arrayBuffer();
+      zip.file('favicon-'+s+'x'+s+'.png',blob);
+    }
+    zip.file('apple-touch-icon.png',new Blob([pngBySize[180]],{type:'image/png'}));
+    zip.file('android-chrome-192x192.png',new Blob([pngBySize[192]],{type:'image/png'}));
+    zip.file('android-chrome-512x512.png',new Blob([pngBySize[512]],{type:'image/png'}));
+    zip.file('favicon.ico',await buildIco(pngBySize));
+    zip.file('site.webmanifest',JSON.stringify({
+      name:'',short_name:'',
+      icons:[
+        {src:'/android-chrome-192x192.png',sizes:'192x192',type:'image/png'},
+        {src:'/android-chrome-512x512.png',sizes:'512x512',type:'image/png'},
+      ],
+      theme_color:'#ffffff',background_color:'#ffffff',display:'standalone',
+    },null,2));
+    zip.file('README.txt','生成ファイル一覧\\n- favicon.ico（16/32/48px入り）\\n- favicon-16x16.png / favicon-32x32.png / favicon-48x48.png\\n- apple-touch-icon.png（180x180）\\n- android-chrome-192x192.png / android-chrome-512x512.png\\n- site.webmanifest（nameとshort_nameを編集してください）\\n\\nHTMLタグ:\\n'+HTML_SNIPPET+'\\n');
+    download(await zip.generateAsync({type:'blob'}),'favicon-set.zip');
+    setStatus('ファビコン一式ZIPを生成しました。site.webmanifestのnameを編集して使ってください。');
+    if(window.gtag)gtag('event','conversion',{conversion_pair:'image>favicon'});
+  }catch(e){
+    setStatus('エラー: '+(e.message||'生成に失敗しました'));
+    toast(e.message||'生成に失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
   return pairScript(p);
 }
 
@@ -6910,7 +7059,7 @@ gtag('js',new Date());gtag('config','${GA}');
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
   <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-boomerang/">ブーメラン動画</a><a href="../video-gif-quality/">動画→GIF高画質</a><a href="../video-fade/">動画フェード</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a><a href="../video-snapshot/">動画スクリーンショット</a><a href="../video-rotate-meta/">動画メタデータ編集</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../image-sharpen/">画像シャープ・鮮明化</a><a href="../image-duotone/">デュオトーン</a><a href="../image-pixel/">ドット絵化</a><a href="../image-ascii/">アスキーアート変換</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a><a href="../image-rotate-free/">画像自由回転</a><a href="../image-flip/">画像反転</a><a href="../image-grayscale-part/">部分カラー</a><a href="../image-tone/">トーンカーブ・ガンマ</a><a href="../image-blur-face/">手動ぼかし・モザイク</a><a href="../image-annotate/">画像注釈</a><a href="../image-sns-size/">SNSサイズ一括リサイズ</a><a href="../image-oil/">油絵・水彩風フィルター</a><a href="../image-glitch/">グリッチ加工</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../audio-eq/">イコライザー</a><a href="../audio-reverb/">リバーブ・エコー</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a><a href="../audio-speed-pitch/">速度＋ピッチ変更</a><a href="../audio-channel/">モノラル⇔ステレオ</a><a href="../audio-loop/">音声ループ作成</a><a href="../audio-spectrogram/">スペクトログラム生成</a><a href="../audio-8d/">8Dオーディオ風</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../pdf-booklet/">PDF小冊子面付け</a><a href="../pdf-crop/">PDF余白カット</a><a href="../zip-creator/">ZIP作成</a>
-<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a><a href="../pdf-images/">PDF内画像抽出</a><a href="../pdf-blank/">PDF白紙追加・空白削除</a><a href="../barcode-maker/">バーコード作成</a><a href="../calendar-maker/">カレンダー作成</a><a href="../name-card/">名刺メーカー</a><a href="../pdf-compare/">PDF比較</a><a href="../pdf-attach/">PDFファイル添付</a><a href="../pdf-redact/">PDF黒塗り</a><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../lottery/">抽選・ルーレット</a><a href="../timer-tools/">タイマー</a><a href="../chart-maker/">グラフ作成</a><a href="../wordcloud/">ワードクラウド</a><a href="../password-strength/">パスワード強度チェック</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a><a href="../pdf-images/">PDF内画像抽出</a><a href="../pdf-blank/">PDF白紙追加・空白削除</a><a href="../barcode-maker/">バーコード作成</a><a href="../calendar-maker/">カレンダー作成</a><a href="../name-card/">名刺メーカー</a><a href="../pdf-compare/">PDF比較</a><a href="../pdf-attach/">PDFファイル添付</a><a href="../pdf-redact/">PDF黒塗り</a><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../lottery/">抽選・ルーレット</a><a href="../timer-tools/">タイマー</a><a href="../chart-maker/">グラフ作成</a><a href="../wordcloud/">ワードクラウド</a><a href="../password-strength/">パスワード強度チェック</a><a href="../favicon-maker/">ファビコン生成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
