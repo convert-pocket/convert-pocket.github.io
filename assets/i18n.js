@@ -46,14 +46,96 @@
     '変換ポケット トップ（全変換）':'Convert Pocket home (all conversions)',
     '複数ファイルもまとめてOK。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません':'Multiple files OK. You can also paste with Ctrl+V. Files are never uploaded.',
     'ファイルを選んで「変換する」を押してください。':'Select files and press “Convert”.',
-    '当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは':'This site uses cookies for Google Analytics. Your file contents are never sent. See our',
-    'をご覧ください。':'for details.',
+    '当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは':'This site uses cookies for Google Analytics. Your file contents are never sent. See our ',
+    'をご覧ください。':' for details.',
     '画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。':'From image, audio, video and PDF conversion to background removal and noise reduction. Everything runs in your browser — no uploads, full privacy. No limits, no sign-up, commercial use OK.',
     'サポートへのお問い合わせ:':'Support:',
     '最近使った変換':'Recently used',
     'この端末で最近使った変換・ツールです。クリックすると専用ページへ移動します。':'Recently used tools on this device. Click to open the dedicated page.',
     '画像拡大':'Image Upscaler','音声逆再生':'Audio Reverser','動画ループ':'Video Looper','PDFに透かし':'PDF Watermark','画像モザイク':'Image Mosaic','音声分割':'Audio Splitter','PDFに署名':'PDF Sign',
-    '拡大する':'Upscale','逆再生する':'Reverse','ループ動画を作る':'Make loop video','透かしを入れる':'Add watermark'
+    '拡大する':'Upscale','逆再生する':'Reverse','ループ動画を作る':'Make loop video','透かしを入れる':'Add watermark',
+
+    /* ===== 補完（監査指摘対応） ===== */
+    '変換ポケット':'Convert Pocket','カテゴリ':'Categories','スマホ対応':'Works on phones',
+    'ファイル変換、':'File conversion, ','アップロードなし':'no upload','で。':'.',
+    '画像・音声・動画・PDFの変換も、音声のノイズ除去も、あなたのブラウザの中で実行します。ファイルはサーバーに送られないので安全。回数制限もありません。':'Convert images, audio, video and PDF — even remove audio noise — right in your browser. Files are never sent to a server, and there are no limits.',
+    'ファイルサイズの目安: 画像 50MB / 音声 200MB / 動画 500MB / PDF 100MB まで（制限ではなく目安です。大きいほど端末のメモリを使い、処理に時間がかかります）':'Size guide: images up to 50MB / audio 200MB / video 500MB / PDF 100MB (a guideline, not a limit — larger files use more memory and take longer).',
+    '全て同じ変換先にする':'Convert all to','一括適用':'Apply to all',
+    '結果ファイル名の接尾辞':'Result filename suffix','連番を付ける':'Add serial numbers',
+    '複数ファイルは「すべて変換」で順に処理され、結果はZIPでまとめてダウンロードできます。':'Multiple files are processed in order with “Convert all”, and results can be downloaded together as a ZIP.',
+    '形式名や機能名で探せます。例: MP3、背景、圧縮、JSON':'Search by format or feature. e.g. MP3, background, compress, JSON',
+    '変換・ツールを検索（例: mp3、背景透過、圧縮）':'Search conversions & tools (e.g. mp3, background, compress)',
+    '見つかりませんでした。別のキーワードでお試しください。':'No matches. Try another keyword.',
+    '変換履歴':'Conversion history','履歴をクリア':'Clear history',
+    'この端末での変換履歴です（最大50件）。ファイル名を含め、履歴はこの端末の中だけに保存され、送信されません。':'Your conversion history on this device (up to 50 entries). File names are stored only on this device and never sent.',
+    '動画・音声・画像・PDFなど、カテゴリごとに変換とツールをまとめました。クリックすると専用ページへ移動します。':'Conversions and tools grouped by category: video, audio, images, PDF and more. Click to open the dedicated page.',
+    '上のエリアにドラッグ＆ドロップするか、「ファイルを選択」から選びます。複数まとめてOKです。':'Drag & drop into the area above, or use “Select files”. Multiple files OK.',
+    '変換先を選んで変換':'Choose a format and convert',
+    'ファイルごとに変換先の形式を選んで「すべて変換」を押します。動画・音声は初回だけエンジンの読み込みに少し時間がかかります。':'Pick the output format for each file and press “Convert all”. Audio/video may take a moment to load the engine the first time.',
+    '完了したら個別に、またはZIPでまとめてダウンロードできます。':'Download results individually or together as a ZIP.',
+    '大手変換サイトとの違いは、処理の場所です。':'What makes us different: where the processing happens.',
+    'ファイルが外に出ない':'Your files stay put',
+    '変換はすべてあなたの端末の中で行われます。写真や動画がサーバーにアップロードされることはありません。':'All conversion happens on your device. Photos and videos are never uploaded to a server.',
+    '制限なし・無料':'Free, no limits',
+    '1日の回数制限やファイルサイズ制限はありません。アカウント登録も不要です。':'No daily limits, no file-size caps, no account needed.',
+    'どこでも使える':'Works anywhere',
+    'Windows・Mac・スマホのブラウザでそのまま動きます。ソフトのインストールはいりません。':'Runs in your browser on Windows, Mac and phones. Nothing to install.',
+    '動画切り抜き':'Video Crop','画像比較':'Image Compare','画像に文字入れ':'Add Text to Image',
+    '画像フィルター':'Image Filters','画像に透かし':'Image Watermark','角丸・円形切り抜き':'Rounded / Circle Crop',
+    'GIF圧縮':'GIF Compressor','音量正規化':'Volume Normalizer','音声フェード':'Audio Fade',
+    '音声ピッチ変更':'Pitch Changer','PDF→テキスト':'PDF to Text','画像 → PDF':'Image to PDF',
+    '動画をMP3に変換':'Video to MP3','すべてのツールを見る':'See all tools',
+    'HEICをJPGに変換':'HEIC to JPG','PNGをJPGに変換':'PNG to JPG','JPGをPNGに変換':'JPG to PNG',
+    '画像をPDFに変換':'Image to PDF','PDFをPNGに変換':'PDF to PNG','MOVをMP4に変換':'MOV to MP4',
+    '© 2026 変換ポケット':'© 2026 Convert Pocket','バージョン: v1.1.0':'Version: v1.1.0',
+    'ショートカットキー':'Keyboard shortcuts','変換を開始':'Start conversion',
+    'クリップボードのファイルを貼り付け':'Paste files from clipboard',
+    'この一覧を表示 / 閉じる':'Show / hide this list','この一覧を閉じる':'Close this list',
+    'Macでは Ctrl の代わりに Command キーでも使えます。':'On Mac, Command works instead of Ctrl.',
+    '閉じる':'Close',
+    /* 個別ページ主要部 */
+    '背景透過ツール':'Background Remover Tool',
+    '人物や商品写真は「AI切り抜き」、QRコード・ロゴ・イラストは「単色透過」がおすすめです。モードを切り替えて透過PNGにできます。画像はサーバーに送られません。':'Use “AI cutout” for people and product photos, and “Solid-color” for QR codes, logos and illustrations. Images are never sent to a server.',
+    '透過モード':'Transparency mode',
+    'AI切り抜き（写真向け）':'AI cutout (for photos)',
+    '単色透過（QR・ロゴ・イラスト向け）':'Solid-color (for QR, logos, illustrations)',
+    'AIモデル':'AI model','標準（small・速い）':'Standard (small, fast)',
+    '高精度（medium・初回約84MB）':'High accuracy (medium, ~84MB first time)',
+    'くっきりモード（半透明部分を締める）':'Crisp mode (tighten semi-transparent areas)',
+    '許容誤差':'Tolerance',
+    'QRコード・ロゴ・イラストは「単色透過」がおすすめです。くっきりモードは半透明に残った部分を締めますが、細い部分が欠ける場合があります。結果は市松模様の背景でプレビュー表示されます。':'For QR codes, logos and illustrations, “Solid-color” is recommended. Crisp mode tightens semi-transparent leftovers but may clip fine details. Results preview on a checkerboard.',
+    'QRコード作成ツール':'QR Code Generator Tool',
+    'URLやテキストを入れるだけでQRコードが作れます。生成はブラウザの中で行われ、入力内容は送信されません。':'Create a QR code from a URL or text. Generation happens in your browser; your input is never sent.',
+    'URL・テキスト':'URL / Text','連絡先':'Contact','メール':'Email','電話':'Phone','位置情報':'Location',
+    'SSID（ネットワーク名）':'SSID (network name)','パスワード':'Password','暗号化方式':'Encryption',
+    'なし（オープン）':'None (open)','名前':'Name','電話番号':'Phone number','メールアドレス':'Email address',
+    '宛先メールアドレス':'Recipient email','件名':'Subject','本文':'Body','メッセージ':'Message',
+    '緯度':'Latitude','経度':'Longitude','現在地を取得':'Use current location',
+    '位置情報はQRコードの生成にのみ使い、サーバーに送信されません。':'Your location is used only to generate the QR code and is never sent to a server.',
+    '前景色':'Foreground','背景色':'Background','背景':'Background','色を指定':'Use color','透明':'Transparent',
+    'サイズ':'Size','誤り訂正':'Error correction','L（低）':'L (low)','M（標準）':'M (medium)','Q（高）':'Q (high)','H（最高）':'H (highest)',
+    'ロゴ画像（中央）':'Logo image (center)','QRコードを作る':'Create QR code',
+    'PNGダウンロード':'Download PNG','SVGダウンロード':'Download SVG',
+    '変換前後比較ツール':'Before / After Compare Tool',
+    '変換前と変換後の画像を重ねて、スライダーを動かして見比べられます。圧縮の画質確認やフィルターの効き具合チェックに。画像はサーバーに送られません。':'Overlay before/after images and drag the slider to compare. Great for checking compression quality or filter strength. Images are never sent to a server.',
+    '変換前の画像をドロップ':'Drop the “before” image','変換後の画像をドロップ':'Drop the “after” image',
+    '1枚目（左側に表示）。Ctrl+Vで貼り付けもできます':'First image (shown on the left). Paste with Ctrl+V works too.',
+    '2枚目（右側に表示）':'Second image (shown on the right)',
+    '変換前':'Before','変換後':'After','比較スライダー':'Comparison slider','前後を入れ替え':'Swap before/after',
+    '変換前と変換後の画像をそれぞれ選んでください。スライダーや画像上のドラッグで境界を動かせます。':'Select both images, then drag the slider (or the image) to move the boundary.',
+    'ビットレート':'Bitrate','128kbps（軽量）':'128kbps (light)','192kbps（標準）':'192kbps (standard)','320kbps（高音質）':'320kbps (high quality)',
+    /* dev-toolsタブ名 */
+    'JSON整形':'JSON Formatter','Base64（テキスト）':'Base64 (text)','画像Base64':'Image Base64',
+    'URLエンコード':'URL Encode','ハッシュ生成':'Hash Generator','UUID生成':'UUID Generator',
+    '文字数カウント':'Character Counter','パスワード生成':'Password Generator',
+    'カラーコード変換':'Color Code Converter','正規表現テスター':'Regex Tester',
+    'UNIXタイムスタンプ':'UNIX Timestamp','Markdownプレビュー':'Markdown Preview',
+    'ダミーテキスト生成':'Dummy Text Generator','単位変換':'Unit Converter',
+    '画像カラーピッカー':'Image Color Picker','テキスト差分比較':'Text Diff',
+    'モールス信号変換':'Morse Code','ローマ字変換':'Romaji Converter',
+    '入力内容は送信なし':'Input never sent','無料・登録不要':'Free · No sign-up',
+    '無料ファイル変換':'Free file converter','無料・':'Free · ','切り抜き':'cutout','音声抽出':'audio extraction','をMP3に変換':' to MP3','をJPGに変換':' to JPG','をPNGに変換':' to PNG','をPDFに変換':' to PDF','に変換':' conversion','ノイズ除去':'Noise Remover','アップロード不要':'No upload','コピー':'Copy','結果':'Result','整形する':'Format','結果をコピー':'Copy result',
+    'エンコード':'Encode','デコード':'Decode',
   };
   var originals=new WeakMap();
   function translateNode(node,lang){
@@ -61,10 +143,23 @@
     if(orig===undefined){orig=node.nodeValue;originals.set(node,orig);}
     if(lang==='ja'){node.nodeValue=orig;return;}
     var trimmed=orig.trim();
-    if(DICT[trimmed])node.nodeValue=orig.replace(trimmed,DICT[trimmed]);
+    if(DICT[trimmed]){node.nodeValue=orig.replace(trimmed,DICT[trimmed]);return;}
+    var m;
+    if(m=trimmed.match(/^(.+) ファイルをここにドロップ$/))node.nodeValue=orig.replace(trimmed,'Drop a '+m[1]+' file here');
+    else if(m=trimmed.match(/^(.+) ファイルをドロップするだけで変換できます。処理はあなたのブラウザの中で行われ、ファイルが送信されることはありません。$/))
+      node.nodeValue=orig.replace(trimmed,'Just drop a '+m[1]+' file to convert. Processing happens in your browser; files are never sent.');
   }
+  var origTitle=document.title;
   function apply(lang){
     document.documentElement.lang=lang;
+    if(lang==='en'){
+      var t=origTitle;
+      Object.keys(DICT).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+        if(k.length>=3&&t.indexOf(k)>=0)t=t.split(k).join(DICT[k]);
+      });
+      document.title=t.replace(' - 無料・アップロード不要 | ',' - Free, no upload | ')
+                      .replace(' - 無料・ブラウザ内処理 | ',' - Free, in-browser | ');
+    }else document.title=origTitle;
     var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
       acceptNode:function(n){
         var p=n.parentElement;

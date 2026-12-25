@@ -727,8 +727,65 @@ async function extractZip(job){
 /* ===== 背景透過 (@imgly/background-removal) =====
    @imgly/background-removal: IMG.LY (AGPL-3.0) https://github.com/imgly/background-removal-js
    モデル(ISNet)は staticimgly.com から配信され、推論はブラウザ内(ONNX Runtime Web)で実行される */
+/* 単色透過: 四隅の色を背景色として検出し、近似色を透明化する（QR・ロゴ・イラスト向け）。
+   距離に応じてアルファをなだらかにし、縁のアンチエイリアス色は背景色の混ざりを除去する */
+async function bgSolidBlob(job){
+  const bmp=await loadBitmap(job.file);
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(bmp,0,0,w,h);
+  const img=ctx.getImageData(0,0,w,h),d=img.data;
+  // 四隅のパッチから背景色を検出（チャンネルごとの中央値で外れ値に強く）
+  const s=Math.max(1,Math.min(6,w,h)),samples=[[],[],[]];
+  for(const [ox,oy] of [[0,0],[w-s,0],[0,h-s],[w-s,h-s]])
+    for(let y=oy;y<oy+s;y++)for(let x=ox;x<ox+s;x++){
+      const i=(y*w+x)*4;
+      if(d[i+3]>200)for(let ch=0;ch<3;ch++)samples[ch].push(d[i+ch]);
+    }
+  const median=a=>{a.sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:255};
+  const bg=[median(samples[0]),median(samples[1]),median(samples[2])];
+  const tol=Math.max(0,Math.min(160,Number(job.bgTolerance)||32));
+  const feather=48; // 許容誤差からこの距離までなだらかに不透明へ
+  for(let i=0;i<d.length;i+=4){
+    const a0=d[i+3]/255;
+    if(a0===0)continue;
+    const dr=d[i]-bg[0],dg=d[i+1]-bg[1],db=d[i+2]-bg[2];
+    const dist=Math.sqrt(dr*dr+dg*dg+db*db);
+    let a=Math.max(0,Math.min(1,(dist-tol)/feather));
+    a=a*a*(3-2*a); // smoothstepで縁を自然に
+    if(a>0&&a<1){
+      // 背景色とのブレンドを除去して元の前景色に戻す（縁の色にじみ防止）
+      for(let ch=0;ch<3;ch++)d[i+ch]=Math.max(0,Math.min(255,(d[i+ch]-(1-a)*bg[ch])/a));
+    }
+    d[i+3]=Math.round(255*a*a0);
+  }
+  ctx.putImageData(img,0,0);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+/* くっきりモード: AIの柔らかいアルファをSカーブで締める（半透明ゴースト除去）。
+   64以下は完全透明、192以上は完全不透明。細い部分が欠ける場合がある */
+async function bgSharpBlob(blob){
+  const bmp=await createImageBitmap(blob);
+  const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(bmp,0,0);
+  const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
+  for(let i=3;i<d.length;i+=4){
+    const a=d[i];
+    if(a<=64)d[i]=0;
+    else if(a>=192)d[i]=255;
+    else{const t=(a-64)/128;d[i]=Math.round(255*t*t*(3-2*t))}
+  }
+  ctx.putImageData(img,0,0);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
 async function convertBgRemove(job){
-  statusMsg('背景透過モデルを読み込んでいます（初回のみ、数十MB）…');
+  if(job.bgMode==='solid'){
+    const out=await bgSolidBlob(job);
+    return[{blob:out,name:baseOf(job.file.name)+'_transparent.png'}];
+  }
+  statusMsg('背景透過モデルを読み込んでいます（初回のみ、'+(job.bgModel==='medium'?'約84MB':'数十MB')+'）…');
   const {removeBackground}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
   // HEIC等はPNGに直してから渡す
   let blob=job.file;
@@ -739,13 +796,14 @@ async function convertBgRemove(job){
     blob=await new Promise(r=>c.toBlob(r,'image/png'));
   }
   const out=await removeBackground(blob,{
-    model:'small',
+    model:job.bgModel==='medium'?'medium':'small',
     output:{format:'image/png'},
     progress:(key,current,total)=>{
       if(total>0){job.progress=Math.min(0.95,current/total);notifyProgress(job)}
     },
   });
-  return[{blob:out,name:baseOf(job.file.name)+'_transparent.png'}];
+  const finalOut=job.bgSharp?await bgSharpBlob(out):out;
+  return[{blob:finalOut,name:baseOf(job.file.name)+'_transparent.png'}];
 }
 
 /* ===== OCR 文字起こし (Tesseract.js) =====
@@ -789,7 +847,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='ocr')return convertOcr(job);

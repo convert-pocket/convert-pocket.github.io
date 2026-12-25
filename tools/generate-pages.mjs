@@ -30,8 +30,8 @@ const PAGES=[
    desc:'URLやテキストからQRコードを無料で作成してPNGダウンロード。日本語対応、入力内容は送信されません。登録不要。',
    lead:'URLやテキストを入れるだけでQRコードが作れます。生成はブラウザの中で行われ、入力内容は送信されません。'},
   {slug:'background-removal',kind:'special',tool:'pair',cat:'image',from:['png','jpg','jpeg','webp','heic','heif'],target:'bgremove',title:'背景透過（切り抜き）',h1:'背景透過ツール',
-   desc:'AIが人物や物体を切り抜いて背景を透明にしたPNGを出力。アップロード不要、ブラウザ内処理、無料・登録不要。',
-   lead:'人物や商品写真の背景をAIで切り抜いて、透過PNGにします。画像はサーバーに送られません。'},
+   desc:'AI切り抜き（写真向け）と単色透過（QR・ロゴ・イラスト向け）を切り替えて背景を透明にしたPNGを出力。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'人物や商品写真は「AI切り抜き」、QRコード・ロゴ・イラストは「単色透過」がおすすめです。モードを切り替えて透過PNGにできます。画像はサーバーに送られません。'},
   {slug:'ocr',kind:'special',tool:'pair',cat:'image',from:['png','jpg','jpeg','webp','heic','heif','bmp'],target:'ocr',title:'OCR（画像から文字起こし）',h1:'OCR文字起こしツール',
    desc:'画像の中の文字を読み取ってテキスト（TXT）に変換。日本語・英語対応、アップロード不要、無料・登録不要。',
    lead:'スクリーンショットや書類写真から文字を読み取ってTXTファイルにします。日本語と英語に対応しています。'},
@@ -137,6 +137,9 @@ const PAGES=[
   {slug:'pdf-sign',kind:'special',tool:'pdfsign',cat:'pdf',title:'PDFに署名・手書き文字入れ',h1:'PDF署名ツール',
    desc:'手書き署名を描いてPDFの最終ページに貼り付け。位置（左下・中央・右下）と大きさ選択可。アップロード不要、ブラウザ内処理、無料・登録不要。',
    lead:'下の枠に署名や手書き文字を描くと、PDFの最終ページに貼り付けられます。マウスでも指（タッチ）でも書けます。PDFはサーバーに送られません。'},
+  {slug:'image-compare',kind:'special',tool:'compare',cat:'image',title:'変換前後比較（画像スライダー）',h1:'変換前後比較ツール',
+   desc:'2枚の画像を重ねてスライダーで変換前後を比較。圧縮・フィルター・背景透過の結果確認に。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'変換前と変換後の画像を重ねて、スライダーを動かして見比べられます。圧縮の画質確認やフィルターの効き具合チェックに。画像はサーバーに送られません。'},
   // --- 画像ペア ---
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
@@ -185,7 +188,7 @@ function faqs(p){
   if(p.slug==='video-to-frames')base.unshift(['対応形式は？','ブラウザで再生できるMP4・WebM・MOVに対応しています。MKVなどは先にMP4へ変換してください。長尺動画では最大300枚に自動調整されます。']);
   if(p.slug==='pdf-merge')base.unshift(['順番は変えられますか？','はい。追加したPDFは上下ボタンで並び替えでき、その順番で結合されます。']);
   if(p.slug==='qr-code')base.unshift(['入力内容は送信されますか？','いいえ。QRコードの生成もブラウザの中で行われ、入力したURLやテキストがサーバーに送られることはありません。日本語にも対応しています。']);
-  if(p.slug==='background-removal')base.unshift(['どんな画像に向いていますか？','人物や商品など、主役がはっきりした写真が得意です。AIモデル（初回のみ数十MB）をブラウザに読み込んで処理します。']);
+  if(p.slug==='background-removal')base.unshift(['AI切り抜きと単色透過、どちらを選べばいいですか？','人物・商品などの写真は「AI切り抜き（写真向け）」が得意です。QRコード・ロゴ・イラストのように背景が単色の画像は「単色透過（QR・ロゴ・イラスト向け）」がおすすめです。四隅の色を背景として検出し、近似色を透明化します。AI切り抜きではQRの黒い部分まで半透明になることがあります。']);
   if(p.slug==='video-trimmer'||p.slug==='audio-trimmer')base.unshift(['秒の指定方法は？','開始秒と終了秒を数字で入力してください（小数も可）。例: 5秒から12.5秒までなら開始5・終了12.5です。']);
   if(p.slug==='pdf-extract')base.unshift(['ページの指定方法は？','「1-3,5」のように、範囲とカンマ区切りで指定できます。存在しないページ番号は自動で除かれます。']);
   if(p.slug==='image-blur')base.unshift(['ぼかしの強さは変えられますか？','画像サイズに応じて自動で強いぼかしがかかります。顔や文字が判読できない程度の強さです。']);
@@ -218,6 +221,7 @@ function faqs(p){
   if(p.slug==='image-mosaic')base.unshift(['モザイクとぼかしの違いは？','モザイクは四角いブロック状に粗くし、ぼかしはなめらかにぼやかします。どちらも粗さを3段階で選べます。顔や個人情報を隠す用途には、粗めの設定がおすすめです。']);
   if(p.slug==='audio-split')base.unshift(['分割したファイルはどう保存されますか？','「ファイル名_001.mp3」のような連番MP3として出力され、個別ダウンロードのほかZIPでまとめて保存もできます。動画ファイルは音声を抽出して分割します。']);
   if(p.slug==='pdf-sign')base.unshift(['署名はどこに入りますか？','PDFの最終ページの下部（左下・中央・右下から選択）に、手書きした署名が画像として貼り付けられます。マウスでも指でも書けます。']);
+  if(p.slug==='image-compare')base.unshift(['画像の大きさが違っても比べられますか？','はい。2枚目（変換後）は1枚目（変換前）の表示サイズに合わせて重ねられます。同じ寸法の画像同士だと位置がぴったり合います。']);
   if(p.slug==='noise-removal')base.unshift(['どんな音に効きますか？','エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去することもできます。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -235,7 +239,7 @@ body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif
 a{color:var(--blue);text-decoration:none}
 header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
 .nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:24px;padding:12px 20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap;flex:none}
 .logo svg{width:34px;height:34px}
 .nav nav{display:flex;gap:18px;font-size:14px;font-weight:600}
 .nav nav a{color:var(--ink)}
@@ -279,6 +283,23 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 .iconbtn:hover{background:var(--bg);color:var(--blue)}
 .iconbtn svg{width:18px;height:18px;display:block}
 .results{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.checker{background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px}
+.resultThumb{width:72px;height:72px;object-fit:contain;border:1px solid var(--line);border-radius:10px;flex:none}
+.ctl input[type=range]{width:150px;padding:0;border:0}
+.ctl .checkField{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:var(--sub);padding-bottom:11px}
+.ctl .checkField input{width:auto}
+.qrPreview canvas.checker{background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px}
+.cmpDrops{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.cmpDrops{grid-template-columns:1fr}}
+.cmpStage{position:relative;margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px;touch-action:none;user-select:none}
+.cmpStage img{display:block;width:100%;height:auto;pointer-events:none}
+.cmpStage .cmpAfter{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.cmpLine{position:absolute;top:0;bottom:0;width:3px;background:var(--blue);transform:translateX(-50%);pointer-events:none}
+.cmpHandle{position:absolute;top:50%;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+.cmpHandle svg{width:20px;height:20px}
+.cmpTag{position:absolute;top:10px;background:rgba(15,23,42,.72);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;pointer-events:none}
+html[data-theme="dark"] .cmpStage{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/16px 16px}
+html[data-theme="dark"] .checker,html[data-theme="dark"] .qrPreview canvas.checker{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/16px 16px}
 section{padding:48px 0 4px}
 section h2{font-size:25px;text-align:center}
 section .lead{text-align:center;color:var(--sub);margin:8px auto 26px;max-width:640px}
@@ -353,8 +374,8 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .mega a small{display:block;color:var(--sub);font-size:11.5px;font-weight:500}
 @media(max-width:760px){.mega{position:fixed;left:10px;right:10px;top:62px;width:auto;transform:translateY(8px);grid-template-columns:1fr 1fr;max-height:78vh;overflow:auto;padding:18px}
 .allTools.open .mega{transform:translateY(0)}
-.badge-free{display:none}.nav{gap:14px}}
-@media(max-width:640px){.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
+.badge-free{display:none}#langToggle{padding:4px 9px!important;font-size:12px!important}.pair .fmt{white-space:normal}.nav{gap:14px}}
+@media(max-width:640px){.logo{font-size:14.5px;gap:5px}.logo svg{width:24px;height:24px}.nav{gap:7px;padding:10px 10px}.allTools>button{font-size:13px;padding:6px 8px;white-space:nowrap}.badge-free{display:none}.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
 
 /* ===== ダークモード ===== */
 html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
@@ -421,6 +442,22 @@ function pairBody(p){
     </div>
     <div class="fileList" id="fileList"></div>
     <div class="ctl">
+      ${p.target==='bgremove'?`<div class="field"><label for="bgMode">透過モード</label>
+        <select id="bgMode">
+          <option value="ai" selected>AI切り抜き（写真向け）</option>
+          <option value="solid">単色透過（QR・ロゴ・イラスト向け）</option>
+        </select>
+      </div>
+      <div class="field" id="bgModelField"><label for="bgModel">AIモデル</label>
+        <select id="bgModel">
+          <option value="small" selected>標準（small・速い）</option>
+          <option value="medium">高精度（medium・初回約84MB）</option>
+        </select>
+      </div>
+      <label class="checkField" id="bgSharpField"><input type="checkbox" id="bgSharp" checked>くっきりモード（半透明部分を締める）</label>
+      <div class="field" id="bgTolField" style="display:none"><label for="bgTolerance">許容誤差 <span id="bgTolVal">32</span></label>
+        <input type="range" id="bgTolerance" min="0" max="120" step="1" value="32">
+      </div>`:''}
       ${['mp3','m4a','ogg','denoise'].includes(p.target)?`<div class="field"><label for="bitrate">ビットレート</label>
         <select id="bitrate">
           <option value="128">128kbps（軽量）</option>
@@ -432,6 +469,7 @@ function pairBody(p){
       <button class="btn ghost" id="zipAll" type="button" disabled>${ICONS.dl}ZIPでまとめてダウンロード</button>
     </div>
     <p class="status" id="status">ファイルを選んで「変換する」を押してください。</p>
+    ${p.target==='bgremove'?'<p class="status">QRコード・ロゴ・イラストは「単色透過」がおすすめです。くっきりモードは半透明に残った部分を締めますが、細い部分が欠ける場合があります。結果は市松模様の背景でプレビュー表示されます。</p>':''}
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div class="results" id="results"></div>
   </div>`;
@@ -446,6 +484,16 @@ import {convertFile} from '../assets/engine.js';
 ${COMMON_JS}
 const FROM=${JSON.stringify(p.from)},TARGET=${JSON.stringify(p.target)};
 let files=[],results=[];
+if(document.querySelector('#bgMode')){
+  const syncBgMode=()=>{
+    const solid=document.querySelector('#bgMode').value==='solid';
+    document.querySelector('#bgTolField').style.display=solid?'':'none';
+    document.querySelector('#bgModelField').style.display=solid?'none':'';
+    document.querySelector('#bgSharpField').style.display=solid?'none':'';
+  };
+  document.querySelector('#bgMode').onchange=syncBgMode;syncBgMode();
+  document.querySelector('#bgTolerance').oninput=e=>{document.querySelector('#bgTolVal').textContent=e.target.value};
+}
 wireDrop($('#drop'),$('#fileInput'),fs=>{
   for(const f of fs){
     const ext=(f.name.split('.').pop()||'').toLowerCase();
@@ -470,11 +518,15 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         onProgress:p=>setProgress((i+p)/files.length),
         onStatus:m=>setStatus(m),
         bitrate:document.querySelector('#bitrate')?document.querySelector('#bitrate').value:undefined,
+        bgMode:document.querySelector('#bgMode')?document.querySelector('#bgMode').value:undefined,
+        bgTolerance:document.querySelector('#bgTolerance')?document.querySelector('#bgTolerance').value:undefined,
+        bgSharp:document.querySelector('#bgSharp')?document.querySelector('#bgSharp').checked:undefined,
+        bgModel:document.querySelector('#bgModel')?document.querySelector('#bgModel').value:undefined,
       });
       for(const r of out){
         results.push(r);
         const row=document.createElement('div');row.className='fileRow';
-        row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+        row.innerHTML=(TARGET==='bgremove'?'<img class="resultThumb checker" alt="透過結果プレビュー" src="'+URL.createObjectURL(r.blob)+'">':'')+'<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
         row.appendChild(b);$('#results').appendChild(row);
@@ -776,10 +828,15 @@ function specialBody(p){
           <input type="text" id="geoLat" placeholder="35.681236">
           <label for="geoLng">経度</label>
           <input type="text" id="geoLng" placeholder="139.767125">
+          <button class="btn ghost" id="geoGet" type="button" style="margin-top:14px;padding:10px 20px;font-size:14.5px">現在地を取得</button>
+          <p class="status" id="geoStatus" style="margin-top:8px">位置情報はQRコードの生成にのみ使い、サーバーに送信されません。</p>
         </div>
         <div class="qrCustom">
           <div class="field"><label for="qrFg">前景色</label><input type="color" id="qrFg" value="#000000"></div>
           <div class="field"><label for="qrBg">背景色</label><input type="color" id="qrBg" value="#ffffff"></div>
+          <div class="field"><label for="qrBgTransparent">背景</label>
+            <select id="qrBgTransparent"><option value="" selected>色を指定</option><option value="transparent">透明</option></select>
+          </div>
           <div class="field"><label for="qrSize">サイズ</label>
             <select id="qrSize"><option value="256">256px</option><option value="512" selected>512px</option><option value="1024">1024px</option></select>
           </div>
@@ -788,7 +845,7 @@ function specialBody(p){
           </div>
           <div class="field"><label for="qrLogo">ロゴ画像（中央）</label><input type="file" id="qrLogo" accept="image/*"></div>
         </div>
-        <p class="status">ロゴを埋め込む場合は、読み取り精度のため誤り訂正レベルHがおすすめです。</p>
+        <p class="status">ロゴを埋め込む場合は、読み取り精度のため誤り訂正レベルHがおすすめです。背景を透明にすると、貼り付け先の色によっては読み取れない場合があります。</p>
         <div class="ctl">
           <button class="btn" id="qrMake" type="button">${ICONS.conv}QRコードを作る</button>
           <button class="btn ghost" id="qrDl" type="button" disabled>${ICONS.dl}PNGダウンロード</button>
@@ -1164,6 +1221,38 @@ function specialBody(p){
 }
 
 function specialBodyNew(p){
+  if(p.tool==='compare')return `
+  <div class="toolBox">
+    <div class="cmpDrops">
+      <div class="drop" id="dropBefore">${ICONS.upload}
+        <h2 id="beforeTitle">変換前の画像をドロップ</h2>
+        <p>1枚目（左側に表示）。Ctrl+Vで貼り付けもできます</p>
+        <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+        <input type="file" id="beforeInput" accept="image/*" hidden>
+      </div>
+      <div class="drop" id="dropAfter">${ICONS.upload}
+        <h2 id="afterTitle">変換後の画像をドロップ</h2>
+        <p>2枚目（右側に表示）</p>
+        <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+        <input type="file" id="afterInput" accept="image/*" hidden>
+      </div>
+    </div>
+    <div class="cmpStage" id="cmpStage" style="display:none">
+      <img id="cmpBefore" alt="変換前の画像">
+      <img id="cmpAfter" class="cmpAfter" alt="変換後の画像">
+      <span class="cmpTag" style="left:10px">変換前</span>
+      <span class="cmpTag" style="right:10px">変換後</span>
+      <div class="cmpLine" id="cmpLine"></div>
+      <div class="cmpHandle" id="cmpHandle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+    </div>
+    <div class="ctl">
+      <div class="field" style="flex:1;min-width:220px"><label for="cmpRange">比較スライダー</label>
+        <input type="range" id="cmpRange" min="0" max="100" step="0.1" value="50" style="width:100%">
+      </div>
+      <button class="btn ghost" id="cmpSwap" type="button">前後を入れ替え</button>
+    </div>
+    <p class="status" id="status">変換前と変換後の画像をそれぞれ選んでください。スライダーや画像上のドラッグで境界を動かせます。</p>
+  </div>`;
   if(p.tool==='upscale')return multiImgBody('画像ファイルをここにドロップ',IMG_ACCEPT,`
       <div class="field"><label for="scale">拡大倍率</label>
         <select id="scale">
@@ -1246,6 +1335,62 @@ function specialBodyNew(p){
 }
 function specialScript(p){
   if(p.tool==='pair')return pairScript(p);
+  if(p.tool==='compare')return `
+<script type="module">
+${COMMON_JS}
+let beforeUrl='',afterUrl='';
+function setPos(pct){
+  pct=Math.max(0,Math.min(100,pct));
+  $('#cmpRange').value=pct;
+  $('#cmpAfter').style.clipPath='inset(0 0 0 '+pct+'%)';
+  $('#cmpLine').style.left=pct+'%';
+  $('#cmpHandle').style.left=pct+'%';
+}
+function syncStage(){
+  const ready=beforeUrl&&afterUrl;
+  $('#cmpStage').style.display=ready?'':'none';
+  if(ready){setPos(parseFloat($('#cmpRange').value)||50);setStatus('スライダーや画像上のドラッグで、変換前後の境界を動かして比べられます。')}
+  else if(beforeUrl||afterUrl)setStatus('もう1枚の画像も選んでください。');
+}
+function loadInto(file,which){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){toast('画像ファイルを選んでください: '+file.name);return}
+  const url=URL.createObjectURL(file);
+  if(which==='before'){if(beforeUrl)URL.revokeObjectURL(beforeUrl);beforeUrl=url;$('#cmpBefore').src=url;$('#beforeTitle').textContent=file.name}
+  else{if(afterUrl)URL.revokeObjectURL(afterUrl);afterUrl=url;$('#cmpAfter').src=url;$('#afterTitle').textContent=file.name}
+  syncStage();
+}
+function wireOne(dropEl,inputEl,which){
+  dropEl.onclick=e=>{if(e.target.tagName!=='INPUT')inputEl.click()};
+  inputEl.onchange=()=>{loadInto(inputEl.files[0],which);inputEl.value=''};
+  ['dragover','dragenter'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove('over')}));
+  dropEl.addEventListener('drop',e=>loadInto(e.dataTransfer.files[0],which));
+}
+wireOne($('#dropBefore'),$('#beforeInput'),'before');
+wireOne($('#dropAfter'),$('#afterInput'),'after');
+document.addEventListener('paste',e=>{
+  const fs=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(f=>f.type.startsWith('image/'));
+  if(!fs.length)return;
+  e.preventDefault();
+  if(fs[0])loadInto(fs[0],beforeUrl?'after':'before');
+  if(fs[1])loadInto(fs[1],'after');
+});
+$('#cmpRange').addEventListener('input',e=>setPos(parseFloat(e.target.value)||0));
+const stage=$('#cmpStage');
+let dragging=false;
+function stagePos(e){const r=stage.getBoundingClientRect();setPos((e.clientX-r.left)/r.width*100)}
+stage.addEventListener('pointerdown',e=>{dragging=true;stage.setPointerCapture(e.pointerId);stagePos(e)});
+stage.addEventListener('pointermove',e=>{if(dragging)stagePos(e)});
+['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,()=>{dragging=false}));
+$('#cmpSwap').onclick=()=>{
+  [beforeUrl,afterUrl]=[afterUrl,beforeUrl];
+  if(beforeUrl)$('#cmpBefore').src=beforeUrl;
+  if(afterUrl)$('#cmpAfter').src=afterUrl;
+  const t=$('#beforeTitle').textContent;$('#beforeTitle').textContent=$('#afterTitle').textContent;$('#afterTitle').textContent=t;
+  syncStage();
+};
+<\/script>`;
   if(p.tool==='imgcompress')return `
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
@@ -1529,15 +1674,19 @@ async function makeQr(){
     const n=qr.getModuleCount(),margin=Math.round(size*0.04),cell=(size-margin*2)/n;
     const c=$('#qrCanvas');c.width=size;c.height=size;
     const ctx=c.getContext('2d');
-    ctx.fillStyle=$('#qrBg').value;ctx.fillRect(0,0,size,size);
+    const bgTransparent=$('#qrBgTransparent').value==='transparent';
+    c.classList.toggle('checker',bgTransparent);
+    if(bgTransparent)ctx.clearRect(0,0,size,size);
+    else{ctx.fillStyle=$('#qrBg').value;ctx.fillRect(0,0,size,size)}
     ctx.fillStyle=$('#qrFg').value;
     for(let r=0;r<n;r++)for(let col=0;col<n;col++)
       if(qr.isDark(r,col))ctx.fillRect(margin+col*cell,margin+r*cell,Math.ceil(cell),Math.ceil(cell));
     if(logoImg){
       const ls=Math.round(size*0.22),pad=Math.round(size*0.015);
       const x=(size-ls)/2,y=(size-ls)/2;
-      ctx.fillStyle=$('#qrBg').value;
-      ctx.beginPath();ctx.roundRect(x-pad,y-pad,ls+pad*2,ls+pad*2,Math.round(size*0.03));ctx.fill();
+      if(bgTransparent)ctx.clearRect(x-pad,y-pad,ls+pad*2,ls+pad*2);
+      else{ctx.fillStyle=$('#qrBg').value;
+      ctx.beginPath();ctx.roundRect(x-pad,y-pad,ls+pad*2,ls+pad*2,Math.round(size*0.03));ctx.fill()}
       ctx.drawImage(logoImg,x,y,ls,ls);
     }
     qrReady=true;$('#qrDl').disabled=false;$('#qrDlSvg').disabled=false;
@@ -1559,11 +1708,11 @@ function makeSvg(){
   let logo='';
   if(logoDataUrl){
     const ls=Math.round(size*0.22),pad=Math.round(size*0.015),x=(size-ls)/2,y=(size-ls)/2;
-    logo='<rect x="'+(x-pad)+'" y="'+(y-pad)+'" width="'+(ls+pad*2)+'" height="'+(ls+pad*2)+'" rx="'+Math.round(size*0.03)+'" fill="'+$('#qrBg').value+'"/>'
+    logo=($('#qrBgTransparent').value==='transparent'?'':'<rect x="'+(x-pad)+'" y="'+(y-pad)+'" width="'+(ls+pad*2)+'" height="'+(ls+pad*2)+'" rx="'+Math.round(size*0.03)+'" fill="'+$('#qrBg').value+'"/>')
       +'<image href="'+logoDataUrl+'" x="'+x+'" y="'+y+'" width="'+ls+'" height="'+ls+'"/>';
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'
-    +'<rect width="'+size+'" height="'+size+'" fill="'+$('#qrBg').value+'"/>'
+    +($('#qrBgTransparent').value==='transparent'?'':'<rect width="'+size+'" height="'+size+'" fill="'+$('#qrBg').value+'"/>')
     +'<g fill="'+$('#qrFg').value+'">'+rects+'</g>'+logo+'</svg>';
 }
 document.querySelectorAll('#qrTabs button').forEach(b=>b.onclick=()=>{
@@ -1583,6 +1732,24 @@ $('#qrLogo').onchange=()=>{
     img.src=logoDataUrl;
   };
   reader.readAsDataURL(f);
+};
+$('#geoGet').onclick=()=>{
+  const btn=$('#geoGet'),st=$('#geoStatus');
+  if(!navigator.geolocation){st.textContent='このブラウザは位置情報に対応していません。緯度・経度を手入力してください。';return}
+  btn.disabled=true;btn.textContent='取得中…';
+  st.textContent='ブラウザの位置情報の許可を求めています…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    $('#geoLat').value=pos.coords.latitude.toFixed(6);
+    $('#geoLng').value=pos.coords.longitude.toFixed(6);
+    st.textContent='現在地を取得しました。位置情報はQRコードの生成にのみ使い、送信されません。';
+    btn.disabled=false;btn.textContent='現在地を取得';
+    if(buildPayload())makeQr();
+  },err=>{
+    st.textContent=err.code===1?'位置情報の利用が許可されませんでした。ブラウザの設定で許可するか、緯度・経度を手入力してください。'
+      :err.code===3?'位置情報の取得がタイムアウトしました。もう一度お試しいただくか、手入力してください。'
+      :'位置情報を取得できませんでした。緯度・経度を手入力してください。';
+    btn.disabled=false;btn.textContent='現在地を取得';
+  },{timeout:10000,maximumAge:60000});
 };
 $('#qrMake').onclick=makeQr;
 document.addEventListener('paste',e=>{
@@ -2305,7 +2472,7 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../image-compare/">画像比較</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
 <a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>

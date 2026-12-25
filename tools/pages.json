@@ -280,6 +280,13 @@
     "kind": "special"
   },
   {
+    "slug": "image-compare",
+    "path": "image-compare/index.html",
+    "url": "https://convert-pocket.github.io/image-compare/",
+    "title": "変換前後比較（画像スライダー）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",
