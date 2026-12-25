@@ -40,6 +40,13 @@
       "type": "image/png",
       "form_factor": "wide",
       "label": "変換ポケット トップページ"
+    },
+    {
+      "src": "shot-mobile.png",
+      "sizes": "375x812",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "変換ポケット トップページ（スマートフォン）"
     }
   ]
 }

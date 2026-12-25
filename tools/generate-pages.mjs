@@ -7048,7 +7048,12 @@ function renderPage(p){
 <meta property="og:title" content="${esc(p.title)} - 変換ポケット">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="変換ポケット - アップロード不要の無料ファイル変換">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://convert-pocket.github.io/assets/og-image.png">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -7330,7 +7335,12 @@ function guideHead(prefix,title,desc,url,ld){
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="変換ポケット - アップロード不要の無料ファイル変換">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://convert-pocket.github.io/assets/og-image.png">
 <link rel="icon" href="${prefix}favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="${prefix}favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="${prefix}favicon-192.png">
