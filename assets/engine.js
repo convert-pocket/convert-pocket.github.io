@@ -1852,6 +1852,173 @@ async function convertPdfBlank(job){
 
 /* file: File, target: 変換先キー, opts: {onProgress, onStatus, mergeFiles}
    戻り値: [{blob, name}] */
+/* ===== 推定出力サイズ =====
+   入力ファイルのメタデータ（尺・寸法・ページ数）と変換先・パラメータから
+   出力サイズを概算する。あくまで目安（表示は「推定 ~○○」）。 */
+const _estProbeCache=new WeakMap();
+function _estExt(file){return (file.name.split('.').pop()||'').toLowerCase()}
+function _estProbe(file){
+  if(_estProbeCache.has(file))return _estProbeCache.get(file);
+  const ext=_estExt(file);
+  const p=(async()=>{
+    const meta={};
+    try{
+      if(['mp4','webm','mov','mkv','avi','m4v','3gp','wmv','flv','mpeg','mpg','mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff'].includes(ext)){
+        const url=URL.createObjectURL(file);
+        const el=document.createElement(['mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff'].includes(ext)?'audio':'video');
+        await new Promise(res=>{
+          const to=setTimeout(res,3000);
+          el.onloadedmetadata=()=>{clearTimeout(to);res()};
+          el.onerror=()=>{clearTimeout(to);res()};
+          el.preload='metadata';el.src=url;
+        });
+        if(isFinite(el.duration)&&el.duration>0)meta.duration=el.duration;
+        if(el.videoWidth){meta.width=el.videoWidth;meta.height=el.videoHeight}
+        URL.revokeObjectURL(url);
+      }else if(['png','jpg','jpeg','webp','gif','bmp','avif','svg'].includes(ext)){
+        try{
+          const bmp=await createImageBitmap(file);
+          meta.width=bmp.width;meta.height=bmp.height;bmp.close&&bmp.close();
+        }catch(e){
+          const url=URL.createObjectURL(file);
+          await new Promise(res=>{
+            const img=new Image();const to=setTimeout(res,3000);
+            img.onload=()=>{clearTimeout(to);meta.width=img.naturalWidth;meta.height=img.naturalHeight;res()};
+            img.onerror=()=>{clearTimeout(to);res()};
+            img.src=url;
+          });
+          URL.revokeObjectURL(url);
+        }
+      }else if(ext==='pdf'&&file.size<60000000){
+        const buf=await file.arrayBuffer();
+        const text=new TextDecoder('latin1').decode(buf);
+        const m=text.match(/\/Type\s*\/Page(?![a-zA-Z])/g);
+        if(m&&m.length)meta.pages=m.length;
+        else{const c=text.match(/\/Count\s+(\d+)/);if(c)meta.pages=parseInt(c[1],10)}
+      }
+    }catch(e){}
+    return meta;
+  })();
+  _estProbeCache.set(file,p);
+  return p;
+}
+async function estimateOutputSize(file,target,opts){
+  opts=opts||{};
+  const meta=await _estProbe(file);
+  return estimateOutputSizeSync(file,target,opts,meta);
+}
+function estimateOutputSizeSync(file,target,opts,meta){
+  opts=opts||{};meta=meta||{};
+  const ext=_estExt(file),size=file.size||0;
+  const num=(v,d)=>{const n=Number(v);return isFinite(n)&&n>0?n:d};
+  let dur=meta.duration||0;
+  // 尺が変わる加工
+  if(['vtrim','atrim'].includes(target)){const s=Math.max(0,Number(opts.start)||0),e=Number(opts.end);if(e>s)dur=e-s}
+  if(target==='speed')dur=dur/1.5;
+  if(['vspeed','gifspeed','speedpitch'].includes(target))dur=dur/num(opts.rate,1.5);
+  if(target==='vloop')dur=dur*num(opts.loopCount,2);
+  if(target==='boomerang')dur=dur*2;
+  if(target==='silence')dur=dur*0.85;
+  const br=num(opts.bitrate,192)*1000/8; // bytes/sec
+  const audioOut=['mp3','m4a','ogg','denoise','volume','voladj','speed','atrim','normalize','fade','pitch','areverse','asplit','silence','audioeq','reverb','speedpitch','channel','audio8d','amerge'];
+  // 音声出力: ビットレート×尺
+  if(audioOut.includes(target)&&!(target==='voladj'&&meta.width)){
+    if(dur>0)return Math.max(1024,br*dur);
+    return size*(ext==='wav'?0.12:ext==='flac'?0.3:0.9);
+  }
+  if(target==='wav')return dur>0?44100*4*dur:size*6;
+  if(target==='flac')return dur>0?44100*4*dur*0.55:size*0.7;
+  if(['ocr','pdftext'].includes(target))return Math.max(1024,size*0.02);
+  if(target==='transcribe')return dur>0?Math.max(1024,dur*16):Math.max(1024,size*0.005);
+  if(target==='zipmake')return size*0.98;
+  if(target==='extract')return size*1.6;
+  if(['thumb','snapshot'].includes(target))return meta.width?meta.width*meta.height*1.1:600*1024;
+  if(target==='waveform'){const w=parseInt(String(opts.waveSize||'1280x360').split('x')[0],10)||1280;return w*360*0.08}
+  if(target==='ascii')return Math.max(2048,(num(opts.asciiCols,100)*60)*1.5);
+  // 動画圧縮: 解像度×CRF係数
+  if(['v720','v1080','v480'].includes(target)){
+    const h={v1080:1080,v720:720,v480:480}[target];
+    const crf=num(opts.crf,28);
+    let mbps={1080:4.2,720:2.1,480:1.0}[h]*(crf<=18?2.3:crf>=35?0.45:1);
+    if(meta.height&&meta.height<h)mbps*=Math.pow(meta.height/h,1.6);
+    if(dur>0)return Math.min(size||Infinity,(mbps*1e6/8+16000)*dur);
+    return size*(target==='v480'?0.18:target==='v720'?0.32:0.55)*(crf<=18?1.9:crf>=35?0.55:1);
+  }
+  // GIF出力
+  if(['gif','gifhq','gifcompress','imggif'].includes(target)){
+    const w=num(opts.gifWidth,target==='gif'?640:480),fps=num(opts.gifFps,12);
+    const ar=meta.width&&meta.height?meta.height/meta.width:0.5625;
+    const frames=Math.max(1,(dur||3)*fps);
+    let est=w*w*ar*0.06*frames;
+    if(target==='gifcompress')est=Math.min(est,size*0.7);
+    if(target==='imggif')est=size*0.8;
+    return Math.max(10240,est);
+  }
+  // 動画形式変換・加工: 入力比
+  const vidRatio={mp4:0.9,webm:0.68,mov:1.0,mute:0.92,vtrim:0,vrotate:0.95,vreverse:0.95,boomerang:1.8,videofade:0.95,subtitle:0.95,vmeta:1.0,voladj:0.95,mp4fromgif:1.2};
+  if(['mp4','webm','mov','mute','vrotate','vreverse','boomerang','videofade','subtitle','vmeta'].includes(target)||(target==='voladj'&&meta.width)){
+    let r=vidRatio[target]||0.9;
+    if(target==='mp4'&&ext==='gif')r=1.2;
+    if(target==='mp4'&&['mkv','avi','wmv','flv'].includes(ext))r=0.78;
+    return size*r;
+  }
+  if(target==='vtrim')return dur>0&&meta.duration?size*Math.min(1,dur/meta.duration)*0.95:size*0.5;
+  if(target==='vspeed')return size/num(opts.rate,1.5)*0.95;
+  if(target==='vloop')return size*num(opts.loopCount,2)*0.95;
+  if(target==='vcrop'){
+    const ratio=String(opts.ratio||'9:16');
+    const area={'9:16':0.32,'1:1':0.56,'16:9':0.9}[ratio]||0.6;
+    return size*area;
+  }
+  // PDF
+  if(ext==='pdf'||['merge','pdfpages','pdfcompress','pdfrotate','pdfwm','pdfpagenum','pdfsplit','pdfmeta','pdfbooklet','pdfcrop','pdfimages','pdfblank','pdfredact'].includes(target)){
+    const pages=meta.pages||Math.max(1,Math.round(size/180000));
+    if(target==='png')return pages*850*1024;
+    if(target==='jpg')return pages*260*1024;
+    if(target==='pdfcompress')return size*0.85;
+    if(target==='pdfpages'){
+      const spec=String(opts.pages||'1');
+      let cnt=0;for(const part of spec.split(',')){const m=part.trim().match(/^(\d+)\s*-\s*(\d+)$/);if(m)cnt+=Math.abs(+m[2]-+m[1])+1;else if(/^\d+$/.test(part.trim()))cnt++}
+      return size*Math.min(1,Math.max(1,cnt)/pages);
+    }
+    if(target==='pdfimages')return size*0.7;
+    if(target==='pdfredact')return pages*420*1024;
+    return size*1.0;
+  }
+  // 画像出力: 寸法×形式係数×複雑さ（入力のbytes/pxから推定）
+  const imgTargets=['png','jpg','webp','bmp','ico','pdf','bgremove','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','upscale','mosaic','facemosaic','border','imgadjust','imgsplit','collage','vignette','thumbnail','sharpen','duotone','pixel','rotfree','flip','partcolor','tone','oil','glitch','svgtopng'];
+  if(imgTargets.includes(target)){
+    let w=meta.width||0,h=meta.height||0;
+    if(!w||!h)return size*({jpg:0.35,webp:0.28,png:1.6,bmp:4,ico:0.05,pdf:0.5,compress:0.45,bgremove:1.4,upscale:3.2,resize:0.6}[target]||1.1);
+    const inBpp=size/(w*h);
+    const typical={jpg:0.3,jpeg:0.3,png:1.2,webp:0.22,bmp:3,gif:0.5,heic:0.18,heif:0.18,avif:0.15,svg:0.05}[ext]||0.4;
+    const complexity=Math.max(0.12,Math.min(2.2,inBpp/typical));
+    let px=w*h;
+    if(target==='resize'&&w>1280)px*=Math.pow(1280/w,2);
+    if(['iresize','svgtopng'].includes(target)){const tw=num(opts.width,1280);px*=Math.pow(tw/w,2)}
+    if(target==='icrop'){const r=String(opts.ratio||'1:1');px*={'1:1':0.7,'16:9':0.85,'4:3':0.9}[r]||0.8}
+    if(target==='upscale')px*=Math.pow(num(opts.scale,2),2);
+    if(target==='thumbnail'){const m=String(opts.thumbSize||'1280x720').match(/(\d+)x(\d+)/);px=m?(+m[1])*(+m[2]):1280*720;return px*0.55}
+    if(target==='pixel'){const d=num(opts.pixelDots,64);px=d*d*(h/w);return Math.max(4096,px*1.2)}
+    if(target==='compress'){
+      if(opts.compMode==='lossless')return px*1.05*complexity*0.92;
+      const q=num(opts.quality,75)/100;
+      const coef=(opts.compFormat==='webp'?0.75:1)*(0.02+Math.pow(q,2)*0.42);
+      return px*coef*complexity;
+    }
+    const outFmt=target==='noexif'?(opts.format==='png'?'png':'jpg'):target==='iresize'?(opts.fmt==='jpg'||opts.format==='jpg'?'jpg':'png'):target;
+    const bpp={jpg:0.3,webp:0.2,png:1.15,bmp:3,ico:0.08,pdf:0.28}[outFmt]||1.0;
+    let est=px*bpp*complexity;
+    if(target==='bgremove')est*=0.75;
+    if(target==='mono')est*=0.55;
+    if(target==='blur'||target==='mosaic')est*=0.6;
+    if(target==='oil')est*=0.85;
+    if(target==='border')est*=1.15;
+    if(target==='imgsplit'||target==='collage')est*=0.95;
+    return Math.max(4096,est);
+  }
+  return size;
+}
 export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
@@ -1909,4 +2076,4 @@ export async function convertFile(file,target,opts={}){
   if(ext==='zip')return extractZip(job);
   return convertMedia(job);
 }
-export {extOf,baseOf,detectFaces,mosaicFacesBlob};
+export {extOf,baseOf,detectFaces,mosaicFacesBlob,estimateOutputSize,estimateOutputSizeSync};

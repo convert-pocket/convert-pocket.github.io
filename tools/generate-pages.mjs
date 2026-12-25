@@ -708,6 +708,101 @@ function wireDrop(dropEl,inputEl,onFiles){
     if(fs.length){e.preventDefault();onFiles(fs)}
   });
 }
+/* 推定出力サイズ（個別ページ共通・自動配線） */
+(function(){
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide'];
+  const slug=(location.pathname.replace(/\\/+$/,'').split('/').pop()||'');
+  if(EST_SKIP.includes(slug))return;
+  const EST_TARGETS=${JSON.stringify(Object.fromEntries(PAGES.map(p=>[p.slug,p.target||p.tool])))};
+  const OVERRIDE={compressor:'v720',imgcompress:'compress',frames:'thumb',merge:'merge',pdfextract:'pdfpages',audiovideo:'mp4',exif:'noexif',subtitle:'subtitle',snapshot:'thumb',imgjoin:'png',spectrogram:'waveform',blurrect:'mosaic',annotate:'png',snssize:'jpg',vmeta:'vmeta',aloop:'mp3',pdfattach:'pdfmeta',pdfcompare:'pdfmeta'};
+  let target=OVERRIDE[slug]||EST_TARGETS[slug];
+  if(!target)return;
+  let estFiles=[];
+  let estMod=null;
+  function loadEst(){
+    if(!estMod)estMod=import('../assets/engine.js').then(m=>m.estimateOutputSize).catch(()=>null);
+    return estMod;
+  }
+  function scrapeOpts(){
+    const o={};
+    document.querySelectorAll('input[id],select[id]').forEach(el=>{
+      if(el.type==='file')return;
+      let v=el.type==='checkbox'?el.checked:el.value;
+      if(typeof v==='string'&&v!==''&&!isNaN(Number(v)))v=Number(v);
+      o[el.id]=v;
+    });
+    // よくあるIDの別名をエンジン側のキーへ寄せる
+    if(o.res&&typeof o.res==='string'&&o.res.startsWith('v'))target=o.res;
+    if(o.compFormat===undefined&&o.format!==undefined)o.compFormat=o.format;
+    if(o.width===undefined&&o.resizeWidth!==undefined)o.width=o.resizeWidth;
+    if(o.rate===undefined&&o.speed!==undefined)o.rate=o.speed;
+    if(o.start===undefined&&o.startSec!==undefined)o.start=o.startSec;
+    if(o.end===undefined&&o.endSec!==undefined)o.end=o.endSec;
+    return o;
+  }
+  async function refresh(){
+    if(!estFiles.length)return;
+    const estimate=await loadEst();
+    if(!estimate)return;
+    const opts=scrapeOpts();
+    const rows=document.querySelectorAll('#fileList .fileRow');
+    if(rows.length){
+      for(const row of rows){
+        const nameEl=row.querySelector('.name');
+        const f=estFiles.find(x=>nameEl&&x.name===nameEl.textContent)||estFiles[0];
+        let span=row.querySelector('.estSize');
+        if(!span){
+          span=document.createElement('span');
+          span.className='sub estSize';
+          span.style.cssText='color:var(--accent,#2563eb);font-weight:600;white-space:nowrap';
+          const sp=row.querySelector('.sp');
+          if(sp)row.insertBefore(span,sp);else row.appendChild(span);
+        }
+        try{
+          const bytes=await estimate(f,target,opts);
+          span.textContent='推定出力サイズ ~'+fmtSize(Math.round(bytes));
+        }catch(e){}
+      }
+      return;
+    }
+    // 単一ファイル型: ドロップの下に表示
+    const f=estFiles[estFiles.length-1];
+    let box=document.querySelector('#cpEstSize');
+    if(!box){
+      box=document.createElement('p');
+      box.id='cpEstSize';box.className='status estSize';
+      box.style.cssText='color:var(--accent,#2563eb);font-weight:600';
+      const drop=document.querySelector('#drop');
+      if(drop&&drop.parentElement)drop.parentElement.insertBefore(box,drop.nextSibling);
+      else return;
+    }
+    try{
+      const bytes=await estimate(f,target,opts);
+      box.textContent='推定出力サイズ ~'+fmtSize(Math.round(bytes))+'（目安）';
+    }catch(e){}
+  }
+  let timer=null;
+  function schedule(){clearTimeout(timer);timer=setTimeout(refresh,200)}
+  document.addEventListener('change',e=>{
+    if(e.target&&e.target.type==='file'&&e.target.files&&e.target.files.length){
+      const fs=[...e.target.files];
+      estFiles=document.querySelector('#fileList')?estFiles.concat(fs):fs;
+      schedule();
+    }else schedule();
+  },true);
+  document.addEventListener('drop',e=>{
+    const fs=e.dataTransfer&&e.dataTransfer.files?[...e.dataTransfer.files]:[];
+    if(fs.length){estFiles=document.querySelector('#fileList')?estFiles.concat(fs):fs;schedule()}
+  },true);
+  document.addEventListener('paste',e=>{
+    const fs=e.clipboardData&&e.clipboardData.files?[...e.clipboardData.files]:[];
+    if(fs.length){estFiles=document.querySelector('#fileList')?estFiles.concat(fs):fs;schedule()}
+  },true);
+  document.addEventListener('input',schedule,true);
+  // ファイル一覧の再描画（削除等）に追従
+  const list=document.querySelector('#fileList');
+  if(list)new MutationObserver(()=>schedule()).observe(list,{childList:true});
+})();
 `;
 
 function pairBody(p){
