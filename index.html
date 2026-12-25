@@ -105,19 +105,11 @@ section .lead{text-align:center;color:var(--sub);margin:8px auto 28px;max-width:
 .pair .fmt{background:#eff6ff;color:var(--blue2);border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap}
 .pair svg{width:15px;height:15px;color:var(--sub);flex:none}
 .pair .usecount{margin-left:auto;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
-#selector{display:none}
-#selector.show{display:block}
-.selector{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-.selTabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.selTabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:var(--sub)}
-.selTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.selRow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .selField{flex:1;min-width:150px}
 .selField label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
 .selField select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-weight:700;background:#fff;color:inherit}
 .selArrow{padding-bottom:12px;color:var(--blue)}
 .selArrow svg{width:26px;height:26px;display:block}
-#selGo{padding:13px 26px}
 .selNote{margin:14px 0 0;color:var(--sub);font-size:13.5px}
 .cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 .cat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
@@ -259,7 +251,7 @@ html[data-theme="dark"] .checker{background:repeating-conic-gradient(#1e293b 0% 
 html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
 html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
 html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
-html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .mega,html[data-theme="dark"] .ghLink,html[data-theme="dark"] .moreBtn,html[data-theme="dark"] .jobsBar .applyBtn,html[data-theme="dark"] .selTabs button,html[data-theme="dark"] .catTabs button,html[data-theme="dark"] .devTabs button,html[data-theme="dark"] .qrTabs button{background:var(--card)}
+html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .mega,html[data-theme="dark"] .ghLink,html[data-theme="dark"] .moreBtn,html[data-theme="dark"] .jobsBar .applyBtn,html[data-theme="dark"] .catTabs button,html[data-theme="dark"] .devTabs button,html[data-theme="dark"] .qrTabs button{background:var(--card)}
 html[data-theme="dark"] .drop{border-color:#1d4ed8}
 html[data-theme="dark"] .drop.over,html[data-theme="dark"] .framesDrop.over{background:#13233f}
 html[data-theme="dark"] .mega a:hover,html[data-theme="dark"] .jobsBar .applyBtn:hover,html[data-theme="dark"] .moreBtn:hover{background:#16263f}
@@ -339,21 +331,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
   </div>
 
 
-  <section id="selector">
-    <h2>変換の種類を選ぶ</h2>
-    <p class="lead">まずファイルをドロップ（または選択）してください。ファイルに合った変換先だけが選べるようになります。</p>
-    <div class="selector">
-      <div class="selTabs" id="selTabs" role="tablist" aria-label="処理の種類">
-        <button type="button" role="tab" data-sel-tab="convert" class="on" aria-selected="true">変換</button>
-        <button type="button" role="tab" data-sel-tab="edit" aria-selected="false">加工・編集</button>
-        <button type="button" role="tab" data-sel-tab="tool" aria-selected="false">ツール</button>
-      </div>
-      <div class="selRow">
-        <div class="selField"><label for="selTo">変換先</label><select id="selTo"></select></div>
-        <button class="btn" id="selGo" type="button" disabled>この変換を適用</button>
-      </div>
-    </div>
-  </section>
 
   <section id="search">
     <h2>ツール・変換を検索</h2>
@@ -823,61 +800,6 @@ function pageForPair(from,target){
   return null;
 }
 renderPairs();renderHistory();
-/* ===== 変換の種類セレクター（タブ分類: 変換 / 加工・編集 / ツール） ===== */
-function selLabel(t){return TARGET_LABEL[t]||t.toUpperCase()}
-/* 分類: 形式変換（拡張子が変わるもの）は「変換」、同形式の加工は「加工・編集」、
-   文字起こし・OCR・結合・分割・抽出・生成系は「ツール」。未分類はツール扱い */
-const SEL_CONVERT=new Set(['png','jpg','jpeg','webp','gif','bmp','ico','pdf','mp3','wav','ogg','m4a','flac','mp4','webm','mov','svgtopng','gifhq']);
-const SEL_EDIT=new Set(['denoise','bgremove','compress','resize','iresize','mono','volume','voladj','speed','mute','rotate','noexif','v720','vtrim','atrim','blur','pdfpages','vrotate','icrop','vspeed','pdfcompress','pdfrotate','imgtext','imgfilter','watermark','imground','normalize','fade','pitch','vcrop','gifcompress','upscale','areverse','vloop','pdfwm','mosaic','facemosaic','gifspeed','border','pdfpagenum','imgadjust','vignette','silence','vreverse','sharpen','duotone','pixel','audioeq','reverb','videofade','pdfbooklet','pdfcrop','rotfree','flip','partcolor','tone','speedpitch','channel','pdfblank','pdfmeta','oil','glitch','boomerang','audio8d','pdfredact']);
-function selTabOf(t){return SEL_CONVERT.has(t)?'convert':SEL_EDIT.has(t)?'edit':'tool'}
-let selFromVal='',selTab='convert';
-function selAllTargets(){
-  const from=selFromVal;
-  return from==='__all'?[...new Set(jobs.flatMap(j=>targetsFor(j.ext).filter(t=>t!==j.ext)))]:targetsFor(from).filter(t=>t!==from);
-}
-function renderSelTo(){
-  const from=selFromVal;
-  const tabBtns=[...document.querySelectorAll('#selTabs button')];
-  if(!from){
-    tabBtns.forEach(b=>{b.style.display='none'});
-    $('#selTo').innerHTML='<option value="">—</option>';
-    $('#selGo').disabled=true;return;
-  }
-  const groups={convert:[],edit:[],tool:[]};
-  for(const t of selAllTargets())groups[selTabOf(t)].push(t);
-  if(!groups[selTab].length)selTab=['convert','edit','tool'].find(k=>groups[k].length)||'convert';
-  tabBtns.forEach(b=>{
-    const k=b.dataset.selTab;
-    b.style.display=groups[k].length?'':'none';
-    b.classList.toggle('on',k===selTab);
-    b.setAttribute('aria-selected',k===selTab?'true':'false');
-  });
-  const ts=groups[selTab];
-  $('#selTo').innerHTML=ts.map(t=>`<option value="${t}">${selLabel(t)}</option>`).join('');
-  $('#selGo').disabled=!ts.length;
-}
-document.querySelectorAll('#selTabs button').forEach(b=>{
-  b.onclick=()=>{selTab=b.dataset.selTab;renderSelTo();};
-});
-let selExtKey='';
-function updateSelectorFromJobs(){
-  let exts=[];try{exts=[...new Set(jobs.map(j=>j.ext))]}catch(e){}
-  selFromVal=exts.length>1?'__all':(exts[0]||'');
-  const key=exts.slice().sort().join(',');
-  if(key!==selExtKey){selExtKey=key;selTab='convert';}
-  renderSelTo();
-}
-$('#selGo').onclick=()=>{
-  const from=selFromVal,to=$('#selTo').value;
-  if(!from||!to)return;
-  let n=0;
-  for(const j of jobs){if((from==='__all'||j.ext===from)&&targetsFor(j.ext).includes(to)){j.target=to;if(j.status==='done'||j.status==='error'){j.status='ready';j.results=[];j.progress=0;}n++;}}
-  presetTarget=to;
-  render();
-  toast(`${from==='__all'?'全部':from.toUpperCase()} → ${selLabel(to)} を ${n} 件に適用しました`);
-  $('#jobs').scrollIntoView({behavior:'smooth'});
-};
-updateSelectorFromJobs();
 /* ===== カテゴリ別ツール一覧 ===== */
 const TOOL_CATS=[
   ['video','動画',[
@@ -1241,7 +1163,7 @@ function addFiles(files){
     jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:28,bitrate:192,text:'',textPos:'bottom',textColor:'#ffffff',textSize:'medium',textStroke:true,filter:'sepia',opacity:0.35,gifFps:12,gifWidth:480,fadeIn:2,fadeOut:2,pitch:1.25,shape:'round',radius:'medium',scale:2,loopCount:2,wmText:'機密文書',wmOpacity:0.2,wmColor:'gray',mosaicMode:'mosaic',mosaicSize:'medium',splitSec:30,faceMode:'mosaic',faceStrength:'medium',asrModel:'base',asrLang:'japanese',bgMode:'ai',bgTolerance:32,bgSharp:true,bgModel:'small',volPercent:150,borderMode:'frame',borderColor:'#ffffff',borderWidth:40,pageNumPos:'bottom-center',pageNumStart:1,pageNumFormat:'n',adjBrightness:100,adjContrast:100,adjSaturate:100,adjTemp:0,splitCols:3,splitRows:3,collageCols:0,collageGap:10,collageBg:'#ffffff',vigMode:'vignette',vigStrength:55,thumbText:'',thumbSize:'1280x720',thumbBg:'#2563eb',thumbColor:'#ffffff',thumbFont:110,thumbPos:'center',thumbDim:35,silenceDb:-40,waveSize:'1280x360',waveColor:'#2563eb',waveBg:'#ffffff',metaTitle:'',metaAuthor:'',metaSubject:'',metaKeywords:'',sharpenAmt:100,duoDark:'#1e1b4b',duoLight:'#fef3c7',pixelDots:64,asciiCols:100,asciiInvert:false,eqPreset:'bass',reverbPreset:'hall',bookletMode:'order',cropL:5,cropR:5,cropT:5,cropB:5,rotAngle:15,rotBg:'transparent',flipDir:'h',partX:50,partY:50,partR:35,gamma:1.4,channelMode:'mono',blankMode:'remove',blankCount:1,blankPos:'end',oilMode:'oil',oilStrength:5,glitchAmt:5,panSec:8});
     added++;
   }
-  if(added){render();updateSelectorFromJobs();$('#selector').scrollIntoView({behavior:'smooth'});}
+  if(added){render();$('#jobs').scrollIntoView({behavior:'smooth'});}
 }
 
 /* 推定出力サイズ表示（変換先・パラメータ変更で再計算） */
@@ -1482,7 +1404,6 @@ function render(){
   });
   $('#zipAll').disabled=!jobs.some(j=>j.status==='done');
   const doneN=jobs.filter(j=>j.status==='done').length;
-  $('#selector').classList.toggle('show',jobs.length>0);
   $('#jobsSummary').innerHTML=`ファイル ${jobs.length}件${doneN?` ・ <span class="doneN">完了 ${doneN}件</span>`:''}`;
 }
 function download(blob,name){
