@@ -56,6 +56,11 @@
     '拡大する':'Upscale','逆再生する':'Reverse','ループ動画を作る':'Make loop video','透かしを入れる':'Add watermark',
 
     '自動顔モザイク':'Face Mosaic','音声・動画の文字起こし':'Transcribe Audio/Video','使い方ガイド':'Guides',
+    'QR・バーコード読み取り':'QR / Barcode Reader','PDFページ編集':'PDF Page Editor','画像連結':'Image Joiner','カラーパレット抽出':'Color Palette Extractor','PDFページ番号':'PDF Page Numbers','音量調整':'Volume Adjuster','GIF速度変更':'GIF Speed Changer','枠・余白追加':'Border / Padding',
+    'カメラで読み取る':'Scan with camera','カメラを止める':'Stop camera','コピー':'Copy','リンクを開く':'Open link',
+    '編集したPDFを保存':'Save edited PDF','元に戻す':'Reset','連結する':'Join images','色を抽出する':'Extract colors','CSS変数をコピー':'Copy CSS variables',
+    'ページ番号を入れる':'Add page numbers','音量を調整する':'Adjust volume','速度を変更する':'Change speed','枠・余白を追加する':'Add border / padding',
+    'QRコード・バーコードの画像をここにドロップ':'Drop a QR code / barcode image here','連結する画像をここにドロップ':'Drop images to join here','色を抽出する画像をここにドロップ':'Drop an image to extract colors here','GIFファイルをここにドロップ':'Drop a GIF file here',
     '顔にモザイクをかける':'Mosaic faces','文字起こしする':'Transcribe','顔を再検出':'Re-detect faces','枠を全部消す':'Clear boxes',
     '顔が写った写真をここにドロップ':'Drop a photo with faces here','音声・動画ファイルをここにドロップ':'Drop an audio/video file here',
     '自動顔モザイクツール':'Face Mosaic Tool','文字起こしツール':'Transcription Tool',

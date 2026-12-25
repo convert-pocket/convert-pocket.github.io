@@ -37,7 +37,8 @@ async function getFFmpeg(onProgress){
 async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4'}[job.target]||job.target;
+  const isVidIn=['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp'].includes(job.ext);
+  const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4',gifspeed:'gif',voladj:isVidIn?'mp4':'mp3'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
   const isTrim=['vtrim','atrim'].includes(job.target);
@@ -83,6 +84,11 @@ async function convertMedia(job){
   if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
   if(job.target==='areverse')args.push('-vn','-af','areverse','-b:a',br+'k');
   if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
+  if(job.target==='voladj'){const v=Math.max(0,Math.min(400,Number(job.volPercent)||100));const f=(v/100).toFixed(3);
+    if(isVidIn)args.push('-map','0:v:0','-map','0:a','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-af','volume='+f,'-c:a','aac','-movflags','+faststart');
+    else args.push('-vn','-af','volume='+f,'-b:a',br+'k');}
+  if(job.target==='gifspeed'){const r=[0.5,1.5,2].includes(Number(job.rate))?Number(job.rate):1.5;
+    args.push('-vf',`setpts=PTS/${r},fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse`,'-loop','0');}
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -110,7 +116,7 @@ async function convertMedia(job){
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
-  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4'}[job.target];
+  const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }
 
@@ -375,6 +381,20 @@ function sharpenCanvas(ctx,w,h){
 }
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
+  if(job.target==='border'){
+    // 枠・余白追加: frame=周囲に均等余白 / square=Instagram用に正方形キャンバス中央配置
+    const color=/^#[0-9a-f]{6}$/i.test(job.borderColor||'')?job.borderColor:'#ffffff';
+    const bw=Math.max(0,Math.min(1000,Math.round(Number(job.borderWidth)||40)));
+    let cw,ch,dx,dy;
+    if(job.borderMode==='square'){const s=Math.max(bmp.width,bmp.height)+bw*2;cw=ch=s;dx=Math.round((s-bmp.width)/2);dy=Math.round((s-bmp.height)/2)}
+    else{cw=bmp.width+bw*2;ch=bmp.height+bw*2;dx=dy=bw}
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;
+    const ctx=c.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,cw,ch);
+    ctx.drawImage(bmp,dx,dy);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
+    return[{blob,name:baseOf(job.file.name)+'_border.png'}];
+  }
   if(job.target==='pdf'){
     const {jsPDF}=window.jspdf;
     const landscape=bmp.width>bmp.height;
@@ -705,6 +725,30 @@ async function convertPdfSign(job){
   const bytes=await doc.save({useObjectStreams:true});
   return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_signed.pdf'}];
 }
+
+/* PDFにページ番号 (pdf-lib): 位置・開始番号・書式を指定して全ページに番号を描く */
+async function convertPdfPageNum(job){
+  const {PDFDocument,StandardFonts,rgb}=await getPdfLib();
+  const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
+  const font=await doc.embedFont(StandardFonts.Helvetica);
+  const pages=doc.getPages();
+  const start=Math.max(0,Math.min(100000,Math.round(Number(job.pageNumStart)||1)));
+  const pos=job.pageNumPos||'bottom-center';
+  const fmt=job.pageNumFormat||'n';
+  const total=start+pages.length-1;
+  pages.forEach((page,i)=>{
+    const num=start+i;
+    const text=fmt==='n-total'?num+' / '+total:fmt==='dash'?'- '+num+' -':String(num);
+    const size=11,tw=font.widthOfTextAtSize(text,size);
+    const {width,height}=page.getSize();
+    const x=pos.endsWith('left')?36:pos.endsWith('right')?width-36-tw:(width-tw)/2;
+    const y=pos.startsWith('top')?height-30:24;
+    page.drawText(text,{x,y,size,font,color:rgb(0.35,0.38,0.42)});
+  });
+  const bytes=await doc.save();
+  return[{blob:new Blob([bytes],{type:'application/pdf'}),name:baseOf(job.file.name)+'_pagenum.pdf'}];
+}
+
 async function convertPdfCompress(job){
   const {PDFDocument}=await getPdfLib();
   const doc=await PDFDocument.load(await job.file.arrayBuffer(),{ignoreEncryption:true});
@@ -1045,7 +1089,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='facemosaic')return convertFaceMosaic(job);
@@ -1062,9 +1106,10 @@ export async function convertFile(file,target,opts={}){
   if(target==='amerge')return convertAudioMerge(job);
   if(target==='pdftext')return convertPdfText(job);
   if(target==='pdfwm')return convertPdfWatermark(job);
+  if(target==='pdfpagenum')return convertPdfPageNum(job);
   if(target==='pdfsign')return convertPdfSign(job);
   if(target==='asplit')return convertAudioSplit(job);
-  if(ext==='gif'&&(target==='mp4'||target==='gifcompress'))return convertMedia(job);
+  if(ext==='gif'&&(target==='mp4'||target==='gifcompress'||target==='gifspeed'))return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);
   if(ext==='zip')return extractZip(job);

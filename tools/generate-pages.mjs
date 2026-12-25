@@ -152,6 +152,30 @@ const PAGES=[
   {slug:'transcribe',kind:'special',tool:'transcribe',cat:'audio',title:'音声・動画の文字起こし（Whisper）',h1:'文字起こしツール',
    desc:'音声・動画をAI（Whisper）で文字起こししてTXTと字幕SRTを出力。日本語・英語対応、アップロード不要、ブラウザ内処理、無料・登録不要。',
    lead:'会議・インタビュー・動画の音声を、AI（Whisper）でテキストに変換します。字幕ファイル（SRT）も同時に出力できます。音声はサーバーに送られず、認識はブラウザの中で行われます。'},
+  {slug:'qr-reader',kind:'special',tool:'qrreader',cat:'tool',title:'QR・バーコード読み取り',h1:'QR・バーコード読み取りツール',
+   desc:'画像やカメラからQRコード・バーコード（JAN/EAN/UPCなど）を読み取って内容を表示・コピー。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'スクリーンショットや写真の中のQRコードを読み取ります。カメラでの読み取りにも対応し、バーコードは対応ブラウザ（Chrome系）で読めます。画像や映像がサーバーに送られることはありません。'},
+  {slug:'pdf-pages',kind:'special',tool:'pdfpages',cat:'pdf',title:'PDFページ編集（並べ替え・削除・回転）',h1:'PDFページ編集ツール',
+   desc:'PDFのページをサムネイルで確認しながら並べ替え・削除・90°回転して保存。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'PDFのページ順を入れ替えたり、不要なページを消したり、向きを回転したりして保存できます。ファイルはサーバーに送られません。'},
+  {slug:'image-join',kind:'special',tool:'imgjoin',cat:'image',title:'画像連結（縦・横につなぐ）',h1:'画像連結ツール',
+   desc:'複数の画像を縦または横につないで1枚の画像に。間隔・背景色・出力形式（PNG/JPG）指定、並び替え対応。アップロード不要、無料・登録不要。',
+   lead:'複数の画像を上から順に、縦または横につないで1枚にします。スクリーンショットの連結や比較画像作りにどうぞ。画像はサーバーに送られません。'},
+  {slug:'color-palette',kind:'special',tool:'palette',cat:'image',title:'カラーパレット抽出（主要色・HEX・CSS変数）',h1:'カラーパレット抽出ツール',
+   desc:'画像から主要色を抽出して割合順に表示。HEX・RGBコピー、CSS変数出力対応。配色の参考に。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'写真やイラストの主要色を取り出して、HEX・RGBやCSS変数としてコピーできます。デザインの配色決めにどうぞ。画像はサーバーに送られません。'},
+  {slug:'pdf-pagenum',kind:'special',tool:'pdfpagenum',cat:'pdf',title:'PDFにページ番号を追加',h1:'PDFページ番号ツール',
+   desc:'PDFの全ページにページ番号を追加。位置（上下・左中右）・開始番号・書式（1 / 1-10 / - 1 -）を指定可能。アップロード不要、無料・登録不要。',
+   lead:'PDFの全ページにページ番号を入れます。位置・開始番号・書式を選べるので、資料やレポートの仕上げにどうぞ。ファイルはサーバーに送られません。'},
+  {slug:'video-volume',kind:'special',tool:'voladj',cat:'video',title:'動画・音声の音量調整（%指定）',h1:'音量調整ツール',
+   desc:'動画・音声の音量をスライダーで0〜400%に調整。動画はMP4、音声はMP3で出力。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'小さすぎる動画・音声を大きく、大きすぎるものを小さくできます。音量は0〜400%で指定できます。ファイルはサーバーに送られません。'},
+  {slug:'gif-speed',kind:'special',tool:'gifspeed',cat:'image',title:'GIF速度変更（0.5倍・1.5倍・2倍）',h1:'GIF速度変更ツール',
+   desc:'アニメーションGIFの再生速度を0.5倍・1.5倍・2倍に変更。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'GIFアニメーションをゆっくりにしたり、速くしたりできます。ファイルはサーバーに送られません。'},
+  {slug:'image-border',kind:'special',tool:'border',cat:'image',title:'画像に枠・余白追加（Instagram用正方形余白）',h1:'画像枠・余白追加ツール',
+   desc:'画像の周囲に色・太さ指定の枠・余白を追加。Instagram投稿用の正方形余白プリセット付き、複数一括＋ZIP対応。アップロード不要、無料・登録不要。',
+   lead:'写真の周りに枠や余白を付けられます。Instagram用に正方形キャンバスへ中央配置するモードもあります。画像はサーバーに送られません。'},
   // --- 画像ペア ---
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
@@ -238,6 +262,14 @@ function faqs(p){
   if(p.slug==='id-photo')base.unshift(['コンビニで印刷できますか？','はい。「L判印刷シートをダウンロード」で作った画像をコンビニのマルチコピー機でL判写真プリントすると、規定サイズの証明写真が複数枚まとめて印刷できます。切り取り線に沿って切ってお使いください。']);
   if(p.slug==='face-mosaic')base.unshift(['顔が検出できないときは？','横顔・小さい顔・暗い写真・顔が隠れている写真では検出できないことがあります。プレビュー上をドラッグすると、手動でモザイク範囲を追加できます。加工後の画像に検出漏れがないか、必ず確認してください。']);
   if(p.slug==='transcribe')base.unshift(['対応形式と長さの上限は？','MP3・WAV・M4A・OGG・MP4・MOV・WebMなど、ブラウザで再生できる音声・動画に対応しています。1時間を超える音声は処理が重いため、分割してからご利用ください。モデルは初回のみダウンロード（標準base約76MB／軽量tiny約42MB）され、次回からは速く起動します。']);
+  if(p.slug==='qr-reader')base.unshift(['バーコードも読み取れますか？','JAN・EAN・UPCなどのバーコードは、BarcodeDetectorに対応したブラウザ（Chrome系）で画像・カメラの両方から読み取れます。QRコードはどのブラウザでも読み取れます。読み取り結果が送信されることはありません。']);
+  if(p.slug==='pdf-pages')base.unshift(['ページの順番を変えられますか？','はい。サムネイル下の左右ボタンで並べ替え、回転ボタンで90°ずつ回転、削除ボタンでページを除いてから保存できます。「元に戻す」で読み込み直しもできます。']);
+  if(p.slug==='image-join')base.unshift(['大きさの違う画像同士でも連結できますか？','はい。縦連結では幅を、横連結では高さを1枚目の画像に合わせて自動で揃えます。間隔と背景色も指定できます。']);
+  if(p.slug==='color-palette')base.unshift(['抽出した色はどう使えますか？','色見本やHEX・RGBをクリックするとコピーできます。CSS変数（--color-1 など）としてまとめてコピーすることもできます。']);
+  if(p.slug==='pdf-pagenum')base.unshift(['表紙を除いて2ページ目から1番にできますか？','開始番号を0にすると、1ページ目が0、2ページ目が1になります。書式は「1」「1 / 10」「- 1 -」から選べます。']);
+  if(p.slug==='video-volume')base.unshift(['音量を上げすぎるとどうなりますか？','200%を超えるあたりから音が割れやすくなります。まずは150%程度から試すのがおすすめです。音量正規化ツールと違い、全体を一律に倍率で調整します。']);
+  if(p.slug==='gif-speed')base.unshift(['GIFの容量は変わりますか？','速度変更に伴って再エンコードするため、容量は少し変わることがあります。軽くしたい場合はGIF圧縮ツールもお試しください。']);
+  if(p.slug==='image-border')base.unshift(['Instagram用正方形余白とは？','長方形の写真を切り取らずに、正方形キャンバスの中央へ配置して余白を付けるモードです。投稿時に上下左右が切れるのを防げます。']);
   if(p.slug==='noise-removal')base.unshift(['どんな音に効きますか？','エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去することもできます。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -410,6 +442,24 @@ footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;f
 .allTools.open .mega{transform:translateY(0)}
 .badge-free{display:none}#langToggle{padding:4px 9px!important;font-size:12px!important}.pair .fmt{white-space:normal}.nav{gap:14px}}
 @media(max-width:640px){.logo{font-size:14.5px;gap:5px}.logo svg{width:24px;height:24px}.nav{gap:7px;padding:10px 10px}.allTools>button{font-size:13px;padding:6px 8px;white-space:nowrap}.badge-free{display:none}.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
+
+
+.pageGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.pageCard{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);text-align:center}
+.pageCard img{max-width:100%;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;transition:transform .2s}
+.pageLabel{font-size:12.5px;font-weight:700;color:var(--sub);margin:8px 0 6px}
+.pageBtns{display:flex;justify-content:center;gap:4px}
+.pageBtns button{background:none;border:1px solid var(--line);cursor:pointer;color:var(--sub);padding:6px;border-radius:8px}
+.pageBtns button:hover:not(:disabled){color:var(--blue);border-color:var(--blue)}
+.pageBtns button:disabled{opacity:.35;cursor:not-allowed}
+.pageBtns svg{width:16px;height:16px;display:block}
+.swatchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.swatch{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.swatchChip{display:block;width:100%;height:64px;border:0;cursor:pointer;padding:0}
+.swatchInfo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px}
+.swatchInfo button{background:none;border:0;cursor:pointer;color:var(--ink);font-weight:700;font-size:13.5px;font-family:inherit;padding:0;text-align:left}
+.swatchInfo button:hover{color:var(--blue)}
+.swatchInfo span{color:var(--sub);font-size:12px;font-weight:600}
 
 /* ===== ダークモード ===== */
 html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
@@ -1521,6 +1571,142 @@ function specialBodyNew(p){
     <textarea id="asrText" rows="8" readonly placeholder="文字起こし結果がここに表示されます" style="width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.7"></textarea>
     <div class="results" id="results"></div>
   </div>`;
+  if(p.tool==='qrreader')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">QRコード・バーコードの画像をここにドロップ</h2>
+      <p>スクリーンショットや写真から読み取ります。Ctrl+Vで貼り付けもできます。画像はアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif" hidden>
+    </div>
+    <div class="ctl">
+      <button class="btn ghost" id="camBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>カメラで読み取る</button>
+      <button class="btn ghost" id="camStop" type="button" style="display:none">カメラを止める</button>
+    </div>
+    <video id="camVideo" playsinline muted style="display:none;width:100%;max-width:520px;margin-top:16px;border-radius:14px;border:1px solid var(--line)"></video>
+    <p class="status" id="status">画像を選ぶか、カメラを起動してください。QRコードは画像・カメラの両方、バーコード（JAN/EAN/UPCなど）は対応ブラウザ（Chrome系）のカメラ・画像で読み取れます。読み取り結果がサーバーに送られることはありません。</p>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='pdfpages')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">PDFファイルをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="go" type="button" disabled>${ICONS.dl}編集したPDFを保存</button>
+      <button class="btn ghost" id="resetPages" type="button" disabled>元に戻す</button>
+    </div>
+    <p class="status" id="status">PDFを選ぶとページのサムネイルが表示されます。左右ボタンで並べ替え、回転ボタンで90°回転、削除ボタンでページを除いてから保存できます。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="pageGrid" id="pageGrid"></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='imgjoin')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">連結する画像をここにドロップ</h2>
+      <p>複数まとめてOK。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="${IMG_ACCEPT}" multiple hidden>
+    </div>
+    <div class="fileList" id="fileList"></div>
+    <div class="ctl">
+      <div class="field"><label for="joinDir">つなぐ方向</label>
+        <select id="joinDir">
+          <option value="vertical" selected>縦につなぐ</option>
+          <option value="horizontal">横につなぐ</option>
+        </select>
+      </div>
+      <div class="field"><label for="joinGap">間隔px</label>
+        <input type="number" id="joinGap" min="0" max="500" step="1" value="0" style="width:100px">
+      </div>
+      <div class="field"><label for="joinBg">背景色</label>
+        <input type="color" id="joinBg" value="#ffffff" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <div class="field"><label for="joinFmt">出力形式</label>
+        <select id="joinFmt">
+          <option value="png" selected>PNG</option>
+          <option value="jpg">JPG</option>
+        </select>
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}連結する</button>
+    </div>
+    <p class="status" id="status">画像を2枚以上選んでください。縦連結では幅を、横連結では高さを1枚目に合わせて揃えます。順番は上下ボタンで変えられます。</p>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='palette')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">色を抽出する画像をここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="${IMG_ACCEPT}" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="palCount">抽出する色数</label>
+        <select id="palCount">
+          <option value="5">5色</option>
+          <option value="8" selected>8色</option>
+          <option value="12">12色</option>
+        </select>
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}色を抽出する</button>
+      <button class="btn ghost" id="copyCss" type="button" disabled>CSS変数をコピー</button>
+    </div>
+    <p class="status" id="status">画像を選んで「色を抽出する」を押してください。主要色を割合順に表示し、HEX・RGBをクリックでコピーできます。</p>
+    <div class="swatchGrid" id="swatches"></div>
+    <textarea id="cssOut" rows="6" readonly placeholder="CSS変数がここに表示されます" style="width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.7"></textarea>
+  </div>`;
+  if(p.tool==='pdfpagenum')return singleBody('PDFファイルをここにドロップ','.pdf,application/pdf',`
+      <div class="field"><label for="pageNumPos">位置</label>
+        <select id="pageNumPos">
+          <option value="bottom-center" selected>下・中央</option>
+          <option value="bottom-right">下・右</option>
+          <option value="bottom-left">下・左</option>
+          <option value="top-center">上・中央</option>
+          <option value="top-right">上・右</option>
+          <option value="top-left">上・左</option>
+        </select>
+      </div>
+      <div class="field"><label for="pageNumStart">開始番号</label>
+        <input type="number" id="pageNumStart" min="0" max="100000" step="1" value="1" style="width:100px">
+      </div>
+      <div class="field"><label for="pageNumFormat">書式</label>
+        <select id="pageNumFormat">
+          <option value="n" selected>1</option>
+          <option value="n-total">1 / 10（現在 / 総数）</option>
+          <option value="dash">- 1 -</option>
+        </select>
+      </div>`,'ページ番号を入れる','PDFを選んで位置・開始番号・書式を指定し、「ページ番号を入れる」を押してください。全ページに番号が追加されます。');
+  if(p.tool==='voladj')return singleBody('動画・音声ファイルをここにドロップ',AUDVID_ACCEPT,`
+      <div class="field"><label for="volPercent">音量 <span id="volVal">150%</span></label>
+        <input type="range" id="volPercent" min="0" max="400" step="5" value="150" style="width:200px" oninput="document.getElementById('volVal').textContent=this.value+'%'">
+      </div>
+      ${BITRATE_CTL}`,'音量を調整する','動画・音声を選んで音量（0〜400%）を指定し、「音量を調整する」を押してください。動画はMP4、音声はMP3で出力します。大きくしすぎると音が割れることがあります。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='gifspeed')return singleBody('GIFファイルをここにドロップ','.gif,image/gif',`
+      <div class="field"><label for="rate">速度</label>
+        <select id="rate">
+          <option value="0.5">0.5倍（ゆっくり）</option>
+          <option value="1.5" selected>1.5倍</option>
+          <option value="2">2倍（速く）</option>
+        </select>
+      </div>`,'速度を変更する','GIFを選んで速度を指定し、「速度を変更する」を押してください。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='border')return multiImgBody('画像ファイルをここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="borderMode">種類</label>
+        <select id="borderMode">
+          <option value="frame" selected>枠・余白（周囲に均等）</option>
+          <option value="square">正方形余白（Instagram用）</option>
+        </select>
+      </div>
+      <div class="field"><label for="borderColor">色</label>
+        <input type="color" id="borderColor" value="#ffffff" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <div class="field"><label for="borderWidth">太さpx</label>
+        <input type="number" id="borderWidth" min="0" max="1000" step="5" value="40" style="width:100px">
+      </div>`,'枠・余白を追加する','画像を選んで種類・色・太さを指定してください。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。');
   return null;
 }
 function specialScript(p){
@@ -3029,6 +3215,385 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   btn.disabled=false;
 };
 <\/script>`;
+  if(p.tool==='qrreader')return `
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"><\/script>
+<script type="module">
+${COMMON_JS}
+/* QR読み取り: jsQR (Apache-2.0) / バーコード: BarcodeDetector（対応ブラウザのみ） */
+let stream=null,scanning=false,lastText='';
+function showResult(text,format){
+  if(!text||text===lastText)return;
+  lastText=text;
+  const isUrl=/^https?:\\/\\//i.test(text);
+  const row=document.createElement('div');row.className='fileRow';
+  row.innerHTML='<span class="name" style="word-break:break-all">'+escHtml(text)+'</span><span class="sub">'+escHtml(format||'')+'</span><span class="sp"></span>';
+  const cp=document.createElement('button');cp.className='btn ghost';cp.style.padding='9px 16px';cp.style.fontSize='14px';cp.textContent='コピー';
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('コピーしました')}catch(e){toast('コピーできませんでした')}};
+  row.appendChild(cp);
+  if(isUrl){
+    const op=document.createElement('a');op.className='btn';op.style.padding='9px 16px';op.style.fontSize='14px';
+    op.href=text;op.target='_blank';op.rel='noopener noreferrer';op.textContent='リンクを開く';
+    row.appendChild(op);
+  }
+  $('#results').prepend(row);
+  setStatus('読み取りました。');
+  if(window.gtag)gtag('event','conversion',{conversion_pair:'image>qrreader'});
+}
+async function decodeCanvas(cv){
+  const ctx=cv.getContext('2d',{willReadFrequently:true});
+  const img=ctx.getImageData(0,0,cv.width,cv.height);
+  if(window.jsQR){
+    const code=jsQR(img.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});
+    if(code&&code.data){showResult(code.data,'QRコード');return true}
+  }
+  if('BarcodeDetector' in window){
+    try{
+      const det=new BarcodeDetector();
+      const codes=await det.detect(cv);
+      if(codes.length&&codes[0].rawValue){showResult(codes[0].rawValue,codes[0].format||'バーコード');return true}
+    }catch(e){}
+  }
+  return false;
+}
+wireDrop($('#drop'),$('#fileInput'),async fs=>{
+  const f=fs[0];if(!f)return;
+  if(!f.type.startsWith('image/')){toast('画像ファイルを選んでください: '+f.name);return}
+  lastText='';
+  setStatus('読み取り中…');
+  try{
+    const bmp=await createImageBitmap(f);
+    const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(bmp.width*scale));cv.height=Math.max(1,Math.round(bmp.height*scale));
+    cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+    if(!await decodeCanvas(cv))setStatus('コードが見つかりませんでした。コードが大きく・まっすぐ写った画像をお試しください。バーコードは対応ブラウザ（Chrome系）でのみ読み取れます。');
+  }catch(e){setStatus('画像を読み取れませんでした。別の画像をお試しください。')}
+});
+async function scanLoop(){
+  const video=$('#camVideo');
+  const cv=document.createElement('canvas');
+  while(scanning&&stream){
+    if(video.readyState>=2&&video.videoWidth){
+      cv.width=video.videoWidth;cv.height=video.videoHeight;
+      cv.getContext('2d').drawImage(video,0,0);
+      await decodeCanvas(cv);
+    }
+    await new Promise(r=>setTimeout(r,250));
+  }
+}
+function stopCam(){
+  scanning=false;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  $('#camVideo').style.display='none';
+  $('#camStop').style.display='none';
+  $('#camBtn').style.display='';
+}
+$('#camBtn').onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('このブラウザはカメラに対応していません');return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  }catch(e){toast('カメラを起動できませんでした。ブラウザのカメラ許可をご確認ください');return}
+  const video=$('#camVideo');
+  video.srcObject=stream;video.style.display='block';
+  await video.play().catch(()=>{});
+  $('#camBtn').style.display='none';$('#camStop').style.display='';
+  lastText='';scanning=true;
+  setStatus('カメラでコードを写してください。読み取ると結果が表示されます。映像は送信されません。');
+  scanLoop();
+};
+$('#camStop').onclick=()=>{stopCam();setStatus('カメラを止めました。')};
+window.addEventListener('pagehide',stopCam);
+<\/script>`;
+  if(p.tool==='pdfpages')return `
+<script type="module">
+${COMMON_JS}
+/* PDFページ編集: サムネイルは pdf.js (Apache-2.0)、保存は pdf-lib (MIT) */
+let file=null,pages=[],origCount=0;
+async function loadPdfLib(){
+  if(window.PDFLib)return window.PDFLib;
+  await new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+    sc.onload=resolve;sc.onerror=()=>reject(new Error('PDFエンジンの読み込みに失敗しました'));
+    document.head.appendChild(sc);
+  });
+  return window.PDFLib;
+}
+function renderPages(){
+  const grid=$('#pageGrid');
+  grid.innerHTML='';
+  pages.forEach((pg,i)=>{
+    const card=document.createElement('div');card.className='pageCard';
+    const img=document.createElement('img');img.src=pg.thumb;img.alt=(pg.srcIndex+1)+'ページ目';
+    img.style.transform='rotate('+pg.rotate+'deg)';
+    const label=document.createElement('div');label.className='pageLabel';
+    label.textContent=(i+1)+' 枚目（元 '+(pg.srcIndex+1)+' ページ'+(pg.rotate?'・'+pg.rotate+'°回転':'')+'）';
+    const btns=document.createElement('div');btns.className='pageBtns';
+    const mk=(title,path,fn,dis)=>{
+      const b=document.createElement('button');b.type='button';b.title=title;b.disabled=!!dis;
+      b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+path+'"/></svg>';
+      b.onclick=fn;return b;
+    };
+    btns.appendChild(mk('左へ移動','M15 18l-6-6 6-6',()=>{const t=pages[i-1];pages[i-1]=pages[i];pages[i]=t;renderPages()},i===0));
+    btns.appendChild(mk('右へ移動','M9 6l6 6-6 6',()=>{const t=pages[i+1];pages[i+1]=pages[i];pages[i]=t;renderPages()},i===pages.length-1));
+    btns.appendChild(mk('90°回転','M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6',()=>{pg.rotate=(pg.rotate+90)%360;renderPages()}));
+    btns.appendChild(mk('このページを削除','M18 6L6 18M6 6l12 12',()=>{pages.splice(i,1);renderPages()}));
+    card.appendChild(img);card.appendChild(label);card.appendChild(btns);
+    grid.appendChild(card);
+  });
+  $('#go').disabled=!pages.length;
+  $('#resetPages').disabled=!file;
+  if(file)setStatus(pages.length+' ページ（元 '+origCount+' ページ）。並べ替え・回転・削除をして「編集したPDFを保存」を押してください。');
+}
+async function loadPdf(f){
+  file=f;pages=[];$('#results').innerHTML='';
+  setStatus('ページを読み込んでいます…');
+  const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;
+  origCount=doc.numPages;
+  for(let i=1;i<=doc.numPages;i++){
+    const page=await doc.getPage(i);
+    const vp0=page.getViewport({scale:1});
+    const scale=220/Math.max(vp0.width,vp0.height);
+    const vp=page.getViewport({scale});
+    const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    pages.push({srcIndex:i-1,rotate:0,thumb:c.toDataURL('image/jpeg',0.8)});
+    setProgress(i/doc.numPages);
+  }
+  hideProgress();
+  $('#dropTitle').textContent=f.name+'（'+fmtSize(f.size)+'・'+origCount+'ページ）';
+  renderPages();
+}
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(ext!=='pdf'){toast('PDFファイルを選んでください: '+fs[0].name);return}
+  loadPdf(fs[0]).catch(e=>{hideProgress();setStatus('エラー: '+(e.message||'PDFを読み取れませんでした'))});
+});
+$('#resetPages').onclick=()=>{if(file)loadPdf(file).catch(e=>setStatus('エラー: '+(e.message||'読み込みに失敗しました')))};
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(!file||!pages.length)return;
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('保存中…');
+    const {PDFDocument,degrees}=await loadPdfLib();
+    const src=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:true});
+    const out=await PDFDocument.create();
+    const copied=await out.copyPages(src,pages.map(pg=>pg.srcIndex));
+    copied.forEach((page,i)=>{
+      if(pages[i].rotate)page.setRotation(degrees(((page.getRotation().angle||0)+pages[i].rotate)%360));
+      out.addPage(page);
+    });
+    const bytes=await out.save();
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    const name=file.name.replace(/\\.[^.]+$/,'')+'_edited.pdf';
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+escHtml(name)+'</span><span class="sub">'+fmtSize(blob.size)+'・'+pages.length+'ページ</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
+    row.appendChild(b);$('#results').appendChild(row);
+    setStatus('編集したPDFを作成しました（'+pages.length+'ページ）。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfedit'});
+  }catch(e){
+    setStatus('エラー: '+(e.message||'保存に失敗しました'));toast(e.message||'保存に失敗しました');
+  }
+  btn.disabled=!pages.length;
+};
+<\/script>`;
+  if(p.tool==='imgjoin')return `
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+${COMMON_JS}
+const EXTS=['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif'];
+let files=[];
+async function loadBmp(f){
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='heic'||ext==='heif'){
+    const out=await heic2any({blob:f,toType:'image/png'});
+    return createImageBitmap(Array.isArray(out)?out[0]:out);
+  }
+  if(ext==='svg'){
+    const url=URL.createObjectURL(f);
+    try{
+      const img=new Image();
+      await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('SVGを読み取れませんでした'));img.src=url});
+      if(!img.naturalWidth||!img.naturalHeight){img.width=800;img.height=600}
+      return img;
+    }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  }
+  return createImageBitmap(f);
+}
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  for(const f of fs){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(!EXTS.includes(ext)&&!f.type.startsWith('image/')){toast('対応していない形式です: '+f.name);continue}
+    files.push(f);
+  }
+  renderFiles();
+});
+function renderFiles(){
+  $('#fileList').innerHTML=files.map((f,i)=>'<div class="fileRow"><span class="name">'+(i+1)+'. '+escHtml(f.name)+'</span><span class="sub">'+fmtSize(f.size)+'</span><span class="sp"></span>'
+    +'<button class="iconbtn" data-up="'+i+'" title="上へ" '+(i===0?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg></button>'
+    +'<button class="iconbtn" data-down="'+i+'" title="下へ" '+(i===files.length-1?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>'
+    +'<button class="iconbtn" data-del="'+i+'" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>').join('');
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.del,1);renderFiles()});
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;const t=files[i-1];files[i-1]=files[i];files[i]=t;renderFiles()});
+  document.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>{const i=+b.dataset.down;const t=files[i+1];files[i+1]=files[i];files[i]=t;renderFiles()});
+  $('#go').disabled=files.length<2;
+  if(files.length)setStatus(files.length+' 枚の画像を選択中。'+(files.length<2?'もう1枚追加してください。':'方向と間隔を確認して「連結する」を押してください。'));
+}
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(files.length<2)return;
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('連結中…');
+    const bmps=[];
+    for(const f of files)bmps.push(await loadBmp(f));
+    const dir=$('#joinDir').value;
+    const gap=Math.max(0,Math.min(500,Math.round(Number($('#joinGap').value)||0)));
+    const bg=$('#joinBg').value;
+    let cw,ch;const dims=[];
+    if(dir==='vertical'){
+      cw=bmps[0].width;
+      ch=gap*(bmps.length-1);
+      for(const b of bmps){const h=Math.round(b.height*cw/b.width);dims.push({w:cw,h});ch+=h}
+    }else{
+      ch=bmps[0].height;
+      cw=gap*(bmps.length-1);
+      for(const b of bmps){const w=Math.round(b.width*ch/b.height);dims.push({w,h:ch});cw+=w}
+    }
+    if(cw>30000||ch>30000||cw*ch>120000000)throw new Error('連結後の画像が大きすぎます。枚数を減らすか、先にリサイズしてください');
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;
+    const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);
+    let x=0,y=0;
+    bmps.forEach((b,i)=>{
+      ctx.drawImage(b,x,y,dims[i].w,dims[i].h);
+      if(dir==='vertical')y+=dims[i].h+gap;else x+=dims[i].w+gap;
+    });
+    const fmt=$('#joinFmt').value;
+    const blob=await new Promise(r=>c.toBlob(r,fmt==='jpg'?'image/jpeg':'image/png',0.92));
+    if(!blob)throw new Error('画像の作成に失敗しました');
+    const name='joined.'+fmt;
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<img class="resultThumb" alt="連結結果プレビュー" src="'+URL.createObjectURL(blob)+'"><span class="name">'+name+'</span><span class="sub">'+cw+'×'+ch+'px・'+fmtSize(blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
+    row.appendChild(b);$('#results').appendChild(row);
+    setStatus(files.length+' 枚を連結しました（'+cw+'×'+ch+'px）。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>imgjoin'});
+  }catch(e){
+    setStatus('エラー: '+(e.message||'連結に失敗しました'));toast(e.message||'連結に失敗しました');
+  }
+  btn.disabled=files.length<2;
+};
+<\/script>`;
+  if(p.tool==='palette')return `
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+${COMMON_JS}
+let file=null,cssText='';
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(!['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif'].includes(ext)&&!fs[0].type.startsWith('image/')){toast('画像ファイルを選んでください: '+fs[0].name);return}
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  $('#go').disabled=false;
+  setStatus('色数を選んで「色を抽出する」を押してください。');
+});
+async function copyText(t,msg){
+  try{await navigator.clipboard.writeText(t);toast(msg||('コピーしました: '+t))}
+  catch(e){toast('コピーできませんでした')}
+}
+$('#go').onclick=async()=>{
+  if(!file)return;
+  const btn=$('#go');btn.disabled=true;
+  try{
+    setStatus('抽出中…');
+    let bmp;
+    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    if(ext==='heic'||ext==='heif'){
+      const out=await heic2any({blob:file,toType:'image/png'});
+      bmp=await createImageBitmap(Array.isArray(out)?out[0]:out);
+    }else bmp=await createImageBitmap(file);
+    const scale=Math.min(1,200/Math.max(bmp.width,bmp.height));
+    const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(bmp,0,0,w,h);
+    const data=ctx.getImageData(0,0,w,h).data;
+    // 4bit/チャンネルに量子化して頻度集計し、近い色は統合する
+    const buckets=new Map();
+    let total=0;
+    for(let i=0;i<data.length;i+=4){
+      if(data[i+3]<128)continue;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      const key=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+      let bk=buckets.get(key);
+      if(!bk){bk={n:0,r:0,g:0,b:0};buckets.set(key,bk)}
+      bk.n++;bk.r+=r;bk.g+=g;bk.b+=b;total++;
+    }
+    if(!total)throw new Error('色を抽出できませんでした（透明な画像の可能性があります）');
+    const sorted=[...buckets.values()].map(bk=>({n:bk.n,r:Math.round(bk.r/bk.n),g:Math.round(bk.g/bk.n),b:Math.round(bk.b/bk.n)}))
+      .sort((a,b)=>b.n-a.n);
+    const want=Number($('#palCount').value)||8;
+    const picked=[];
+    for(const col of sorted){
+      if(picked.length>=want)break;
+      const near=picked.some(p=>Math.hypot(p.r-col.r,p.g-col.g,p.b-col.b)<36);
+      if(!near)picked.push(col);
+    }
+    for(const col of sorted){if(picked.length>=want)break;if(!picked.includes(col))picked.push(col)}
+    const hex2=v=>v.toString(16).padStart(2,'0');
+    const grid=$('#swatches');grid.innerHTML='';
+    const lines=[];
+    picked.forEach((col,i)=>{
+      const hex=('#'+hex2(col.r)+hex2(col.g)+hex2(col.b)).toUpperCase();
+      const rgb='rgb('+col.r+', '+col.g+', '+col.b+')';
+      const pct=(col.n/total*100).toFixed(1);
+      lines.push('  --color-'+(i+1)+': '+hex+';');
+      const card=document.createElement('div');card.className='swatch';
+      const chip=document.createElement('button');chip.type='button';chip.className='swatchChip';
+      chip.style.background=hex;chip.title='HEXをコピー';
+      chip.onclick=()=>copyText(hex);
+      const info=document.createElement('div');info.className='swatchInfo';
+      const hb=document.createElement('button');hb.type='button';hb.textContent=hex;hb.title='HEXをコピー';hb.onclick=()=>copyText(hex);
+      const rb=document.createElement('button');rb.type='button';rb.textContent=rgb;rb.title='RGBをコピー';rb.onclick=()=>copyText(rgb);
+      const pc=document.createElement('span');pc.textContent=pct+'%';
+      info.appendChild(hb);info.appendChild(rb);info.appendChild(pc);
+      card.appendChild(chip);card.appendChild(info);
+      grid.appendChild(card);
+    });
+    cssText=':root {\\n'+lines.join('\\n')+'\\n}';
+    $('#cssOut').value=cssText;
+    $('#copyCss').disabled=false;
+    setStatus(picked.length+' 色を抽出しました。色やHEX・RGBをクリックするとコピーできます。');
+    if(window.gtag)gtag('event','conversion',{conversion_pair:'image>palette'});
+  }catch(e){
+    setStatus('エラー: '+(e.message||'抽出に失敗しました'));toast(e.message||'抽出に失敗しました');
+  }
+  btn.disabled=false;
+};
+$('#copyCss').onclick=()=>{if(cssText)copyText(cssText,'CSS変数をコピーしました')};
+<\/script>`;
+  if(p.tool==='pdfpagenum')return singleScript('pdfpagenum',
+    "{pageNumPos:$('#pageNumPos').value,pageNumStart:parseInt($('#pageNumStart').value,10)||1,pageNumFormat:$('#pageNumFormat').value}",
+    'pdf>pdfpagenum',['pdf'],'PDFファイルを選んでください',
+    "setStatus('ページ番号を追加しました。');");
+  if(p.tool==='voladj')return singleScript('voladj',
+    "{volPercent:Number($('#volPercent').value),bitrate:$('#bitrate').value}",
+    'media>voladj',['mp3','wav','ogg','m4a','flac','aac','opus','mp4','mov','webm','mkv','avi','m4v'],'対応していない形式です',
+    "setStatus('音量調整が完了しました（'+$('#volPercent').value+'%）。');");
+  if(p.tool==='gifspeed')return singleScript('gifspeed',
+    "{rate:parseFloat($('#rate').value)}",
+    'gif>gifspeed',['gif'],'GIFファイルを選んでください',
+    "setStatus('GIFの速度を変更しました（'+$('#rate').value+'倍）。');");
+  if(p.tool==='border')return multiImgScript('border',
+    "{borderMode:$('#borderMode').value,borderColor:$('#borderColor').value,borderWidth:parseInt($('#borderWidth').value,10)||0}",
+    'image>border','border-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
   if(p.tool==='gifcompress')return singleScript('gifcompress',
     "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",'gif>gifcompress',
     ['gif'],'GIFファイルを選んでください',
@@ -3078,8 +3643,8 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../zip-creator/">ZIP作成</a>
-<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../guide/">使い方ガイド</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../zip-creator/">ZIP作成</a>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../guide/">使い方ガイド</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>

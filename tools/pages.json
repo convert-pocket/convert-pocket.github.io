@@ -315,6 +315,62 @@
     "kind": "special"
   },
   {
+    "slug": "qr-reader",
+    "path": "qr-reader/index.html",
+    "url": "https://convert-pocket.github.io/qr-reader/",
+    "title": "QR・バーコード読み取り",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-pages",
+    "path": "pdf-pages/index.html",
+    "url": "https://convert-pocket.github.io/pdf-pages/",
+    "title": "PDFページ編集（並べ替え・削除・回転）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-join",
+    "path": "image-join/index.html",
+    "url": "https://convert-pocket.github.io/image-join/",
+    "title": "画像連結（縦・横につなぐ）",
+    "kind": "special"
+  },
+  {
+    "slug": "color-palette",
+    "path": "color-palette/index.html",
+    "url": "https://convert-pocket.github.io/color-palette/",
+    "title": "カラーパレット抽出（主要色・HEX・CSS変数）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-pagenum",
+    "path": "pdf-pagenum/index.html",
+    "url": "https://convert-pocket.github.io/pdf-pagenum/",
+    "title": "PDFにページ番号を追加",
+    "kind": "special"
+  },
+  {
+    "slug": "video-volume",
+    "path": "video-volume/index.html",
+    "url": "https://convert-pocket.github.io/video-volume/",
+    "title": "動画・音声の音量調整（%指定）",
+    "kind": "special"
+  },
+  {
+    "slug": "gif-speed",
+    "path": "gif-speed/index.html",
+    "url": "https://convert-pocket.github.io/gif-speed/",
+    "title": "GIF速度変更（0.5倍・1.5倍・2倍）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-border",
+    "path": "image-border/index.html",
+    "url": "https://convert-pocket.github.io/image-border/",
+    "title": "画像に枠・余白追加（Instagram用正方形余白）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

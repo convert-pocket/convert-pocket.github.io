@@ -25,6 +25,7 @@
 - [動画フレーム抽出](https://convert-pocket.github.io/video-to-frames/)（FPS指定、ZIP一括）
 - [MP4→MP3](https://convert-pocket.github.io/mp4-to-mp3/) / [MP4→GIF](https://convert-pocket.github.io/mp4-to-gif/) / [MOV→MP4](https://convert-pocket.github.io/mov-to-mp4/) など
 - [動画ループ](https://convert-pocket.github.io/video-loop/)（2回・3回繰り返し結合）
+- [動画・音声の音量調整](https://convert-pocket.github.io/video-volume/)（スライダーで0〜400%指定）
 
 ### 画像
 - [背景透過](https://convert-pocket.github.io/background-removal/)（AI切り抜き）
@@ -35,6 +36,10 @@
 - [EXIF・位置情報削除](https://convert-pocket.github.io/exif-remover/)（撮影日時・カメラ・GPS位置情報を表示して削除）
 - [証明写真メーカー](https://convert-pocket.github.io/id-photo/)（履歴書・パスポート・免許証・マイナンバーサイズ、L判印刷シート付き）
 - [自動顔モザイク](https://convert-pocket.github.io/face-mosaic/)（顔を自動検出してモザイク・ぼかし・黒塗り、手動追加対応）
+- [画像連結](https://convert-pocket.github.io/image-join/)（縦・横につないで1枚に、間隔・背景色指定）
+- [画像に枠・余白追加](https://convert-pocket.github.io/image-border/)（Instagram用正方形余白プリセット付き）
+- [カラーパレット抽出](https://convert-pocket.github.io/color-palette/)（主要色をHEX・RGB・CSS変数でコピー）
+- [GIF速度変更](https://convert-pocket.github.io/gif-speed/)（0.5倍・1.5倍・2倍）
 
 ### 音声
 - [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
@@ -46,7 +51,9 @@
 - [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
 - [PDFに透かし](https://convert-pocket.github.io/pdf-watermark/)（全ページに斜め・半透明の透かし文字、日本語対応）
 - [PDFに署名](https://convert-pocket.github.io/pdf-sign/)（手書き署名を最終ページに貼り付け）
-- [QRコード作成](https://convert-pocket.github.io/qr-code/)
+- [PDFページ編集](https://convert-pocket.github.io/pdf-pages/)（サムネイルで並べ替え・削除・回転）
+- [PDFにページ番号](https://convert-pocket.github.io/pdf-pagenum/)（位置・開始番号・書式指定）
+- [QRコード作成](https://convert-pocket.github.io/qr-code/) / [QR・バーコード読み取り](https://convert-pocket.github.io/qr-reader/)（画像・カメラ対応）
 - [使い方ガイド](https://convert-pocket.github.io/guide/)（HEIC→JPG・MP4→MP3・背景透過・QRコード・位置情報削除の解説記事）
 - [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、ハッシュ、UUID、文字数カウントなど）
 
