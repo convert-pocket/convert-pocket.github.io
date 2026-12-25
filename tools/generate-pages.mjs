@@ -697,6 +697,7 @@ const $=s=>document.querySelector(s);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)};
 const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function appendDriveBtn(row,r){if(window.CPCloudSave&&CPCloudSave.enabled())row.appendChild(CPCloudSave.makeDriveButton(()=>({blob:r.blob,name:r.name})))}
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
@@ -908,7 +909,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.innerHTML=(TARGET==='bgremove'?'<img class="resultThumb checker" alt="透過結果プレビュー" src="'+URL.createObjectURL(r.blob)+'">':'')+'<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-        row.appendChild(b);$('#results').appendChild(row);
+        row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>'+TARGET});
@@ -1019,7 +1020,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-        row.appendChild(b);$('#results').appendChild(row);
+        row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'${gaPair}'});
@@ -1070,7 +1071,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'${gaPair}'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
@@ -3070,7 +3071,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(files[i].size)+' → '+fmtSize(r.blob.size)+(ratio>0?'（'+ratio+'%削減）':ratio<0?'（'+(-ratio)+'%増加）':'（同じ容量）')+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-        row.appendChild(b);$('#results').appendChild(row);
+        row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
@@ -3120,7 +3121,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>'+target});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'圧縮に失敗しました'));toast(e.message||'圧縮に失敗しました');
@@ -3243,7 +3244,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>merge'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'結合に失敗しました'));toast(e.message||'結合に失敗しました');
@@ -3433,7 +3434,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'${isV?'video':'audio'}>${p.tool}'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'切り取りに失敗しました'));toast(e.message||'切り取りに失敗しました');
@@ -3470,7 +3471,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>vrotate'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'回転に失敗しました'));toast(e.message||'回転に失敗しました');
@@ -3516,7 +3517,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'audio>amerge'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'結合に失敗しました'));toast(e.message||'結合に失敗しました');
@@ -3561,7 +3562,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-        row.appendChild(b);$('#results').appendChild(row);
+        row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>iresize'});
@@ -3622,7 +3623,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-        row.appendChild(b);$('#results').appendChild(row);
+        row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>icrop'});
@@ -3669,7 +3670,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>vspeed'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'速度変更に失敗しました'));toast(e.message||'速度変更に失敗しました');
@@ -3704,7 +3705,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfcompress'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'圧縮に失敗しました'));toast(e.message||'圧縮に失敗しました');
@@ -3752,7 +3753,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     const prev=document.createElement('img');
     prev.src=URL.createObjectURL(r.blob);prev.alt='作成したGIFアニメーション';
     prev.style.cssText='max-width:320px;border:1px solid var(--line);border-radius:12px;margin-top:6px';
@@ -3791,7 +3792,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfrotate'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'回転に失敗しました'));toast(e.message||'回転に失敗しました');
@@ -3825,7 +3826,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'files>zipmake'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'ZIPの作成に失敗しました'));toast(e.message||'ZIPの作成に失敗しました');
@@ -3871,7 +3872,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'audio>audiovideo'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'動画の作成に失敗しました'));toast(e.message||'動画の作成に失敗しました');
@@ -3907,7 +3908,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfpages'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'抽出に失敗しました'));toast(e.message||'抽出に失敗しました');
@@ -3993,7 +3994,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
       const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
       b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-      row.appendChild(b);$('#results').appendChild(row);
+      row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     }
     $('#zipAll').disabled=!results.length;
     setStatus(out.length+' 件に分割しました。');
@@ -4046,7 +4047,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     setStatus('署名を入れました（最終ページ）。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfsign'});
   }catch(e){
@@ -4189,7 +4190,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+' / 位置情報: なし</span><span class="sp"></span>';
         const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
         b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-        row.appendChild(b);$('#results').appendChild(row);
+        row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>noexif'});
@@ -4418,7 +4419,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       row.innerHTML='<img class="resultThumb" alt="モザイク結果プレビュー" src="'+URL.createObjectURL(blob)+'"><span class="name">'+escHtml(name)+'</span><span class="sub">'+bs.length+'件の顔・'+fmtSize(blob.size)+'</span><span class="sp"></span>';
       const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
       b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
-      row.appendChild(b);$('#results').appendChild(row);
+      row.appendChild(b);appendDriveBtn(row,{blob:blob,name:name});$('#results').appendChild(row);
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>facemosaic'});
     }catch(e){
@@ -4459,7 +4460,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
       const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
       b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-      row.appendChild(b);$('#results').appendChild(row);
+      row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     }
     setStatus('文字起こしが完了しました。TXTと字幕SRTをダウンロードできます。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'audio>transcribe'});
@@ -4648,7 +4649,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(name)+'</span><span class="sub">'+fmtSize(blob.size)+'・'+pages.length+'ページ</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,{blob:blob,name:name});$('#results').appendChild(row);
     setStatus('編集したPDFを作成しました（'+pages.length+'ページ）。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfedit'});
   }catch(e){
@@ -4735,7 +4736,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<img class="resultThumb" alt="連結結果プレビュー" src="'+URL.createObjectURL(blob)+'"><span class="name">'+name+'</span><span class="sub">'+cw+'×'+ch+'px・'+fmtSize(blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,{blob:blob,name:name});$('#results').appendChild(row);
     setStatus(files.length+' 枚を連結しました（'+cw+'×'+ch+'px）。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>imgjoin'});
   }catch(e){
@@ -4910,7 +4911,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     setStatus('コラージュが完成しました。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>collage'});
   }catch(e){
@@ -4949,7 +4950,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     setStatus('サムネイルが完成しました。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>thumbnail'});
   }catch(e){
@@ -4998,7 +4999,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     setStatus('字幕の焼き付けが完了しました。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>subtitle'});
   }catch(e){
@@ -5038,7 +5039,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
       const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
       b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-      row.appendChild(b);$('#results').appendChild(row);
+      row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     }
     setStatus(out.length+' ページに分割しました。');
     $('#zipAll').disabled=!results.length;
@@ -5093,7 +5094,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
     setStatus('メタデータを保存しました。');
     if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfmeta'});
   }catch(e){
@@ -5765,7 +5766,7 @@ $('#go').onclick=async()=>{
     row.innerHTML='<img class="resultThumb" alt="" src="'+URL.createObjectURL(blob)+'"><span class="name">'+escHtml(name)+'</span><span class="sub">'+fmtSize(blob.size)+'</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,{blob:blob,name:name});$('#results').appendChild(row);
   }
   hideProgress();setStatus(chosen.length+' サイズの作成が完了しました。ZIPでまとめて保存もできます。');
   $('#zipAll').disabled=!results.length;btn.disabled=false;
@@ -5892,7 +5893,7 @@ $('#go').onclick=async()=>{
     row.innerHTML='<span class="name">'+escHtml(name)+'</span><span class="sub">'+fmtSize(blob.size)+'（'+W+'×'+H+'）</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,{blob:blob,name:name});$('#results').appendChild(row);
     setStatus('スペクトログラムが完成しました。横軸が時間、縦軸が周波数（対数スケール、上ほど高音）です。');
     if(window.gtag)gtag('event','conversion',{conversion_pair:'audio>spectro'});
     ac.close();
@@ -6034,7 +6035,7 @@ $('#go').onclick=async()=>{
     row.innerHTML='<span class="name">'+escHtml(name)+'</span><span class="sub">'+fmtSize(blob.size)+'（添付 '+attachFiles.length+'件）</span><span class="sp"></span>';
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(blob,name);
-    row.appendChild(b);$('#results').appendChild(row);
+    row.appendChild(b);appendDriveBtn(row,{blob:blob,name:name});$('#results').appendChild(row);
     setStatus('添付完了。PDFリーダーの添付ファイル一覧から取り出せます。');
     if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfattach'});
   }catch(e){
@@ -7159,6 +7160,8 @@ ${faq}
 </script>
 <div class="toast" id="toast"></div>
 ${script}
+<script src="../assets/cloud-save-config.js"></script>
+<script src="../assets/cloud-save.js"></script>
 <script src="../assets/cp-ui.js"></script>
 <script src="../assets/i18n.js"></script>
 </body>
@@ -7350,6 +7353,8 @@ ${others}
   </section>
 </div>
 ${guideFooter(prefix)}
+<script src="${prefix}assets/cloud-save-config.js"><\/script>
+<script src="${prefix}assets/cloud-save.js"><\/script>
 <script src="${prefix}assets/cp-ui.js"><\/script>
 <script src="${prefix}assets/i18n.js"><\/script>
 </body>
@@ -7371,6 +7376,8 @@ function renderGuideIndex(){
 ${cards}
 </div>
 ${guideFooter(prefix)}
+<script src="${prefix}assets/cloud-save-config.js"><\/script>
+<script src="${prefix}assets/cloud-save.js"><\/script>
 <script src="${prefix}assets/cp-ui.js"><\/script>
 <script src="${prefix}assets/i18n.js"><\/script>
 </body>

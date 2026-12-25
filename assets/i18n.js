@@ -15,7 +15,7 @@
     'お問い合わせ':'Contact','お問い合わせフォーム':'Contact form',
     'ファイルを選択':'Select files','変換する':'Convert','圧縮する':'Compress',
     '切り取る':'Trim','回転する':'Rotate','ダウンロード':'Download',
-    'ZIPでまとめてダウンロード':'Download all as ZIP','すべて変換':'Convert all','クリア':'Clear',
+    'ZIPでまとめてダウンロード':'Download all as ZIP','Driveに保存':'Save to Drive','すべて変換':'Convert all','クリア':'Clear',
     'アップロードなし':'No upload','回数・容量制限なし':'No limits','登録不要':'No sign-up',
     '法人・商用利用OK':'Commercial use OK','変換先':'Convert to','待機中':'Waiting',
     '変換中…':'Converting…','完了':'Done','エラー':'Error','削除':'Delete',
