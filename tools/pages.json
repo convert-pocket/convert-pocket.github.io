@@ -371,6 +371,83 @@
     "kind": "special"
   },
   {
+    "slug": "image-adjust",
+    "path": "image-adjust/index.html",
+    "url": "https://convert-pocket.github.io/image-adjust/",
+    "title": "画像の色調補正（明るさ・コントラスト・彩度・色温度）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-split",
+    "path": "image-split/index.html",
+    "url": "https://convert-pocket.github.io/image-split/",
+    "title": "画像分割（グリッド分割・連番PNG）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-collage",
+    "path": "image-collage/index.html",
+    "url": "https://convert-pocket.github.io/image-collage/",
+    "title": "コラージュ作成（複数画像をグリッド配置）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-vignette",
+    "path": "image-vignette/index.html",
+    "url": "https://convert-pocket.github.io/image-vignette/",
+    "title": "ビネット・ぼかし背景（正方形化）",
+    "kind": "special"
+  },
+  {
+    "slug": "thumbnail-maker",
+    "path": "thumbnail-maker/index.html",
+    "url": "https://convert-pocket.github.io/thumbnail-maker/",
+    "title": "サムネイル作成（YouTube 1280×720・文字入れ）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-silence",
+    "path": "audio-silence/index.html",
+    "url": "https://convert-pocket.github.io/audio-silence/",
+    "title": "無音カット（無音区間の自動除去）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-waveform",
+    "path": "audio-waveform/index.html",
+    "url": "https://convert-pocket.github.io/audio-waveform/",
+    "title": "波形画像生成（音声の波形をPNGに）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-subtitle",
+    "path": "video-subtitle/index.html",
+    "url": "https://convert-pocket.github.io/video-subtitle/",
+    "title": "字幕焼き付け（SRTを動画に埋め込み）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-reverse",
+    "path": "video-reverse/index.html",
+    "url": "https://convert-pocket.github.io/video-reverse/",
+    "title": "動画逆再生（巻き戻し再生）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-split",
+    "path": "pdf-split/index.html",
+    "url": "https://convert-pocket.github.io/pdf-split/",
+    "title": "PDF分割（1ページずつに分ける）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-metadata",
+    "path": "pdf-metadata/index.html",
+    "url": "https://convert-pocket.github.io/pdf-metadata/",
+    "title": "PDFメタデータ編集（タイトル・作者・キーワード）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

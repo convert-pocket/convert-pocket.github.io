@@ -26,6 +26,7 @@
 - [MP4→MP3](https://convert-pocket.github.io/mp4-to-mp3/) / [MP4→GIF](https://convert-pocket.github.io/mp4-to-gif/) / [MOV→MP4](https://convert-pocket.github.io/mov-to-mp4/) など
 - [動画ループ](https://convert-pocket.github.io/video-loop/)（2回・3回繰り返し結合）
 - [動画・音声の音量調整](https://convert-pocket.github.io/video-volume/)（スライダーで0〜400%指定）
+- [動画逆再生](https://convert-pocket.github.io/video-reverse/)（映像と音声を逆再生） / [字幕焼き付け](https://convert-pocket.github.io/video-subtitle/)（SRT字幕を動画に埋め込み）
 
 ### 画像
 - [背景透過](https://convert-pocket.github.io/background-removal/)（AI切り抜き）
@@ -40,12 +41,18 @@
 - [画像に枠・余白追加](https://convert-pocket.github.io/image-border/)（Instagram用正方形余白プリセット付き）
 - [カラーパレット抽出](https://convert-pocket.github.io/color-palette/)（主要色をHEX・RGB・CSS変数でコピー）
 - [GIF速度変更](https://convert-pocket.github.io/gif-speed/)（0.5倍・1.5倍・2倍）
+- [色調補正](https://convert-pocket.github.io/image-adjust/)（明るさ・コントラスト・彩度・色温度、プレビュー付き）
+- [画像分割](https://convert-pocket.github.io/image-split/)（縦・横グリッド分割、連番PNG・ZIP）
+- [コラージュ作成](https://convert-pocket.github.io/image-collage/)（複数写真をグリッド配置）
+- [ビネット・ぼかし背景](https://convert-pocket.github.io/image-vignette/)（四隅を暗く／ぼかし背景で正方形化）
+- [サムネイル作成](https://convert-pocket.github.io/thumbnail-maker/)（YouTube 1280×720ほか、背景画像＋大きな文字）
 
 ### 音声
 - [音声ノイズ除去](https://convert-pocket.github.io/noise-removal/)（RNNoise）
 - MP3/WAV/OGG/M4A/FLAC 相互変換、音量アップ、速度変更
 - [音声逆再生](https://convert-pocket.github.io/audio-reverse/) / [音声分割](https://convert-pocket.github.io/audio-split/)（秒数指定で連番MP3、ZIP一括）
 - [音声・動画の文字起こし](https://convert-pocket.github.io/transcribe/)（Whisperで日本語・英語をテキスト化、字幕SRT付き）
+- [無音カット](https://convert-pocket.github.io/audio-silence/)（無音区間を自動で詰めてMP3に） / [波形画像生成](https://convert-pocket.github.io/audio-waveform/)（波形をPNG画像に）
 
 ### PDF・その他
 - [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
@@ -53,9 +60,10 @@
 - [PDFに署名](https://convert-pocket.github.io/pdf-sign/)（手書き署名を最終ページに貼り付け）
 - [PDFページ編集](https://convert-pocket.github.io/pdf-pages/)（サムネイルで並べ替え・削除・回転）
 - [PDFにページ番号](https://convert-pocket.github.io/pdf-pagenum/)（位置・開始番号・書式指定）
+- [PDF分割](https://convert-pocket.github.io/pdf-split/)（1ページずつ連番出力、ZIP一括） / [PDFメタデータ編集](https://convert-pocket.github.io/pdf-metadata/)（タイトル・作者・キーワードの表示・編集）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/) / [QR・バーコード読み取り](https://convert-pocket.github.io/qr-reader/)（画像・カメラ対応）
 - [使い方ガイド](https://convert-pocket.github.io/guide/)（HEIC→JPG・MP4→MP3・背景透過・QRコード・位置情報削除の解説記事）
-- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、ハッシュ、UUID、文字数カウントなど）
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、ハッシュ、UUID、文字数カウントなど）
 
 ## 特徴
 

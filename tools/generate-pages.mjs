@@ -176,6 +176,39 @@ const PAGES=[
   {slug:'image-border',kind:'special',tool:'border',cat:'image',title:'画像に枠・余白追加（Instagram用正方形余白）',h1:'画像枠・余白追加ツール',
    desc:'画像の周囲に色・太さ指定の枠・余白を追加。Instagram投稿用の正方形余白プリセット付き、複数一括＋ZIP対応。アップロード不要、無料・登録不要。',
    lead:'写真の周りに枠や余白を付けられます。Instagram用に正方形キャンバスへ中央配置するモードもあります。画像はサーバーに送られません。'},
+  {slug:'image-adjust',kind:'special',tool:'imgadjust',cat:'image',title:'画像の色調補正（明るさ・コントラスト・彩度・色温度）',h1:'色調補正ツール',
+   desc:'写真の明るさ・コントラスト・彩度・色温度をスライダーで調整してPNG出力。プレビュー付き、複数一括＋ZIP対応。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'写真の明るさ・コントラスト・彩度・色温度をスライダーで調整できます。プレビューで確認しながら、暗い写真を明るくしたり、色味を暖かく・涼しくしたりできます。画像はサーバーに送られません。'},
+  {slug:'image-split',kind:'special',tool:'imgsplit',cat:'image',title:'画像分割（グリッド分割・連番PNG）',h1:'画像分割ツール',
+   desc:'画像を縦・横のグリッドに分割して連番PNGで出力。ZIP一括ダウンロード対応。SNSの分割投稿やパズル作成に。アップロード不要、無料・登録不要。',
+   lead:'1枚の画像を縦・横のマス目に分割して、連番PNGとして出力します。Instagramの分割投稿や、大きな画像の切り分けにどうぞ。画像はサーバーに送られません。'},
+  {slug:'image-collage',kind:'special',tool:'collage',cat:'image',title:'コラージュ作成（複数画像をグリッド配置）',h1:'コラージュ作成ツール',
+   desc:'複数の写真をグリッド状に並べて1枚のコラージュ画像に。列数・間隔・背景色を指定可能。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'複数の写真を選ぶだけで、グリッド状に並べたコラージュ画像が作れます。列数・間隔・背景色を調整できます。各写真は正方形に中央クロップされます。画像はサーバーに送られません。'},
+  {slug:'image-vignette',kind:'special',tool:'vignette',cat:'image',title:'ビネット・ぼかし背景（正方形化）',h1:'ビネット・ぼかし背景ツール',
+   desc:'写真の四隅を暗くするビネット加工と、ぼかし背景で正方形化する加工に対応。SNS投稿前の仕上げに。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'写真の四隅を暗くして雰囲気を出す「ビネット」と、長方形の写真をぼかし背景で正方形にする加工ができます。複数ファイルのまとめ処理にも対応しています。'},
+  {slug:'thumbnail-maker',kind:'special',tool:'thumbnail',cat:'image',title:'サムネイル作成（YouTube 1280×720・文字入れ）',h1:'サムネイル作成ツール',
+   desc:'背景画像＋大きな文字でYouTubeサムネイル（1280×720）を作成。正方形・縦型・OGPサイズのプリセット、文字色・サイズ・位置・背景の暗さ調整付き。アップロード不要・無料。',
+   lead:'背景画像に大きな文字を入れて、YouTubeサムネイル（1280×720）などを作れます。背景画像なしで単色背景でもOKです。文字の色・大きさ・位置、背景の暗さも調整できます。'},
+  {slug:'audio-silence',kind:'special',tool:'silence',cat:'audio',title:'無音カット（無音区間の自動除去）',h1:'無音カットツール',
+   desc:'音声・動画の無音区間を自動でカットしてMP3出力。講義・会議録音の聞き流しを短縮。しきい値調整付き。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'音声の「間（無音）」を自動で詰めて、短いMP3にします。講義や会議の録音を聞き流すときに便利です。動画ファイルは音声を抽出して処理します。'},
+  {slug:'audio-waveform',kind:'special',tool:'waveform',cat:'audio',title:'波形画像生成（音声の波形をPNGに）',h1:'波形画像生成ツール',
+   desc:'音声・動画の波形をPNG画像として生成。サイズ・波形色・背景色を指定可能。動画サムネイルや資料作りに。アップロード不要、無料・登録不要。',
+   lead:'音声ファイルの波形を画像（PNG）にします。ポッドキャストの告知画像や資料の挿絵にどうぞ。動画ファイルからも生成できます。'},
+  {slug:'video-subtitle',kind:'special',tool:'subtitle',cat:'video',title:'字幕焼き付け（SRTを動画に埋め込み）',h1:'字幕焼き付けツール',
+   desc:'SRT字幕ファイルを動画に焼き付けてMP4出力。文字起こしツールのSRTと組み合わせ可能。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'SRT形式の字幕を動画の映像に直接焼き付けてMP4で出力します。文字起こしツールで作った字幕SRTをそのまま使えます。日本語字幕はフォントの都合で文字化けする場合があります。'},
+  {slug:'video-reverse',kind:'special',tool:'vreverse',cat:'video',title:'動画逆再生（巻き戻し再生）',h1:'動画逆再生ツール',
+   desc:'動画を逆再生（巻き戻し）してMP4出力。音声も逆再生。面白動画や効果演出に。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'動画を後ろから再生する「逆再生」にしてMP4で出力します。音声も一緒に逆再生されます。長い動画は処理に時間がかかるため、短い動画がおすすめです。'},
+  {slug:'pdf-split',kind:'special',tool:'pdfsplit',cat:'pdf',title:'PDF分割（1ページずつに分ける）',h1:'PDF分割ツール',
+   desc:'PDFを1ページずつのファイルに分割して連番出力。ZIP一括ダウンロード対応。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'複数ページのPDFを、1ページずつのPDFファイルに分けて連番で出力します。ZIPでまとめてダウンロードもできます。ファイルはサーバーに送られません。'},
+  {slug:'pdf-metadata',kind:'special',tool:'pdfmeta',cat:'pdf',title:'PDFメタデータ編集（タイトル・作者・キーワード）',h1:'PDFメタデータ編集ツール',
+   desc:'PDFのタイトル・作者・件名・キーワードを表示・編集して保存。文書プロパティの整理に。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'PDFに埋め込まれたタイトル・作者・件名・キーワードを確認して書き換えられます。提出・共有前の文書情報の整理にどうぞ。ファイルはサーバーに送られません。'},
   // --- 画像ペア ---
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
@@ -270,6 +303,17 @@ function faqs(p){
   if(p.slug==='video-volume')base.unshift(['音量を上げすぎるとどうなりますか？','200%を超えるあたりから音が割れやすくなります。まずは150%程度から試すのがおすすめです。音量正規化ツールと違い、全体を一律に倍率で調整します。']);
   if(p.slug==='gif-speed')base.unshift(['GIFの容量は変わりますか？','速度変更に伴って再エンコードするため、容量は少し変わることがあります。軽くしたい場合はGIF圧縮ツールもお試しください。']);
   if(p.slug==='image-border')base.unshift(['Instagram用正方形余白とは？','長方形の写真を切り取らずに、正方形キャンバスの中央へ配置して余白を付けるモードです。投稿時に上下左右が切れるのを防げます。']);
+  if(p.slug==='image-adjust')base.unshift(['色温度とは何ですか？','画像全体の色味を暖かく（赤み寄り）・涼しく（青み寄り）調整する項目です。室内照明で黄色くなった写真の補正などに使えます。']);
+  if(p.slug==='image-split')base.unshift(['分割した画像の順番は？','ファイル名に r1c1（1行目1列目）のような位置が付きます。左上から右へ、行ごとに並べると元の画像に戻ります。']);
+  if(p.slug==='image-collage')base.unshift(['写真の縦横比はどうなりますか？','各写真は正方形に中央クロップされて並びます。列数・間隔・背景色は指定できます。']);
+  if(p.slug==='image-vignette')base.unshift(['ぼかし背景の正方形化とは？','長方形の写真を切り取らずに、正方形キャンバスの中央へ配置し、余白を同じ写真のぼかしで埋める加工です。SNS投稿時に上下が切れるのを防げます。']);
+  if(p.slug==='thumbnail-maker')base.unshift(['背景画像なしでも作れますか？','はい。背景画像を選ばなければ単色背景＋文字のサムネイルになります。サイズはYouTube用1280×720のほか、正方形・縦型・OGP（1200×630）も選べます。']);
+  if(p.slug==='audio-silence')base.unshift(['声の小さい部分まで消えてしまいませんか？','しきい値（dB）で無音と判定する音量を調整できます。小さな声が多い録音では、しきい値を低め（-50dBなど）にしてください。']);
+  if(p.slug==='audio-waveform')base.unshift(['動画ファイルでも波形を作れますか？','はい。動画は音声トラックから波形を生成します。サイズ・波形の色・背景色を指定できます。']);
+  if(p.slug==='video-subtitle')base.unshift(['日本語字幕は焼き付けられますか？','ブラウザ内エンジンのフォント事情により、日本語字幕は文字化け・豆腐（□）になる場合があります。英数字の字幕は問題なく焼き付けられます。日本語の場合は事前に短い動画で確認するのがおすすめです。']);
+  if(p.slug==='video-reverse')base.unshift(['長い動画でも逆再生できますか？','仕組み上、全フレームを保持するため長い・高解像度の動画はメモリを多く使い、失敗することがあります。1分程度までの短い動画がおすすめです。']);
+  if(p.slug==='pdf-split')base.unshift(['特定のページだけ取り出したい場合は？','ページ範囲を指定して抽出する「PDFページ抽出」ツールが便利です。このツールは全ページを1ページずつに分けます。']);
+  if(p.slug==='pdf-metadata')base.unshift(['メタデータを消すこともできますか？','はい。各項目を空欄にして保存すると、その情報は削除されます。タイトル・作者・件名・キーワードを編集できます。']);
   if(p.slug==='noise-removal')base.unshift(['どんな音に効きますか？','エアコン・ファン・環境音のような定常的なノイズの除去が得意です。動画から音声を抽出して除去することもできます。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -1707,6 +1751,204 @@ function specialBodyNew(p){
       <div class="field"><label for="borderWidth">太さpx</label>
         <input type="number" id="borderWidth" min="0" max="1000" step="5" value="40" style="width:100px">
       </div>`,'枠・余白を追加する','画像を選んで種類・色・太さを指定してください。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。');
+  if(p.tool==='imgadjust')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">色調補正する画像をここにドロップ</h2>
+      <p>複数まとめてOK。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="${IMG_ACCEPT}" multiple hidden>
+    </div>
+    <div class="fileList" id="fileList"></div>
+    <img id="adjPreview" alt="色調補正プレビュー" style="display:none;max-width:100%;max-height:420px;border-radius:14px;margin:14px auto 0">
+    <div class="ctl">
+      <div class="field"><label for="adjBrightness">明るさ <span id="adjBrightnessVal">100%</span></label>
+        <input type="range" id="adjBrightness" min="0" max="200" step="1" value="100" style="width:170px">
+      </div>
+      <div class="field"><label for="adjContrast">コントラスト <span id="adjContrastVal">100%</span></label>
+        <input type="range" id="adjContrast" min="0" max="200" step="1" value="100" style="width:170px">
+      </div>
+      <div class="field"><label for="adjSaturate">彩度 <span id="adjSaturateVal">100%</span></label>
+        <input type="range" id="adjSaturate" min="0" max="300" step="1" value="100" style="width:170px">
+      </div>
+      <div class="field"><label for="adjTemp">色温度 <span id="adjTempVal">0</span></label>
+        <input type="range" id="adjTemp" min="-100" max="100" step="1" value="0" style="width:170px">
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}色調補正する</button>
+      <button class="btn ghost" id="zipAll" type="button" disabled>${ICONS.dl}ZIPでまとめてダウンロード</button>
+    </div>
+    <p class="status" id="status">画像を選ぶとプレビューが表示されます。スライダーで明るさ・コントラスト・彩度・色温度（正の値で暖かく、負の値で涼しく）を調整してください。複数ファイルのまとめ処理にも対応しています。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='imgsplit')return multiImgBody('分割する画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="splitCols">横の分割数（列）</label>
+        <input type="number" id="splitCols" min="1" max="10" step="1" value="3" style="width:100px">
+      </div>
+      <div class="field"><label for="splitRows">縦の分割数（行）</label>
+        <input type="number" id="splitRows" min="1" max="10" step="1" value="3" style="width:100px">
+      </div>`,'画像を分割する','画像を選んで縦・横の分割数を指定してください。連番PNG（例: photo_r1c1.png）で出力され、ZIPでまとめてダウンロードもできます。');
+  if(p.tool==='collage')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">コラージュにする画像をここにドロップ</h2>
+      <p>複数まとめてOK。Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept="${IMG_ACCEPT}" multiple hidden>
+    </div>
+    <div class="fileList" id="fileList"></div>
+    <div class="ctl">
+      <div class="field"><label for="collageCols">列数（0=自動）</label>
+        <input type="number" id="collageCols" min="0" max="6" step="1" value="0" style="width:100px">
+      </div>
+      <div class="field"><label for="collageGap">間隔px</label>
+        <input type="number" id="collageGap" min="0" max="100" step="1" value="10" style="width:100px">
+      </div>
+      <div class="field"><label for="collageBg">背景色</label>
+        <input type="color" id="collageBg" value="#ffffff" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}コラージュを作る</button>
+    </div>
+    <p class="status" id="status">画像を2枚以上選んでください。各写真は正方形に中央クロップされてグリッド状に並びます。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='vignette')return multiImgBody('画像ファイルをここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="vigMode">加工の種類</label>
+        <select id="vigMode">
+          <option value="vignette" selected>ビネット（四隅を暗く）</option>
+          <option value="squareblur">ぼかし背景で正方形化</option>
+        </select>
+      </div>
+      <div class="field"><label for="vigStrength">ビネットの強さ <span id="vigStrengthVal">55</span></label>
+        <input type="range" id="vigStrength" min="0" max="100" step="1" value="55" style="width:170px" oninput="document.getElementById('vigStrengthVal').textContent=this.value">
+      </div>`,'加工する','画像を選んで加工の種類を指定してください。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。');
+  if(p.tool==='thumbnail')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">背景画像をここにドロップ（任意）</h2>
+      <p>Ctrl+Vで貼り付けもできます。選ばなければ単色背景になります。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}背景画像を選択</button>
+      <input type="file" id="fileInput" accept="${IMG_ACCEPT}" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field" style="flex:1 1 260px"><label for="thumbText">文字（改行で複数行）</label>
+        <textarea id="thumbText" rows="2" placeholder="例: 変換ポケット&#10;無料で使える" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit"></textarea>
+      </div>
+      <div class="field"><label for="thumbSize">サイズ</label>
+        <select id="thumbSize">
+          <option value="1280x720" selected>YouTube 1280×720</option>
+          <option value="1080x1080">正方形 1080×1080</option>
+          <option value="1080x1350">縦型 1080×1350</option>
+          <option value="1200x630">OGP 1200×630</option>
+        </select>
+      </div>
+      <div class="field"><label for="thumbColor">文字色</label>
+        <input type="color" id="thumbColor" value="#ffffff" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <div class="field"><label for="thumbBg">背景色（画像なし時）</label>
+        <input type="color" id="thumbBg" value="#2563eb" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <div class="field"><label for="thumbFont">文字サイズ <span id="thumbFontVal">110</span></label>
+        <input type="range" id="thumbFont" min="24" max="300" step="2" value="110" style="width:170px" oninput="document.getElementById('thumbFontVal').textContent=this.value">
+      </div>
+      <div class="field"><label for="thumbPos">文字の位置</label>
+        <select id="thumbPos">
+          <option value="center" selected>中央</option>
+          <option value="top">上</option>
+          <option value="bottom">下</option>
+        </select>
+      </div>
+      <div class="field"><label for="thumbDim">背景の暗さ <span id="thumbDimVal">35%</span></label>
+        <input type="range" id="thumbDim" min="0" max="90" step="1" value="35" style="width:170px" oninput="document.getElementById('thumbDimVal').textContent=this.value+'%'">
+      </div>
+      <button class="btn" id="go" type="button">${ICONS.conv}サムネイルを作る</button>
+    </div>
+    <p class="status" id="status">文字を入力して「サムネイルを作る」を押してください。背景画像は任意です。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='silence')return singleBody('音声・動画ファイルをここにドロップ',AUDVID_ACCEPT,`
+      <div class="field"><label for="silenceDb">無音と判定する音量 <span id="silenceDbVal">-40dB</span></label>
+        <input type="range" id="silenceDb" min="-60" max="-10" step="1" value="-40" style="width:200px" oninput="document.getElementById('silenceDbVal').textContent=this.value+'dB'">
+      </div>
+      ${BITRATE_CTL}`,'無音をカットする','音声・動画を選んで「無音をカットする」を押してください。無音区間を詰めたMP3を出力します。小さな声が多い録音ではしきい値を低めにしてください。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='waveform')return singleBody('音声・動画ファイルをここにドロップ',AUDVID_ACCEPT,`
+      <div class="field"><label for="waveSize">画像サイズ</label>
+        <select id="waveSize">
+          <option value="1280x360" selected>1280×360</option>
+          <option value="1920x540">1920×540</option>
+          <option value="800x240">800×240</option>
+        </select>
+      </div>
+      <div class="field"><label for="waveColor">波形の色</label>
+        <input type="color" id="waveColor" value="#2563eb" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+      <div class="field"><label for="waveBg">背景色</label>
+        <input type="color" id="waveBg" value="#ffffff" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>`,'波形画像を作る','音声・動画を選んで「波形画像を作る」を押してください。波形のPNG画像を出力します。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='subtitle')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">動画ファイルをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}動画を選択</button>
+      <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field"><label for="srtInput">SRT字幕ファイル</label>
+        <input type="file" id="srtInput" accept=".srt,text/plain">
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}字幕を焼き付ける</button>
+    </div>
+    <p class="status" id="status">動画とSRT字幕ファイルを選んでください。文字起こしツールで作った字幕SRTも使えます。日本語字幕はフォントの都合で文字化けする場合があります。初回はエンジンの読み込みに少し時間がかかります。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='vreverse')return singleBody('動画ファイルをここにドロップ','video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v','','逆再生する','動画を選んで「逆再生する」を押してください。映像と音声を逆再生したMP4を出力します。長い動画はメモリを多く使うため、短い動画がおすすめです。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='pdfsplit')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">分割するPDFをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}1ページずつ分割する</button>
+      <button class="btn ghost" id="zipAll" type="button" disabled>${ICONS.dl}ZIPでまとめてダウンロード</button>
+    </div>
+    <p class="status" id="status">PDFを選んで「1ページずつ分割する」を押してください。連番PDFで出力されます。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='pdfmeta')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">PDFファイルをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+    </div>
+    <div class="ctl">
+      <div class="field" style="flex:1 1 200px"><label for="metaTitle">タイトル</label>
+        <input type="text" id="metaTitle" placeholder="文書のタイトル" style="width:100%">
+      </div>
+      <div class="field" style="flex:1 1 200px"><label for="metaAuthor">作者</label>
+        <input type="text" id="metaAuthor" placeholder="作者名" style="width:100%">
+      </div>
+      <div class="field" style="flex:1 1 200px"><label for="metaSubject">件名</label>
+        <input type="text" id="metaSubject" placeholder="件名" style="width:100%">
+      </div>
+      <div class="field" style="flex:1 1 200px"><label for="metaKeywords">キーワード（カンマ区切り）</label>
+        <input type="text" id="metaKeywords" placeholder="例: 見積書, 2026年" style="width:100%">
+      </div>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}メタデータを保存する</button>
+    </div>
+    <p class="status" id="status">PDFを選ぶと現在のメタデータが表示されます。書き換えて「メタデータを保存する」を押してください。空欄にするとその情報は削除されます。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
   return null;
 }
 function specialScript(p){
@@ -3594,6 +3836,264 @@ $('#copyCss').onclick=()=>{if(cssText)copyText(cssText,'CSS変数をコピーし
   if(p.tool==='border')return multiImgScript('border',
     "{borderMode:$('#borderMode').value,borderColor:$('#borderColor').value,borderWidth:parseInt($('#borderWidth').value,10)||0}",
     'image>border','border-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='imgadjust')return multiImgScript('imgadjust',
+    "{adjBrightness:Number($('#adjBrightness').value),adjContrast:Number($('#adjContrast').value),adjSaturate:Number($('#adjSaturate').value),adjTemp:Number($('#adjTemp').value)}",
+    'image>imgadjust','adjusted-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif'])
+    .replace(/<\/script>\s*$/, `
+(function(){
+  var ids=['adjBrightness','adjContrast','adjSaturate','adjTemp'];
+  function sync(){
+    ids.forEach(function(id){
+      var v=document.getElementById(id).value;
+      document.getElementById(id+'Val').textContent=id==='adjTemp'?v:v+'%';
+    });
+    var img=document.getElementById('adjPreview');
+    var t=Number(document.getElementById('adjTemp').value);
+    img.style.filter='brightness('+document.getElementById('adjBrightness').value+'%) contrast('+document.getElementById('adjContrast').value+'%) saturate('+document.getElementById('adjSaturate').value+'%)'+(t>0?' sepia('+(t*0.35)+'%)':t<0?' hue-rotate('+(t*0.15)+'deg)':'');
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',sync)});
+  var lastPreview=null;
+  function preview(){
+    var img=document.getElementById('adjPreview');
+    if(!files.length){img.style.display='none';lastPreview=null;return}
+    if(lastPreview===files[0])return;
+    lastPreview=files[0];
+    img.src=URL.createObjectURL(files[0]);img.style.display='block';sync();
+  }
+  new MutationObserver(preview).observe(document.getElementById('fileList'),{childList:true});
+})();
+</script>`);
+  if(p.tool==='imgsplit')return multiImgScript('imgsplit',
+    "{splitCols:parseInt($('#splitCols').value,10)||3,splitRows:parseInt($('#splitRows').value,10)||3}",
+    'image>imgsplit','split-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='collage')return `
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let files=[];
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  for(const f of fs){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(!['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif'].includes(ext)&&!f.type.startsWith('image/')){toast('対応していない形式です: '+f.name);continue}
+    files.push(f);
+  }
+  renderFiles();
+});
+function renderFiles(){
+  $('#fileList').innerHTML=files.map((f,i)=>'<div class="fileRow"><span class="name">'+escHtml(f.name)+'</span><span class="sub">'+fmtSize(f.size)+'</span><span class="sp"></span><button class="iconbtn" data-del="'+i+'" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>').join('');
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.del,1);renderFiles()});
+  $('#go').disabled=files.length<2;
+  if(files.length)setStatus(files.length+' 枚の画像を選択中。'+(files.length<2?'もう1枚追加してください。':'設定を確認して実行してください。'));
+}
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('コラージュを作成中…');
+    const cols=parseInt($('#collageCols').value,10)||0;
+    const out=await convertFile(files[0],'collage',{mergeFiles:files,collageCols:cols>0?cols:undefined,collageGap:parseInt($('#collageGap').value,10)||0,collageBg:$('#collageBg').value,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const r=out[0];
+    const img=document.createElement('img');img.alt='コラージュ結果';img.src=URL.createObjectURL(r.blob);
+    img.style.cssText='max-width:100%;border-radius:14px;margin-top:14px';
+    $('#results').appendChild(img);
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+    row.appendChild(b);$('#results').appendChild(row);
+    setStatus('コラージュが完成しました。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>collage'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+  }
+  btn.disabled=files.length<2;
+};
+<\/script>`;
+  if(p.tool==='vignette')return multiImgScript('vignette',
+    "{vigMode:$('#vigMode').value,vigStrength:Number($('#vigStrength').value)}",
+    'image>vignette','vignette-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='thumbnail')return `
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"><\/script>
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null;
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  setStatus('背景画像を選択しました。文字を入力して実行してください。');
+});
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('サムネイルを作成中…');
+    const src=file||new File([new Uint8Array(0)],'blank.png',{type:'image/png'});
+    const out=await convertFile(src,'thumbnail',{thumbText:$('#thumbText').value,thumbSize:$('#thumbSize').value,thumbColor:$('#thumbColor').value,thumbBg:$('#thumbBg').value,thumbFont:Number($('#thumbFont').value),thumbPos:$('#thumbPos').value,thumbDim:Number($('#thumbDim').value),onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const r=out[0];
+    const img=document.createElement('img');img.alt='サムネイル結果';img.src=URL.createObjectURL(r.blob);
+    img.style.cssText='max-width:100%;border-radius:14px;margin-top:14px';
+    $('#results').appendChild(img);
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+    row.appendChild(b);$('#results').appendChild(row);
+    setStatus('サムネイルが完成しました。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>thumbnail'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
+  if(p.tool==='silence')return singleScript('silence',
+    "{silenceDb:Number($('#silenceDb').value),bitrate:$('#bitrate').value}",
+    'media>silence',['mp3','wav','ogg','m4a','flac','aac','opus','mp4','mov','webm','mkv','avi','m4v'],'対応していない形式です',
+    "setStatus('無音カットが完了しました（'+fmtSize(file.size)+' → '+fmtSize(r.blob.size)+'）。');");
+  if(p.tool==='waveform')return singleScript('waveform',
+    "{waveSize:$('#waveSize').value,waveColor:$('#waveColor').value,waveBg:$('#waveBg').value}",
+    'media>waveform',['mp3','wav','ogg','m4a','flac','aac','opus','mp4','mov','webm','mkv','avi','m4v'],'対応していない形式です',
+    "setStatus('波形画像が完成しました。');const im=document.createElement('img');im.alt='波形画像';im.src=URL.createObjectURL(r.blob);im.style.cssText='max-width:100%;border-radius:14px;margin-top:14px';$('#results').appendChild(im);");
+  if(p.tool==='subtitle')return `
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null,srtFile=null;
+function syncGo(){$('#go').disabled=!(file&&srtFile)}
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(!['mp4','mov','webm','mkv','avi','m4v'].includes(ext)){toast('動画ファイルを選んでください: '+fs[0].name);return}
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  setStatus(srtFile?'設定を確認して実行してください。':'SRT字幕ファイルも選んでください。');
+  syncGo();
+});
+$('#srtInput').addEventListener('change',e=>{
+  srtFile=e.target.files[0]||null;
+  if(srtFile)setStatus(file?'設定を確認して実行してください。':'字幕を選択しました。動画も選んでください。');
+  syncGo();
+});
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(!file||!srtFile)return;
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('字幕を焼き付け中…動画の長さによって時間がかかります。');
+    const out=await convertFile(file,'subtitle',{subtitleFile:srtFile,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const r=out[0];
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+    row.appendChild(b);$('#results').appendChild(row);
+    setStatus('字幕の焼き付けが完了しました。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>subtitle'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
+  if(p.tool==='vreverse')return singleScript('vreverse',"{}",
+    'video>vreverse',['mp4','mov','webm','mkv','avi','m4v'],'動画ファイルを選んでください',
+    "setStatus('逆再生動画が完成しました。');");
+  if(p.tool==='pdfsplit')return `
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null,results=[];
+wireDrop($('#drop'),$('#fileInput'),fs=>{
+  if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(ext!=='pdf'){toast('PDFファイルを選んでください: '+fs[0].name);return}
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  $('#go').disabled=false;
+  setStatus('設定を確認して実行してください。');
+});
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(!file)return;
+  const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
+  try{
+    setStatus('分割中…');
+    const out=await convertFile(file,'pdfsplit',{onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    for(const r of out){
+      results.push(r);
+      const row=document.createElement('div');row.className='fileRow';
+      row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+      const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+      b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+      row.appendChild(b);$('#results').appendChild(row);
+    }
+    setStatus(out.length+' ページに分割しました。');
+    $('#zipAll').disabled=!results.length;
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfsplit'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+  }
+  btn.disabled=false;
+};
+$('#zipAll').onclick=async()=>{
+  const zip=new JSZip();
+  for(const r of results)zip.file(r.name,r.blob);
+  download(await zip.generateAsync({type:'blob'}),'split-pages.zip');
+};
+<\/script>`;
+  if(p.tool==='pdfmeta')return `
+<script type="module">
+import {convertFile} from '../assets/engine.js';
+${COMMON_JS}
+let file=null;
+wireDrop($('#drop'),$('#fileInput'),async fs=>{
+  if(!fs[0])return;
+  const ext=(fs[0].name.split('.').pop()||'').toLowerCase();
+  if(ext!=='pdf'){toast('PDFファイルを選んでください: '+fs[0].name);return}
+  file=fs[0];
+  $('#dropTitle').textContent=file.name+'（'+fmtSize(file.size)+'）';
+  $('#go').disabled=true;
+  setStatus('現在のメタデータを読み込んでいます…');
+  try{
+    const out=await convertFile(file,'pdfmeta',{metaReadOnly:true,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const info=out[0].meta||{};
+    $('#metaTitle').value=info.title||'';
+    $('#metaAuthor').value=info.author||'';
+    $('#metaSubject').value=info.subject||'';
+    $('#metaKeywords').value=info.keywords||'';
+    setStatus('全'+(info.pages||'?')+'ページ。現在のメタデータを表示しました。書き換えて保存してください。');
+    $('#go').disabled=false;
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'読み込みに失敗しました'));toast(e.message||'読み込みに失敗しました');
+  }
+});
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(!file)return;
+  const btn=$('#go');btn.disabled=true;$('#results').innerHTML='';
+  try{
+    setStatus('保存中…');
+    const out=await convertFile(file,'pdfmeta',{metaTitle:$('#metaTitle').value,metaAuthor:$('#metaAuthor').value,metaSubject:$('#metaSubject').value,metaKeywords:$('#metaKeywords').value,onProgress:setProgress,onStatus:setStatus});
+    hideProgress();
+    const r=out[0];
+    const row=document.createElement('div');row.className='fileRow';
+    row.innerHTML='<span class="name">'+escHtml(r.name)+'</span><span class="sub">'+fmtSize(r.blob.size)+'</span><span class="sp"></span>';
+    const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
+    b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
+    row.appendChild(b);$('#results').appendChild(row);
+    setStatus('メタデータを保存しました。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfmeta'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+  }
+  btn.disabled=false;
+};
+<\/script>`;
   if(p.tool==='gifcompress')return singleScript('gifcompress',
     "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",'gif>gifcompress',
     ['gif'],'GIFファイルを選んでください',
@@ -3643,7 +4143,7 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../zip-creator/">ZIP作成</a>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../zip-creator/">ZIP作成</a>
 <a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../guide/">使い方ガイド</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
