@@ -122,6 +122,20 @@ sitemap.xml / robots.txt
 
 ライセンス表記は [licenses.html](https://convert-pocket.github.io/licenses.html) を参照してください。
 
+## 広告枠（AdSense）
+
+審査承認後、広告ユニットの `<ins>` タグを各枠（`.adSlot`）の中に入れるだけで表示されます。枠が空の間はCSS（`.adSlot:empty{display:none}`）で非表示になり、レイアウトに影響しません。
+
+| 枠 | 場所 |
+|---|---|
+| `data-ad-slot="top"` | トップページ「人気の変換」セクションの下 |
+| `data-ad-slot="tool"` | 個別ページのツールエリアの下、FAQの上（生成スクリプトで全ページに配置） |
+| `data-ad-slot="guide-mid"` | ガイド記事の本文途中 |
+| `data-ad-slot="guide-end"` | ガイド記事の最後（ツールへの案内の下） |
+| `data-ad-slot="dev"` | 開発者向けツールのタブエリアの下 |
+
+ドロップゾーンの近く、ダウンロードボタンの隣、規約系ページ（terms / privacy / licenses）には置きません。
+
 ## サポート
 
 不具合報告・機能リクエストは[お問い合わせフォーム](https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform)からどうぞ。

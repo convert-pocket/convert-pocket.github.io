@@ -560,6 +560,7 @@ html[data-theme="dark"] .checker,html[data-theme="dark"] .qrPreview canvas.check
 .idCtl .field{display:flex;flex-direction:column;gap:6px}
 .idCtl input[type=range]{width:100%}
 section{padding:48px 0 4px}
+.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}.adSlot ins{display:block;margin:0 auto}
 section h2{font-size:25px;text-align:center}
 section .lead{text-align:center;color:var(--sub);margin:8px auto 26px;max-width:640px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
@@ -6854,6 +6855,8 @@ ${rel}
     </div>
   </section>
 
+  <div class="adSlot" data-ad-slot="tool"></div>
+
   <section>
     <h2>よくある質問</h2>
     <p class="lead"></p>
@@ -7065,6 +7068,7 @@ function guideHead(prefix,title,desc,url,ld){
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','${GA}');
 <\/script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"><\/script>
 </head>
 <body>
 ${guideHeader(prefix)}`;
@@ -7073,7 +7077,8 @@ function renderGuide(g){
   const prefix='../../';
   const url=`${SITE}/guide/${g.slug}/`;
   const ld=JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:g.title,description:g.desc,url,inLanguage:'ja',datePublished:g.date,dateModified:g.date,author:{'@type':'Organization',name:'変換ポケット'},publisher:{'@type':'Organization',name:'変換ポケット',url:SITE+'/'},mainEntityOfPage:url});
-  const sections=g.body.map(([h,p])=>`    <h2>${esc(h)}</h2>\n    <p>${esc(p)}</p>`).join('\n');
+  const midAt=Math.ceil(g.body.length/2);
+  const sections=g.body.map(([h,p],i)=>`    <h2>${esc(h)}</h2>\n    <p>${esc(p)}</p>`+(i===midAt-1?'\n  <div class="adSlot" data-ad-slot="guide-mid"></div>':'')).join('\n');
   const others=GUIDES.filter(x=>x.slug!==g.slug).map(x=>`      <a class="rel" href="../${x.slug}/">${ICONS.arrow}${esc(x.title.split('【')[0])}</a>`).join('\n');
   return `${guideHead(prefix,g.title,g.desc,url,ld)}
 <div class="article">
@@ -7084,6 +7089,7 @@ ${sections}
     <p>この記事で紹介したツールはこちら。ファイルはアップロードされず、ブラウザの中で処理されます。</p>
     <a class="btn" href="${prefix}${g.tool[0]}/">${ICONS.conv}${esc(g.tool[1])}を開く</a>
   </div>
+  <div class="adSlot" data-ad-slot="guide-end"></div>
   <section>
     <h2>他のガイド</h2>
     <div class="relGrid">

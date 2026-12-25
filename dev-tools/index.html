@@ -71,6 +71,7 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 .iconbtn svg{width:18px;height:18px;display:block}
 .results{margin-top:18px;display:flex;flex-direction:column;gap:10px}
 section{padding:48px 0 4px}
+.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}.adSlot ins{display:block;margin:0 auto}
 section h2{font-size:25px;text-align:center}
 section .lead{text-align:center;color:var(--sub);margin:8px auto 26px;max-width:640px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
@@ -857,6 +858,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <p class="status">四則演算・べき乗（^）・剰余（%）・括弧、関数 sqrt / sin / cos / tan / log（常用）/ ln / abs / floor / ceil / round、定数 pi / e に対応。角度はラジアンです。evalは使わず、安全なパーサーで計算します。</p>
     <div id="calcHistory" style="margin-top:10px"></div>
   </div>
+
+  <div class="adSlot" data-ad-slot="dev"></div>
 
   <section>
     <h2>関連ツール・変換</h2>

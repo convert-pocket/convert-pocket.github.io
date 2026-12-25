@@ -89,6 +89,7 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 .iconbtn svg{width:19px;height:19px;display:block}
 .actions{display:flex;gap:12px;justify-content:center;margin:20px 0 8px;flex-wrap:wrap}
 section{padding:52px 0 8px}
+.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}.adSlot ins{display:block;margin:0 auto}
 section h2{font-size:26px;text-align:center}
 section .lead{text-align:center;color:var(--sub);margin:8px auto 28px;max-width:620px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -365,6 +366,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=docum
     <p class="lead">実際に使われた回数の多い順に表示します。クリックすると専用ページへ移動します。</p>
     <div class="grid" id="pairGrid"></div>
   </section>
+
+  <div class="adSlot" data-ad-slot="top"></div>
 
   <section id="history" style="display:none">
     <div class="histHead"><h2>変換履歴</h2><button class="btn ghost" id="historyClear" type="button" style="padding:8px 18px;font-size:13.5px">履歴をクリア</button></div>
