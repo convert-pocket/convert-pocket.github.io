@@ -2856,7 +2856,9 @@ function renderPage(p){
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M28 38h34l-8-8M72 62H38l8 8' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../favicon-192.png">
 <script type="application/ld+json">${ld}</script>
 <style>${CSS}</style>
 <!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
