@@ -37,7 +37,7 @@ async function getFFmpeg(onProgress){
 async function convertMedia(job){
   const ff=await getFFmpeg(p=>{job.progress=p;notifyProgress(job)});
   const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-  const isVidIn=['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp'].includes(job.ext);
+  const isVidIn=['mp4','mov','webm','mkv','avi','m4v','wmv','flv','mpeg','mpg','3gp','mts','m2ts','ts','vob','asf','f4v','ogv','rm','rmvb','3g2','3gpp','m1v','mpv','mod','divx','qt','mxf'].includes(job.ext);
   const outExt={volume:'mp3',speed:'mp3',mute:'mp4',v720:'mp4',v1080:'mp4',v480:'mp4',thumb:'png',vtrim:'mp4',atrim:'mp3',vrotate:'mp4',vspeed:'mp4',normalize:'mp3',fade:'mp3',gifcompress:'gif',vcrop:'mp4',pitch:'mp3',areverse:'mp3',vloop:'mp4',gifspeed:'gif',voladj:isVidIn?'mp4':'mp3',speedpitch:'mp3',channel:'mp3',vmeta:(['mp4','mov','webm','mkv','m4v'].includes(job.ext)?job.ext:'mp4'),aloop:'mp3'}[job.target]||job.target;
   const inName='in.'+job.ext,outName='out.'+outExt;
   await ff.writeFile(inName,await fetchFile(job.file));
@@ -59,6 +59,9 @@ async function convertMedia(job){
   if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a',br+'k');
   if(job.target==='wav')args.push('-vn');
   if(job.target==='ogg')args.push('-vn','-c:a','libvorbis','-b:a',br+'k');
+  if(job.target==='aac')args.push('-vn','-c:a','aac','-b:a',br+'k','-f','adts');
+  if(job.target==='opus')args.push('-vn','-c:a','libopus','-b:a',br+'k');
+  if(job.target==='aiff')args.push('-vn','-c:a','pcm_s16be');
   if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
   else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
   if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
@@ -151,7 +154,7 @@ async function convertMedia(job){
   if(code!==0)throw new Error('変換に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
-  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png'}[outExt];
+  const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png',aac:'audio/aac',opus:'audio/opus',aiff:'audio/aiff'}[outExt];
   const suffix={volume:'_loud.mp3',speed:'_1.5x.mp3',mute:'_mute.mp4',v720:'_720p.mp4',v1080:'_1080p.mp4',v480:'_480p.mp4',thumb:'_thumb.png',vtrim:'_trimmed.mp4',atrim:'_trimmed.mp3',vrotate:'_rotated.mp4',vspeed:'_'+(job.rate||1.5)+'x.mp4',normalize:'_normalized.mp3',fade:'_fade.mp3',gifcompress:'_compressed.gif',vcrop:'_cropped.mp4',pitch:'_pitch.mp3',areverse:'_reversed.mp3',vloop:'_loop'+loopN+'.mp4',voladj:'_volume'+(Number(job.volPercent)||100)+'.'+outExt,gifspeed:'_'+(job.rate||1.5)+'x.gif',speedpitch:'_'+(job.rate||1.25)+'x.mp3',channel:'_'+(job.channelMode||'mono')+'.mp3',vmeta:'_meta.'+outExt,aloop:'_loop.mp3'}[job.target];
   return[{blob:new Blob([data.buffer],{type:mime}),name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
 }

@@ -13,7 +13,7 @@
     'プロダクト':'Products','私たちについて':'About','利用規約':'Terms of Use',
     'プライバシーポリシー':'Privacy Policy','オープンソースライセンス':'Open Source Licenses',
     'お問い合わせ':'Contact','お問い合わせフォーム':'Contact form',
-    'ファイルを選択':'Select files','変換する':'Convert','圧縮する':'Compress',
+    'ファイルを選択':'Select files','変換する':'Convert','圧縮する':'Compress','圧縮':'Compress',
     '切り取る':'Trim','回転する':'Rotate','ダウンロード':'Download',
     'ZIPでまとめてダウンロード':'Download all as ZIP','Driveに保存':'Save to Drive','すべて変換':'Convert all','クリア':'Clear',
     'アップロードなし':'No upload','回数・容量制限なし':'No limits','登録不要':'No sign-up',
