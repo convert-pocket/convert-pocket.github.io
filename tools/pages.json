@@ -693,6 +693,62 @@
     "kind": "special"
   },
   {
+    "slug": "image-oil",
+    "path": "image-oil/index.html",
+    "url": "https://convert-pocket.github.io/image-oil/",
+    "title": "油絵・水彩画風フィルター（写真を絵画風に）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-glitch",
+    "path": "image-glitch/index.html",
+    "url": "https://convert-pocket.github.io/image-glitch/",
+    "title": "グリッチ加工（RGBずらし・ノイズ・デジタルアート）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-boomerang",
+    "path": "video-boomerang/index.html",
+    "url": "https://convert-pocket.github.io/video-boomerang/",
+    "title": "ブーメラン動画（往復再生・ループ動画作成）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-8d",
+    "path": "audio-8d/index.html",
+    "url": "https://convert-pocket.github.io/audio-8d/",
+    "title": "8Dオーディオ風（音が左右に回る立体音響）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-redact",
+    "path": "pdf-redact/index.html",
+    "url": "https://convert-pocket.github.io/pdf-redact/",
+    "title": "PDF黒塗り（範囲指定・テキスト層も除去）",
+    "kind": "special"
+  },
+  {
+    "slug": "chart-maker",
+    "path": "chart-maker/index.html",
+    "url": "https://convert-pocket.github.io/chart-maker/",
+    "title": "グラフ作成（棒グラフ・折れ線・円グラフPNG）",
+    "kind": "special"
+  },
+  {
+    "slug": "wordcloud",
+    "path": "wordcloud/index.html",
+    "url": "https://convert-pocket.github.io/wordcloud/",
+    "title": "ワードクラウド生成（テキスト頻度を可視化）",
+    "kind": "special"
+  },
+  {
+    "slug": "password-strength",
+    "path": "password-strength/index.html",
+    "url": "https://convert-pocket.github.io/password-strength/",
+    "title": "パスワード強度チェッカー（解読時間の推定）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

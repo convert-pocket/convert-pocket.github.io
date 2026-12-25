@@ -133,4 +133,12 @@
   <url><loc>https://convert-pocket.github.io/terms.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://convert-pocket.github.io/privacy.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
   <url><loc>https://convert-pocket.github.io/licenses.html</loc><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-oil/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-glitch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/video-boomerang/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/audio-8d/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/pdf-redact/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/chart-maker/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/wordcloud/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/password-strength/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

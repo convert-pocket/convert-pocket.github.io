@@ -30,6 +30,7 @@
 - [動画スクリーンショット](https://convert-pocket.github.io/video-snapshot/)（指定秒をPNG切り出し、複数秒対応）
 - [動画→GIF高画質](https://convert-pocket.github.io/video-gif-quality/)（fps・幅指定、パレット最適化） / [動画フェード](https://convert-pocket.github.io/video-fade/)（フェードイン・アウト秒数指定）
 - [動画メタデータ編集](https://convert-pocket.github.io/video-rotate-meta/)（タイトル・作者・コメント書き換え、再エンコードなし）
+- [ブーメラン動画](https://convert-pocket.github.io/video-boomerang/)（順再生＋逆再生の往復ループ）
 
 ### 画像
 - [背景透過](https://convert-pocket.github.io/background-removal/)（AI切り抜き）
@@ -53,6 +54,7 @@
 - [デュオトーン](https://convert-pocket.github.io/image-duotone/)（2色グラデーションの色付け）
 - [ドット絵化](https://convert-pocket.github.io/image-pixel/)（ピクセルアート変換、ドット数指定）
 - [アスキーアート変換](https://convert-pocket.github.io/image-ascii/)（テキスト＋PNG出力）
+- [油絵・水彩風フィルター](https://convert-pocket.github.io/image-oil/)（写真を絵画風に、筆致の強さ調整） / [グリッチ加工](https://convert-pocket.github.io/image-glitch/)（RGBずらし・ノイズ）
 - [手動ぼかし・モザイク](https://convert-pocket.github.io/image-blur-face/)（範囲ドラッグ指定） / [画像注釈](https://convert-pocket.github.io/image-annotate/)（矢印・枠・文字・手書き） / [SNSサイズ一括リサイズ](https://convert-pocket.github.io/image-sns-size/)（X・Instagram・YouTube等をZIP一括）
 
 ### 音声
@@ -62,6 +64,7 @@
 - [音声・動画の文字起こし](https://convert-pocket.github.io/transcribe/)（Whisperで日本語・英語をテキスト化、字幕SRT付き）
 - [無音カット](https://convert-pocket.github.io/audio-silence/)（無音区間を自動で詰めてMP3に） / [波形画像生成](https://convert-pocket.github.io/audio-waveform/)（波形をPNG画像に）
 - [イコライザー](https://convert-pocket.github.io/audio-eq/)（低音ブースト・高音・声強調プリセット） / [リバーブ・エコー](https://convert-pocket.github.io/audio-reverb/)（残響効果）
+- [8Dオーディオ風](https://convert-pocket.github.io/audio-8d/)（音が左右に回る立体音響風効果）
 - [音声ループ作成](https://convert-pocket.github.io/audio-loop/)（指定区間を繰り返し、フェード付き） / [スペクトログラム生成](https://convert-pocket.github.io/audio-spectrogram/)（周波数解析をPNG画像に）
 
 ### PDF・その他
@@ -73,13 +76,14 @@
 - [PDF分割](https://convert-pocket.github.io/pdf-split/)（1ページずつ連番出力、ZIP一括） / [PDFメタデータ編集](https://convert-pocket.github.io/pdf-metadata/)（タイトル・作者・キーワードの表示・編集）
 - [PDF小冊子面付け](https://convert-pocket.github.io/pdf-booklet/)（中綴じ印刷順・2アップ面付け） / [PDF余白カット](https://convert-pocket.github.io/pdf-crop/)（上下左右%指定でトリミング）
 - [PDF内画像抽出](https://convert-pocket.github.io/pdf-images/)（埋め込み画像を元の画質で抽出） / [PDF白紙追加・空白削除](https://convert-pocket.github.io/pdf-blank/)
-- [PDF比較](https://convert-pocket.github.io/pdf-compare/)（2つのPDFの差分チェック） / [PDFファイル添付](https://convert-pocket.github.io/pdf-attach/)（任意ファイルをPDFに埋め込み）
+- [PDF比較](https://convert-pocket.github.io/pdf-compare/)（2つのPDFの差分チェック） / [PDFファイル添付](https://convert-pocket.github.io/pdf-attach/)（任意ファイルをPDFに埋め込み） / [PDF黒塗り](https://convert-pocket.github.io/pdf-redact/)（範囲指定、テキスト層も除去）
+- [グラフ作成](https://convert-pocket.github.io/chart-maker/)（棒・折れ線・円グラフPNG） / [ワードクラウド](https://convert-pocket.github.io/wordcloud/)（頻出語を可視化） / [パスワード強度チェック](https://convert-pocket.github.io/password-strength/)（推定解読時間表示）
 - [請求書メーカー](https://convert-pocket.github.io/invoice-maker/)（明細・消費税自動計算、PDF出力） / [履歴書メーカー](https://convert-pocket.github.io/resume-maker/)（JIS風、写真貼付） / [抽選・ルーレット](https://convert-pocket.github.io/lottery/) / [タイマー・ストップウォッチ・ポモドーロ](https://convert-pocket.github.io/timer-tools/)
 - [テキスト整形](https://convert-pocket.github.io/text-tools/)（重複行削除・ソート・行番号・全角半角変換）
 - [バーコード作成](https://convert-pocket.github.io/barcode-maker/)（JAN・EAN・CODE128、PNG・SVG） / [カレンダー作成](https://convert-pocket.github.io/calendar-maker/)（祝日表示） / [名刺メーカー](https://convert-pocket.github.io/name-card/)（A4印刷シート付き）
 - [QRコード作成](https://convert-pocket.github.io/qr-code/) / [QR・バーコード読み取り](https://convert-pocket.github.io/qr-reader/)（画像・カメラ対応）
 - [使い方ガイド](https://convert-pocket.github.io/guide/)（HEIC→JPG・MP4→MP3・背景透過・QRコード・位置情報削除の解説記事）
-- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、正規表現置換、グラデーションCSS生成、影（box-shadow）生成、文字コード変換（Shift_JIS⇔UTF-8）、コントラスト比チェック（WCAG）、アスペクト比計算、パーセント・割合計算、進数変換、ローマ数字変換、日付計算、ハッシュ、UUID、文字数カウントなど）
+- [開発者向けツール](https://convert-pocket.github.io/dev-tools/)（JSON整形、Base64、画像Base64、画像カラーピッカー、テキスト差分比較、モールス信号変換、ローマ字変換、JWTデコード、YAML⇔JSON、SQL整形、Cron式の説明、正規表現置換、グラデーションCSS生成、影（box-shadow）生成、文字コード変換（Shift_JIS⇔UTF-8）、コントラスト比チェック（WCAG）、アスペクト比計算、パーセント・割合計算、進数変換、ローマ数字変換、日付計算、カラーネーム検索（伝統色対応）、計算式・電卓、ハッシュ、UUID、文字数カウントなど）
 
 ## 特徴
 

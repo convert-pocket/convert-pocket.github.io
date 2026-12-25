@@ -315,6 +315,30 @@ const PAGES=[
   {slug:'timer-tools',kind:'special',tool:'timer',cat:'tool',title:'タイマー・ストップウォッチ・ポモドーロ',h1:'タイマー・ストップウォッチ・ポモドーロ',
    desc:'カウントダウンタイマー、ラップ付きストップウォッチ、25分集中＋5分休憩のポモドーロタイマーを1ページに。終了音・通知対応、無料・登録不要。',
    lead:'カウントダウンタイマー、ストップウォッチ（ラップ計測付き）、ポモドーロタイマーが使えます。終了時には音と通知でお知らせします。'},
+  {slug:'image-oil',kind:'special',tool:'oil',cat:'image',title:'油絵・水彩画風フィルター（写真を絵画風に）',h1:'油絵・水彩風フィルターツール',
+   desc:'写真を油絵風・水彩画風に加工してPNG出力。筆致の強さ調整付き、複数一括対応。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'写真を油絵のような筆致や、水彩画のような淡いタッチに加工します。強さを調整でき、複数ファイルのまとめ処理にも対応しています。画像はサーバーに送られません。'},
+  {slug:'image-glitch',kind:'special',tool:'glitch',cat:'image',title:'グリッチ加工（RGBずらし・ノイズ・デジタルアート）',h1:'グリッチ加工ツール',
+   desc:'画像にRGBずらし・横ずれ・ノイズ・スキャンラインのグリッチ効果をかけてPNG出力。強さ調整付き、複数一括対応。アップロード不要、無料・登録不要。',
+   lead:'デジタルノイズのようなグリッチ効果をかけます。実行するたびにずれ方が変わるので、気に入るまで何度でも試せます。複数ファイルのまとめ処理にも対応しています。'},
+  {slug:'video-boomerang',kind:'special',tool:'boomerang',cat:'video',title:'ブーメラン動画（往復再生・ループ動画作成）',h1:'ブーメラン動画ツール',
+   desc:'動画を再生→逆再生の往復（ブーメラン）にしてMP4出力。音声も往復。SNSのループ動画作りに。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'動画を最後まで再生して、そのまま逆再生で戻る「ブーメラン」動画にします。長さは元の2倍になります。短い動画がおすすめです。動画はサーバーに送られません。'},
+  {slug:'audio-8d',kind:'special',tool:'audio8d',cat:'audio',title:'8Dオーディオ風（音が左右に回る立体音響）',h1:'8Dオーディオ風ツール',
+   desc:'音が頭の周りを回るように左右へ移動する8Dオーディオ風効果をかけてMP3出力。回転周期・ビットレート指定可。動画からの音声抽出にも対応。アップロード不要、無料。',
+   lead:'イヤホン・ヘッドホンで聞くと、音が左右にぐるぐる回る「8Dオーディオ」風の効果をかけます。動画ファイルは音声を抽出してMP3で出力します。'},
+  {slug:'pdf-redact',kind:'special',tool:'pdfredact',cat:'pdf',title:'PDF黒塗り（範囲指定・テキスト層も除去）',h1:'PDF黒塗りツール',
+   desc:'PDFの隠したい範囲をドラッグで指定して黒塗り。全ページを画像化して再構築するため、黒塗り部分のテキスト抽出もできなくなります。アップロード不要、無料・登録不要。',
+   lead:'PDFの氏名・住所・金額など、隠したい部分をドラッグで囲んで黒塗りします。出力PDFは全ページを画像化して作り直すため、黒塗りの下の文字をコピー・抽出することもできません。ファイルはサーバーに送られません。'},
+  {slug:'chart-maker',kind:'special',tool:'chart',cat:'tool',title:'グラフ作成（棒グラフ・折れ線・円グラフPNG）',h1:'グラフ作成ツール',
+   desc:'ラベルと数値を入力するだけで棒グラフ・折れ線グラフ・円グラフを作成してPNGダウンロード。タイトル・色テーマ指定可。入力内容は送信されません。無料・登録不要。',
+   lead:'「ラベル,数値」を1行ずつ入力すると、その場でグラフが描かれます。資料やレポートの図版作りにどうぞ。入力内容は送信されません。'},
+  {slug:'wordcloud',kind:'special',tool:'wordcloud',cat:'tool',title:'ワードクラウド生成（テキスト頻度を可視化）',h1:'ワードクラウド生成ツール',
+   desc:'文章を貼り付けると、よく出る言葉ほど大きく表示するワードクラウド画像を生成してPNGダウンロード。日本語・英語対応、色テーマ指定可。入力内容は送信されません。無料。',
+   lead:'文章の中の言葉の出現回数を数えて、頻出語ほど大きく描くワードクラウドを作ります。アンケートの自由回答や記事のキーワード可視化にどうぞ。入力内容は送信されません。'},
+  {slug:'password-strength',kind:'special',tool:'pwstrength',cat:'tool',title:'パスワード強度チェッカー（解読時間の推定）',h1:'パスワード強度チェッカー',
+   desc:'パスワードの強さ（エントロピー）を評価し、総当たり攻撃での推定解読時間と改善アドバイスを表示。入力内容は送信されず、ブラウザの中だけで判定します。無料・登録不要。',
+   lead:'パスワードを入力すると、強さのスコアと「総当たりで解読されるまでの推定時間」を表示します。入力内容は送信されず、このページの中だけで判定されます。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -433,6 +457,14 @@ function faqs(p){
   if(p.slug==='lottery')base.unshift(['抽選は公平ですか？','ブラウザの暗号学的乱数（crypto.getRandomValues）を使って当選者を決めています。当選人数を複数にした場合、同じ人が重複して当たることはありません。']);
   if(p.slug==='timer-tools')base.unshift(['タブを切り替えても計測は続きますか？','はい。開始時刻から経過を計算しているため、別のタブを見ていても正確に計測されます。終了音はブラウザの自動再生制限のため、開始ボタンを押したタブで鳴ります。']);
   // FAQは各ページ3問まで（専用質問がある場合はそれ＋共通2問）
+  if(p.slug==='image-oil')base.unshift(['油絵風と水彩風の違いは？','油絵風は色の境界を保ちながら筆致のような面で塗り分け、水彩風は淡くぼかして紙の質感を足します。出力はどちらもPNGで、長辺1000pxに縮小されます。']);
+  if(p.slug==='image-glitch')base.unshift(['毎回同じ結果になりますか？','いいえ。横ずれやノイズの位置は実行のたびにランダムに決まります。気に入った結果が出るまで何度でも実行してください。']);
+  if(p.slug==='video-boomerang')base.unshift(['動画の長さはどうなりますか？','順再生＋逆再生で元の2倍の長さになります。仕組み上、全フレームを保持するため、1分程度までの短い動画がおすすめです。音声も往復再生されます。']);
+  if(p.slug==='audio-8d')base.unshift(['スピーカーで聞いても効果がありますか？','左右の音の移動はイヤホン・ヘッドホンで最もはっきり分かります。回転周期は4秒（速い）・8秒（標準）・16秒（ゆっくり）から選べます。']);
+  if(p.slug==='pdf-redact')base.unshift(['黒塗りの下の文字は本当に読めなくなりますか？','はい。出力PDFは全ページを画像化して作り直すため、テキスト情報そのものが残りません。黒塗り部分はもちろん、他の部分の文字もコピー・検索できなくなる点にご注意ください。画質は150dpi相当で出力されます。']);
+  if(p.slug==='chart-maker')base.unshift(['データの入力形式は？','1行に「ラベル,数値」の形式で入力してください。カンマの代わりにタブや空白でも区切れます。円グラフでは割合（%）も表示されます。']);
+  if(p.slug==='wordcloud')base.unshift(['日本語の文章でも使えますか？','はい。漢字・カタカナ・英単語のまとまりを言葉として数えます。ひらがなの助詞などは除外されるため、名詞中心のクラウドになります。']);
+  if(p.slug==='password-strength')base.unshift(['入力したパスワードは送信されますか？','いいえ。判定はすべてブラウザの中で行われ、入力内容がネットワークに送られることはありません。推定解読時間は、文字の種類と長さから計算した総当たり攻撃の目安です。']);
   return base.length>3?[base[0],base[1],base[2]]:base;
 }
 function related(p){
@@ -2665,6 +2697,131 @@ convert-pocket.github.io</textarea>
     </div>
     <p class="status" id="status" style="text-align:center">終了時には音でお知らせします（通知を許可すると通知も表示されます）。</p>
     <div id="lapList" style="margin-top:14px"></div>
+  </div>`;
+  if(p.tool==='oil')return multiImgBody('絵画風にする画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="oilMode">画風</label>
+        <select id="oilMode">
+          <option value="oil" selected>油絵風</option>
+          <option value="watercolor">水彩画風</option>
+        </select>
+      </div>
+      <div class="field"><label for="oilStrength">筆致の強さ <span id="oilStrengthVal">5</span></label>
+        <input type="range" id="oilStrength" min="1" max="10" step="1" value="5" style="width:170px" oninput="document.getElementById('oilStrengthVal').textContent=this.value">
+      </div>`,'絵画風にする','画像を選んで画風と強さを指定してください。複数ファイルのまとめ処理とZIPダウンロードにも対応しています。');
+  if(p.tool==='glitch')return multiImgBody('グリッチ加工する画像をここにドロップ',IMG_ACCEPT,`
+      <div class="field"><label for="glitchAmt">グリッチの強さ <span id="glitchAmtVal">5</span></label>
+        <input type="range" id="glitchAmt" min="1" max="10" step="1" value="5" style="width:170px" oninput="document.getElementById('glitchAmtVal').textContent=this.value">
+      </div>`,'グリッチ加工する','画像を選んで強さを指定してください。実行するたびにずれ方が変わります。複数ファイルのまとめ処理にも対応しています。');
+  if(p.tool==='boomerang')return singleBody('動画ファイルをここにドロップ','video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v','','ブーメラン動画を作る','動画を選んで「ブーメラン動画を作る」を押してください。順再生＋逆再生で長さは2倍になります。短い動画がおすすめです。初回はエンジンの読み込みに少し時間がかかります。');
+  if(p.tool==='audio8d')return singleBody('音声・動画ファイルをここにドロップ',AUDVID_ACCEPT,`
+      <div class="field"><label for="panSec">音が回る周期</label>
+        <select id="panSec">
+          <option value="4">4秒（速い）</option>
+          <option value="8" selected>8秒（標準）</option>
+          <option value="16">16秒（ゆっくり）</option>
+        </select>
+      </div>
+      ${BITRATE_CTL}`,'8Dオーディオ風にする','音声・動画を選んで周期を指定してください。イヤホン・ヘッドホンで聞くと音が左右に回ります。MP3で出力します。');
+  if(p.tool==='pdfredact')return `
+  <div class="toolBox">
+    <div class="drop" id="drop">${ICONS.upload}
+      <h2 id="dropTitle">PDFファイルをここにドロップ</h2>
+      <p>Ctrl+Vで貼り付けもできます。ファイルはアップロードされません</p>
+      <button class="btn" type="button">${ICONS.file}ファイルを選択</button>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+    </div>
+    <div id="stageWrap" style="display:none;text-align:center;margin-top:20px">
+      <canvas id="stage" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair;background:#fff"></canvas>
+    </div>
+    <div class="ctl">
+      <button class="btn ghost" id="pagePrev" type="button" disabled>前のページ</button>
+      <span class="status" id="pageInfo" style="margin:0">ページ未選択</span>
+      <button class="btn ghost" id="pageNext" type="button" disabled>次のページ</button>
+      <button class="btn ghost" id="rectUndo" type="button" disabled>最後の黒塗りを削除</button>
+      <button class="btn ghost" id="rectClear" type="button" disabled>このページの黒塗りを全消去</button>
+      <button class="btn" id="go" type="button" disabled>${ICONS.dl}黒塗りPDFをダウンロード</button>
+    </div>
+    <p class="status" id="status">PDFを選んで、隠したい部分をドラッグで囲んでください。ページを切り替えて複数ページに黒塗りできます。範囲をクリックすると削除できます。出力PDFは画像化して再構築するため、文字のコピー・検索はできなくなります。</p>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="results" id="results"></div>
+  </div>`;
+  if(p.tool==='chart')return `
+  <div class="toolBox">
+    <div class="ctl" style="align-items:flex-start">
+      <div class="field" style="flex:1 1 300px"><label for="chartData">データ（1行に「ラベル,数値」）</label>
+        <textarea id="chartData" rows="8" style="width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;background:#fff">りんご,120
+みかん,85
+バナナ,64
+ぶどう,42
+もも,30</textarea></div>
+      <div class="field">
+        <label for="chartType">グラフの種類</label>
+        <select id="chartType">
+          <option value="bar" selected>棒グラフ</option>
+          <option value="line">折れ線グラフ</option>
+          <option value="pie">円グラフ</option>
+        </select>
+        <label for="chartTitle" style="margin-top:14px">タイトル</label>
+        <input type="text" id="chartTitle" value="果物の売上" maxlength="60">
+        <label for="chartTheme" style="margin-top:14px">色テーマ</label>
+        <select id="chartTheme">
+          <option value="blue" selected>ブルー系</option>
+          <option value="colorful">カラフル</option>
+          <option value="mono">モノトーン</option>
+        </select>
+        <label class="checkField" style="margin-top:14px"><input type="checkbox" id="chartValues" checked>数値を表示</label>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:18px">
+      <canvas id="chartCanvas" width="1200" height="800" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff"></canvas>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="go" type="button">${ICONS.dl}PNGでダウンロード</button>
+    </div>
+    <p class="status" id="status">データを編集するとグラフが自動で更新されます。入力内容は送信されません。</p>
+  </div>`;
+  if(p.tool==='wordcloud')return `
+  <div class="toolBox">
+    <div class="ctl" style="align-items:flex-start">
+      <div class="field" style="flex:1 1 340px"><label for="wcText">文章（貼り付け）</label>
+        <textarea id="wcText" rows="8" style="width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;background:#fff" placeholder="アンケートの自由回答や記事の文章を貼り付けてください"></textarea></div>
+      <div class="field">
+        <label for="wcTheme">色テーマ</label>
+        <select id="wcTheme">
+          <option value="blue" selected>ブルー系</option>
+          <option value="colorful">カラフル</option>
+          <option value="warm">暖色系</option>
+        </select>
+        <label for="wcMax" style="margin-top:14px">表示する言葉の数</label>
+        <input type="number" id="wcMax" value="60" min="10" max="150" step="10">
+        <label for="wcBg" style="margin-top:14px">背景色</label>
+        <input type="color" id="wcBg" value="#ffffff" style="width:56px;height:44px;padding:3px;cursor:pointer">
+      </div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="wcGo" type="button">${ICONS.conv}ワードクラウドを作る</button>
+      <button class="btn ghost" id="go" type="button" disabled>${ICONS.dl}PNGでダウンロード</button>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <canvas id="wcCanvas" width="1400" height="900" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff"></canvas>
+    </div>
+    <p class="status" id="status">文章を貼り付けて「ワードクラウドを作る」を押してください。よく出る言葉ほど大きく表示されます。入力内容は送信されません。</p>
+  </div>`;
+  if(p.tool==='pwstrength')return `
+  <div class="toolBox">
+    <div class="field" style="max-width:560px"><label for="pwIn">判定するパスワード</label>
+      <input type="password" id="pwIn" autocomplete="off" placeholder="パスワードを入力（送信されません）" style="width:100%">
+    </div>
+    <div class="ctl">
+      <label class="checkField"><input type="checkbox" id="pwShow">パスワードを表示する</label>
+    </div>
+    <div style="max-width:560px;margin-top:10px">
+      <div style="height:14px;border-radius:999px;background:var(--line);overflow:hidden"><div id="pwBar" style="height:100%;width:0%;border-radius:999px;background:#dc2626;transition:width .2s,background .2s"></div></div>
+      <p id="pwVerdict" style="font-size:20px;font-weight:800;margin-top:12px">パスワードを入力してください</p>
+      <p class="status" id="pwDetail" style="margin-top:4px"></p>
+      <ul id="pwAdvice" style="margin:10px 0 0 20px;color:var(--sub);font-size:14.5px"></ul>
+    </div>
+    <p class="status" id="status">判定はすべてブラウザの中で行われ、入力内容が送信されることはありません。推定解読時間は総当たり攻撃（1秒に100億回試行）を想定した目安です。</p>
   </div>`;
   return null;
 }
@@ -6241,6 +6398,372 @@ $('#timerLap').onclick=()=>{
 $('#timerReset').onclick=resetAll;
 render();
 <\/script>`;
+  if(p.tool==='oil')return multiImgScript('oil',
+    "{oilMode:$('#oilMode').value,oilStrength:Number($('#oilStrength').value)}",
+    'image>oil','oil-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='glitch')return multiImgScript('glitch',
+    "{glitchAmt:Number($('#glitchAmt').value)}",
+    'image>glitch','glitch-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);
+  if(p.tool==='boomerang')return singleScript('boomerang','{}','video>boomerang',
+    ['mp4','mov','webm','mkv','avi','m4v'],'動画ファイルを選んでください',
+    "setStatus('ブーメラン動画が完成しました（長さは元の2倍です）。');");
+  if(p.tool==='audio8d')return singleScript('audio8d',
+    "{panSec:Number($('#panSec').value),bitrate:$('#bitrate').value}",
+    'media>audio8d',['mp3','wav','ogg','m4a','flac','aac','opus','mp4','mov','webm','mkv','avi','m4v'],'対応していない形式です',
+    "setStatus('8Dオーディオ風の変換が完了しました。イヤホンで聞いてみてください。');");
+  if(p.tool==='pdfredact')return `
+<script type="module">
+${COMMON_JS}
+let pdfDoc=null,origName='document',pageNum=1,rectsByPage={},drag=null,rendering=false;
+const stage=$('#stage'),sctx=stage.getContext('2d');
+let pageCanvas=null;
+async function loadPdfJs(){
+  const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+  return pdfjs;
+}
+wireDrop($('#drop'),$('#fileInput'),async fs=>{
+  if(!fs[0])return;
+  if(!/\\.pdf$/i.test(fs[0].name)){toast('PDFファイルを選んでください: '+fs[0].name);return}
+  try{
+    setStatus('PDFを読み込んでいます…');
+    const pdfjs=await loadPdfJs();
+    const data=await fs[0].arrayBuffer();
+    pdfDoc=await pdfjs.getDocument({data:data.slice(0)}).promise;
+    origName=fs[0].name.replace(/\\.pdf$/i,'');
+    rectsByPage={};pageNum=1;
+    $('#dropTitle').textContent=fs[0].name;
+    $('#stageWrap').style.display='';
+    await renderPage();
+    setStatus('隠したい部分をドラッグで囲んでください。ページを切り替えて複数ページに黒塗りできます。');
+  }catch(e){toast(e.message||'PDFを読み込めませんでした');setStatus('エラー: '+(e.message||'PDFを読み込めませんでした'));}
+});
+async function renderPage(){
+  if(!pdfDoc||rendering)return;rendering=true;
+  try{
+    const page=await pdfDoc.getPage(pageNum);
+    const vp=page.getViewport({scale:2});
+    pageCanvas=document.createElement('canvas');
+    pageCanvas.width=Math.round(vp.width);pageCanvas.height=Math.round(vp.height);
+    const pctx=pageCanvas.getContext('2d');
+    pctx.fillStyle='#fff';pctx.fillRect(0,0,pageCanvas.width,pageCanvas.height);
+    await page.render({canvasContext:pctx,viewport:vp}).promise;
+    stage.width=pageCanvas.width;stage.height=pageCanvas.height;
+    drawStage();syncBtns();
+  }finally{rendering=false}
+}
+function curRects(){return rectsByPage[pageNum]||(rectsByPage[pageNum]=[])}
+function drawStage(){
+  if(!pageCanvas)return;
+  sctx.drawImage(pageCanvas,0,0);
+  sctx.fillStyle='#000';
+  for(const r of curRects())sctx.fillRect(r.x*stage.width,r.y*stage.height,r.w*stage.width,r.h*stage.height);
+  if(drag)sctx.fillRect(drag.x,drag.y,drag.w,drag.h);
+  sctx.save();sctx.strokeStyle='#dc2626';sctx.lineWidth=Math.max(2,stage.width/500);sctx.setLineDash([8,6]);
+  for(const r of curRects())sctx.strokeRect(r.x*stage.width,r.y*stage.height,r.w*stage.width,r.h*stage.height);
+  if(drag)sctx.strokeRect(drag.x,drag.y,drag.w,drag.h);
+  sctx.restore();
+}
+function totalRects(){return Object.values(rectsByPage).reduce((n,a)=>n+a.length,0)}
+function syncBtns(){
+  const n=pdfDoc?pdfDoc.numPages:0;
+  $('#pageInfo').textContent=pdfDoc?('ページ '+pageNum+' / '+n+'（黒塗り合計 '+totalRects()+' 件）'):'ページ未選択';
+  $('#pagePrev').disabled=!pdfDoc||pageNum<=1;
+  $('#pageNext').disabled=!pdfDoc||pageNum>=n;
+  $('#rectUndo').disabled=!curRects().length;
+  $('#rectClear').disabled=!curRects().length;
+  $('#go').disabled=!pdfDoc||!totalRects();
+}
+function pos(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)*stage.width/r.width,y:(e.clientY-r.top)*stage.height/r.height}}
+stage.addEventListener('pointerdown',e=>{if(!pageCanvas)return;stage.setPointerCapture(e.pointerId);const p=pos(e);drag={x:p.x,y:p.y,w:0,h:0,sx:p.x,sy:p.y};});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pos(e);
+  drag.x=Math.min(drag.sx,p.x);drag.y=Math.min(drag.sy,p.y);
+  drag.w=Math.abs(p.x-drag.sx);drag.h=Math.abs(p.y-drag.sy);drawStage();
+});
+stage.addEventListener('pointerup',e=>{
+  if(!drag)return;const p=pos(e);const moved=Math.hypot(p.x-drag.sx,p.y-drag.sy);
+  const rects=curRects();
+  if(moved<6){
+    for(let i=rects.length-1;i>=0;i--){const r=rects[i];
+      if(p.x>=r.x*stage.width&&p.x<=(r.x+r.w)*stage.width&&p.y>=r.y*stage.height&&p.y<=(r.y+r.h)*stage.height){rects.splice(i,1);break;}}
+  }else if(drag.w>=4&&drag.h>=4){
+    rects.push({x:drag.x/stage.width,y:drag.y/stage.height,w:drag.w/stage.width,h:drag.h/stage.height,px:{x:drag.x,y:drag.y,w:drag.w,h:drag.h}});
+  }
+  drag=null;drawStage();syncBtns();
+  if(totalRects())setStatus('黒塗り合計 '+totalRects()+' 件。追加でドラッグするか、「黒塗りPDFをダウンロード」を押してください。');
+});
+$('#pagePrev').onclick=async()=>{if(pageNum>1){pageNum--;await renderPage();}};
+$('#pageNext').onclick=async()=>{if(pdfDoc&&pageNum<pdfDoc.numPages){pageNum++;await renderPage();}};
+$('#rectUndo').onclick=()=>{curRects().pop();drawStage();syncBtns();};
+$('#rectClear').onclick=()=>{rectsByPage[pageNum]=[];drawStage();syncBtns();};
+$('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
+  if(!pdfDoc||!totalRects())return;
+  const btn=$('#go');btn.disabled=true;
+  try{
+    setStatus('黒塗りPDFを作成中…（全ページを画像化しています）');
+    if(!window.PDFLib)await new Promise((resolve,reject)=>{
+      const sc=document.createElement('script');
+      sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+      sc.onload=resolve;sc.onerror=()=>reject(new Error('PDFエンジンの読み込みに失敗しました'));
+      document.head.appendChild(sc);
+    });
+    const {PDFDocument}=window.PDFLib;
+    const out=await PDFDocument.create();
+    const n=pdfDoc.numPages;
+    for(let i=1;i<=n;i++){
+      const page=await pdfDoc.getPage(i);
+      const baseVp=page.getViewport({scale:1});
+      const scale=150/72;
+      const vp=page.getViewport({scale});
+      const c=document.createElement('canvas');
+      c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+      const ctx=c.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+      ctx.fillStyle='#000';
+      for(const r of (rectsByPage[i]||[]))ctx.fillRect(r.x*c.width,r.y*c.height,r.w*c.width,r.h*c.height);
+      const jpg=await new Promise(res=>c.toBlob(res,'image/jpeg',0.88));
+      const img=await out.embedJpg(await jpg.arrayBuffer());
+      const p=out.addPage([baseVp.width,baseVp.height]);
+      p.drawImage(img,{x:0,y:0,width:baseVp.width,height:baseVp.height});
+      setProgress(i/n);
+    }
+    const bytes=await out.save({useObjectStreams:true});
+    hideProgress();
+    download(new Blob([bytes],{type:'application/pdf'}),origName+'_redacted.pdf');
+    setStatus('ダウンロードしました。黒塗り漏れがないか、出力PDFを確認してください。');
+    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfredact'});
+  }catch(e){
+    hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+  }
+  btn.disabled=false;syncBtns();
+};
+<\/script>`;
+  if(p.tool==='chart')return `
+<script type="module">
+${COMMON_JS}
+const THEMES={
+  blue:['#2563eb','#3b82f6','#60a5fa','#93c5fd','#1d4ed8','#0ea5e9','#38bdf8','#1e40af'],
+  colorful:['#2563eb','#dc2626','#16a34a','#f59e0b','#9333ea','#0891b2','#db2777','#65a30d'],
+  mono:['#111827','#374151','#6b7280','#9ca3af','#1f2937','#4b5563','#d1d5db','#030712'],
+};
+function parseData(){
+  const rows=[];
+  for(const line of $('#chartData').value.split(/\\n/)){
+    const m=line.trim().match(/^(.+?)[,\\t ]+(-?[\\d.]+)$/);
+    if(m)rows.push({label:m[1].trim(),value:parseFloat(m[2])});
+  }
+  return rows.slice(0,30);
+}
+function draw(){
+  const rows=parseData();
+  const c=$('#chartCanvas'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0f172a';ctx.textAlign='center';
+  ctx.font='bold 40px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  ctx.fillText($('#chartTitle').value||'',W/2,64);
+  if(!rows.length){ctx.font='28px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('データがありません',W/2,H/2);return}
+  const colors=THEMES[$('#chartTheme').value]||THEMES.blue;
+  const showValues=$('#chartValues').checked;
+  const type=$('#chartType').value;
+  ctx.font='26px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  if(type==='pie'){
+    const total=rows.reduce((n,r)=>n+Math.max(0,r.value),0)||1;
+    const cx=W*0.38,cy=H/2+30,radius=Math.min(W,H)*0.34;
+    let ang=-Math.PI/2;
+    rows.forEach((r,i)=>{
+      const sweep=Math.max(0,r.value)/total*Math.PI*2;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,radius,ang,ang+sweep);ctx.closePath();
+      ctx.fillStyle=colors[i%colors.length];ctx.fill();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();
+      ang+=sweep;
+    });
+    ctx.textAlign='left';
+    rows.forEach((r,i)=>{
+      const y=140+i*52;if(y>H-40)return;
+      ctx.fillStyle=colors[i%colors.length];ctx.fillRect(W*0.68,y-24,30,30);
+      ctx.fillStyle='#0f172a';
+      const pct=(Math.max(0,r.value)/total*100).toFixed(1);
+      ctx.fillText(r.label+(showValues?'  '+r.value+'（'+pct+'%）':''),W*0.68+44,y);
+    });
+    return;
+  }
+  const left=130,right=W-60,top=130,bottom=H-130;
+  const maxV=Math.max(...rows.map(r=>r.value),0);
+  const minV=Math.min(...rows.map(r=>r.value),0);
+  const span=(maxV-minV)||1;
+  const yOf=v=>bottom-(v-minV)/span*(bottom-top);
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.fillStyle='#64748b';ctx.textAlign='right';
+  for(let g=0;g<=4;g++){
+    const v=minV+span*g/4,y=yOf(v);
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+    ctx.fillText(String(Math.round(v*100)/100),left-14,y+9);
+  }
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
+  const slot=(right-left)/rows.length;
+  ctx.textAlign='center';
+  if(type==='bar'){
+    const bw=Math.min(110,slot*0.62);
+    rows.forEach((r,i)=>{
+      const x=left+slot*i+slot/2,y=yOf(Math.max(r.value,0)),y0=yOf(0);
+      ctx.fillStyle=colors[i%colors.length];
+      ctx.fillRect(x-bw/2,Math.min(y,y0),bw,Math.abs(y0-y));
+      ctx.fillStyle='#0f172a';
+      if(showValues)ctx.fillText(String(r.value),x,Math.min(y,y0)-14);
+      ctx.fillText(r.label,x,bottom+42);
+    });
+  }else{
+    ctx.strokeStyle=colors[0];ctx.lineWidth=5;ctx.beginPath();
+    rows.forEach((r,i)=>{
+      const x=left+slot*i+slot/2,y=yOf(r.value);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    rows.forEach((r,i)=>{
+      const x=left+slot*i+slot/2,y=yOf(r.value);
+      ctx.fillStyle=colors[0];
+      ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#0f172a';
+      if(showValues)ctx.fillText(String(r.value),x,y-24);
+      ctx.fillText(r.label,x,bottom+42);
+    });
+  }
+}
+['chartData','chartType','chartTitle','chartTheme','chartValues'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',draw);
+  document.getElementById(id).addEventListener('change',draw);
+});
+draw();
+$('#go').onclick=()=>{
+  $('#chartCanvas').toBlob(b=>{download(b,'chart.png');setStatus('PNGをダウンロードしました。');},'image/png');
+  if(window.gtag)gtag('event','conversion',{conversion_pair:'text>chart'});
+};
+<\/script>`;
+  if(p.tool==='wordcloud')return `
+<script type="module">
+${COMMON_JS}
+const THEMES={
+  blue:['#1d4ed8','#2563eb','#3b82f6','#0891b2','#0ea5e9','#1e40af','#0284c7'],
+  colorful:['#2563eb','#dc2626','#16a34a','#d97706','#9333ea','#0891b2','#db2777'],
+  warm:['#dc2626','#ea580c','#d97706','#b45309','#db2777','#991b1b','#f59e0b'],
+};
+const STOP=new Set(['こと','もの','ため','よう','これ','それ','あれ','ここ','そこ','とき','さん','たち','など','です','ます','する','ある','いる','なる','れる','られる','という','について','として','から','まで','より','ほど','くらい','the','and','for','with','that','this','from','are','was','were','have','has','will','you','your','not','but','all','can','had','her','one','our','out','day','get','use','man','new','now','way','who','did','its','let','put','say','she','too','any']);
+function countWords(text){
+  const freq=new Map();
+  const tokens=text.toLowerCase().match(/[a-z][a-z0-9'-]{2,}|[\\u4e00-\\u9fff]{2,}|[\\u30a0-\\u30ff\\u31f0-\\u31ff]{2,}/g)||[];
+  for(const t of tokens){
+    if(STOP.has(t))continue;
+    freq.set(t,(freq.get(t)||0)+1);
+  }
+  return [...freq.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function overlaps(a,b){return !(a.x+a.w<b.x||b.x+b.w<a.x||a.y+a.h<b.y||b.y+b.h<a.y)}
+$('#wcGo').onclick=()=>{
+  const text=$('#wcText').value.trim();
+  if(!text){toast('文章を入力してください');return}
+  const maxWords=Math.max(10,Math.min(150,parseInt($('#wcMax').value,10)||60));
+  const words=countWords(text).slice(0,maxWords);
+  if(!words.length){toast('言葉を抽出できませんでした。もう少し長い文章を入れてください');return}
+  const c=$('#wcCanvas'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.fillStyle=$('#wcBg').value;ctx.fillRect(0,0,W,H);
+  const colors=THEMES[$('#wcTheme').value]||THEMES.blue;
+  const maxCount=words[0][1];
+  const placed=[];
+  let drawn=0;
+  words.forEach(([word,count],idx)=>{
+    const size=Math.round(26+Math.sqrt(count/maxCount)*104);
+    ctx.font='bold '+size+'px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    const tw=ctx.measureText(word).width,th=size*1.15;
+    let done=false;
+    for(let attempt=0;attempt<220&&!done;attempt++){
+      const ang=attempt*0.55,rad=attempt*2.6;
+      const x=W/2+Math.cos(ang)*rad-tw/2+(Math.random()-0.5)*30;
+      const y=H/2+Math.sin(ang)*rad*0.62-th/2+(Math.random()-0.5)*20;
+      if(x<8||y<8||x+tw>W-8||y+th>H-8)continue;
+      const box={x,y,w:tw,h:th};
+      if(placed.some(p=>overlaps(box,p)))continue;
+      placed.push(box);
+      ctx.fillStyle=colors[idx%colors.length];
+      ctx.textBaseline='top';ctx.textAlign='left';
+      ctx.fillText(word,x,y);
+      done=true;drawn++;
+    }
+  });
+  $('#go').disabled=false;
+  setStatus(drawn+' 語を配置しました（最頻出: 「'+words[0][0]+'」'+words[0][1]+'回）。');
+  if(window.gtag)gtag('event','conversion',{conversion_pair:'text>wordcloud'});
+};
+$('#go').onclick=()=>{
+  $('#wcCanvas').toBlob(b=>{download(b,'wordcloud.png');setStatus('PNGをダウンロードしました。');},'image/png');
+};
+<\/script>`;
+  if(p.tool==='pwstrength')return `
+<script type="module">
+${COMMON_JS}
+const COMMON=['password','123456','12345678','qwerty','abc123','111111','123123','admin','letmein','welcome','monkey','dragon','football','iloveyou','sunshine','master','shadow','superman','michael','ninja','mustang','password1','123456789','12345','1234567','1234567890','000000','654321','p@ssw0rd','passw0rd','sakura','tokyo','japan','pokemon','naruto','onepiece','hello','secret','computer','internet','soccer','baseball','killer','george','charlie','thomas','jordan','hunter','ranger','buster','tigger','robert','daniel','jessica','pepper','1234','asdf','zxcv','qazwsx','starwars','whatever','freedom','trustno1','kawasaki','yamaha','suzuki','tanaka','sato','yamada','honda','toyota'];
+function evaluate(pw){
+  if(!pw)return null;
+  let pool=0;
+  const hasLower=/[a-z]/.test(pw),hasUpper=/[A-Z]/.test(pw),hasDigit=/[0-9]/.test(pw),hasSymbol=/[^a-zA-Z0-9]/.test(pw);
+  if(hasLower)pool+=26;if(hasUpper)pool+=26;if(hasDigit)pool+=10;if(hasSymbol)pool+=33;
+  let entropy=pw.length*Math.log2(pool||1);
+  const lower=pw.toLowerCase();
+  const advice=[];
+  if(COMMON.some(w=>lower.includes(w))){entropy=Math.min(entropy,18);advice.push('よく使われる単語・文字列が含まれています。推測されやすいため避けてください。');}
+  if(/(.)\\1{2,}/.test(pw)){entropy-=8;advice.push('同じ文字の繰り返しがあります。');}
+  if(/012|123|234|345|456|567|678|789|abc|bcd|cde|qwe|wer|asd|sdf|zxc/.test(lower)){entropy-=8;advice.push('連続した文字・数字の並びが含まれています。');}
+  if(/19\\d\\d|20\\d\\d/.test(pw)){entropy-=6;advice.push('年号らしき数字が含まれています。誕生日など個人情報は避けてください。');}
+  if(pw.length<12)advice.push('12文字以上にすると強度が大きく上がります。');
+  if(!hasUpper||!hasLower)advice.push('大文字と小文字を混ぜると強くなります。');
+  if(!hasDigit)advice.push('数字を混ぜると強くなります。');
+  if(!hasSymbol)advice.push('記号（! ? # など）を混ぜると強くなります。');
+  entropy=Math.max(0,entropy);
+  const guesses=Math.pow(2,entropy)/2;
+  const seconds=guesses/1e10;
+  return {entropy,seconds,advice,length:pw.length,pool};
+}
+function fmtTime(sec){
+  if(sec<1)return '1秒未満';
+  if(sec<60)return Math.round(sec)+'秒';
+  if(sec<3600)return Math.round(sec/60)+'分';
+  if(sec<86400)return Math.round(sec/3600)+'時間';
+  if(sec<86400*365)return Math.round(sec/86400)+'日';
+  const years=sec/(86400*365);
+  if(years<10000)return Math.round(years).toLocaleString()+'年';
+  if(years<1e8)return Math.round(years/1e4).toLocaleString()+'万年';
+  if(years<1e12)return Math.round(years/1e8).toLocaleString()+'億年';
+  return '宇宙の年齢（約138億年）をはるかに超える期間';
+}
+function render(){
+  const pw=$('#pwIn').value;
+  const r=evaluate(pw);
+  const bar=$('#pwBar'),verdict=$('#pwVerdict'),detail=$('#pwDetail'),adviceEl=$('#pwAdvice');
+  if(!r){bar.style.width='0%';verdict.textContent='パスワードを入力してください';detail.textContent='';adviceEl.innerHTML='';return}
+  const levels=[
+    [28,'とても弱い','#dc2626'],[40,'弱い','#ea580c'],[60,'普通','#d97706'],
+    [80,'強い','#16a34a'],[Infinity,'とても強い','#15803d'],
+  ];
+  const [_,label,color]=levels.find(([lim])=>r.entropy<lim);
+  bar.style.width=Math.min(100,r.entropy/110*100)+'%';
+  bar.style.background=color;
+  verdict.textContent='強さ: '+label;
+  verdict.style.color=color;
+  detail.textContent='長さ '+r.length+' 文字 ・ エントロピー約 '+Math.round(r.entropy)+' ビット ・ 総当たりでの推定解読時間: '+fmtTime(r.seconds);
+  adviceEl.innerHTML=r.advice.map(a=>'<li>'+escHtml(a)+'</li>').join('')||'<li>特に問題は見つかりませんでした。使い回しは避け、二段階認証も併用してください。</li>';
+}
+let gaSent=false;
+$('#pwIn').addEventListener('input',()=>{
+  render();
+  if(!gaSent&&$('#pwIn').value.length>=4){gaSent=true;if(window.gtag)gtag('event','conversion',{conversion_pair:'text>pwstrength'});}
+});
+$('#pwShow').onchange=e=>{$('#pwIn').type=e.target.checked?'text':'password';};
+render();
+<\/script>`;
   return pairScript(p);
 }
 
@@ -6286,8 +6809,8 @@ gtag('js',new Date());gtag('config','${GA}');
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M28 38h34l-8-8M72 62H38l8 8" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>変換ポケット</a>
-  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-gif-quality/">動画→GIF高画質</a><a href="../video-fade/">動画フェード</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a><a href="../video-snapshot/">動画スクリーンショット</a><a href="../video-rotate-meta/">動画メタデータ編集</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../image-sharpen/">画像シャープ・鮮明化</a><a href="../image-duotone/">デュオトーン</a><a href="../image-pixel/">ドット絵化</a><a href="../image-ascii/">アスキーアート変換</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a><a href="../image-rotate-free/">画像自由回転</a><a href="../image-flip/">画像反転</a><a href="../image-grayscale-part/">部分カラー</a><a href="../image-tone/">トーンカーブ・ガンマ</a><a href="../image-blur-face/">手動ぼかし・モザイク</a><a href="../image-annotate/">画像注釈</a><a href="../image-sns-size/">SNSサイズ一括リサイズ</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../audio-eq/">イコライザー</a><a href="../audio-reverb/">リバーブ・エコー</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a><a href="../audio-speed-pitch/">速度＋ピッチ変更</a><a href="../audio-channel/">モノラル⇔ステレオ</a><a href="../audio-loop/">音声ループ作成</a><a href="../audio-spectrogram/">スペクトログラム生成</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../pdf-booklet/">PDF小冊子面付け</a><a href="../pdf-crop/">PDF余白カット</a><a href="../zip-creator/">ZIP作成</a>
-<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a><a href="../pdf-images/">PDF内画像抽出</a><a href="../pdf-blank/">PDF白紙追加・空白削除</a><a href="../barcode-maker/">バーコード作成</a><a href="../calendar-maker/">カレンダー作成</a><a href="../name-card/">名刺メーカー</a><a href="../pdf-compare/">PDF比較</a><a href="../pdf-attach/">PDFファイル添付</a><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../lottery/">抽選・ルーレット</a><a href="../timer-tools/">タイマー</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
+  <div class="allTools" id="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">すべてのツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画</h4><a href="../video-compressor/">動画圧縮</a><a href="../video-trimmer/">動画トリミング</a><a href="../video-rotate/">動画回転</a><a href="../video-speed/">動画速度変更</a><a href="../video-crop/">動画切り抜き</a><a href="../video-loop/">動画ループ</a><a href="../video-volume/">音量調整</a><a href="../video-reverse/">動画逆再生</a><a href="../video-boomerang/">ブーメラン動画</a><a href="../video-gif-quality/">動画→GIF高画質</a><a href="../video-fade/">動画フェード</a><a href="../video-subtitle/">字幕焼き付け</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../video-to-frames/">フレーム抽出</a><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../avi-to-mp4/">AVI → MP4</a><a href="../video-snapshot/">動画スクリーンショット</a><a href="../video-rotate-meta/">動画メタデータ編集</a></div><div><h4>画像</h4><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a><a href="../image-compressor/">画像圧縮</a><a href="../image-blur/">画像ぼかし</a><a href="../image-resize/">画像リサイズ</a><a href="../image-upscale/">画像拡大</a><a href="../image-mosaic/">画像モザイク</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../image-compare/">画像比較</a><a href="../exif-remover/">EXIF・位置情報削除</a><a href="../id-photo/">証明写真メーカー</a><a href="../image-crop/">画像切り抜き</a><a href="../image-text/">画像に文字入れ</a><a href="../image-filter/">画像フィルター</a><a href="../image-watermark/">画像に透かし</a><a href="../image-round/">角丸・円形切り抜き</a><a href="../svg-to-png/">SVG → PNG</a><a href="../gif-compressor/">GIF圧縮</a><a href="../images-to-gif/">GIFアニメーション作成</a><a href="../gif-speed/">GIF速度変更</a><a href="../image-join/">画像連結</a><a href="../image-border/">枠・余白追加</a><a href="../color-palette/">カラーパレット抽出</a><a href="../image-adjust/">色調補正</a><a href="../image-split/">画像分割</a><a href="../image-collage/">コラージュ作成</a><a href="../image-vignette/">ビネット・ぼかし背景</a><a href="../thumbnail-maker/">サムネイル作成</a><a href="../image-sharpen/">画像シャープ・鮮明化</a><a href="../image-duotone/">デュオトーン</a><a href="../image-pixel/">ドット絵化</a><a href="../image-ascii/">アスキーアート変換</a><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../png-to-webp/">PNG → WebP</a><a href="../jpg-to-webp/">JPG → WebP</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a><a href="../image-rotate-free/">画像自由回転</a><a href="../image-flip/">画像反転</a><a href="../image-grayscale-part/">部分カラー</a><a href="../image-tone/">トーンカーブ・ガンマ</a><a href="../image-blur-face/">手動ぼかし・モザイク</a><a href="../image-annotate/">画像注釈</a><a href="../image-sns-size/">SNSサイズ一括リサイズ</a><a href="../image-oil/">油絵・水彩風フィルター</a><a href="../image-glitch/">グリッチ加工</a></div><div><h4>音声</h4><a href="../noise-removal/">音声ノイズ除去</a><a href="../transcribe/">音声・動画の文字起こし</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-merge/">音声結合</a><a href="../audio-to-video/">音声＋画像→動画</a><a href="../audio-normalize/">音量正規化</a><a href="../audio-fade/">音声フェード</a><a href="../audio-pitch/">音声ピッチ変更</a><a href="../audio-reverse/">音声逆再生</a><a href="../audio-split/">音声分割</a><a href="../audio-silence/">無音カット</a><a href="../audio-waveform/">波形画像生成</a><a href="../audio-eq/">イコライザー</a><a href="../audio-reverb/">リバーブ・エコー</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../flac-to-mp3/">FLAC → MP3</a><a href="../mp3-to-m4a/">MP3 → M4A</a><a href="../mov-to-mp3/">MOV → MP3</a><a href="../audio-speed-pitch/">速度＋ピッチ変更</a><a href="../audio-channel/">モノラル⇔ステレオ</a><a href="../audio-loop/">音声ループ作成</a><a href="../audio-spectrogram/">スペクトログラム生成</a><a href="../audio-8d/">8Dオーディオ風</a></div><div><h4>PDF・その他</h4><a href="../pdf-merge/">PDF結合</a><a href="../pdf-extract/">PDFページ抽出</a><a href="../pdf-compress/">PDF圧縮</a><a href="../pdf-rotate/">PDF回転</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-watermark/">PDFに透かし</a><a href="../pdf-sign/">PDFに署名</a><a href="../pdf-pages/">PDFページ編集</a><a href="../pdf-pagenum/">PDFページ番号</a><a href="../pdf-split/">PDF分割</a><a href="../pdf-metadata/">PDFメタデータ編集</a><a href="../pdf-booklet/">PDF小冊子面付け</a><a href="../pdf-crop/">PDF余白カット</a><a href="../zip-creator/">ZIP作成</a>
+<a href="../image-to-pdf/">画像 → PDF</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../text-tools/">テキスト整形</a><a href="../guide/">使い方ガイド</a><a href="../pdf-images/">PDF内画像抽出</a><a href="../pdf-blank/">PDF白紙追加・空白削除</a><a href="../barcode-maker/">バーコード作成</a><a href="../calendar-maker/">カレンダー作成</a><a href="../name-card/">名刺メーカー</a><a href="../pdf-compare/">PDF比較</a><a href="../pdf-attach/">PDFファイル添付</a><a href="../pdf-redact/">PDF黒塗り</a><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../lottery/">抽選・ルーレット</a><a href="../timer-tools/">タイマー</a><a href="../chart-maker/">グラフ作成</a><a href="../wordcloud/">ワードクラウド</a><a href="../password-strength/">パスワード強度チェック</a></div><div><h4>開発者向け</h4><a href="../dev-tools/">開発者向けツール</a></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>

@@ -1332,6 +1332,130 @@ async function convertWaveform(job){
 }
 
 /* 動画逆再生: reverse＋areverse（音声なし動画は無音で再試行） */
+/* ===== バッチ5: 油絵・水彩風 / グリッチ / ブーメラン / 8Dオーディオ ===== */
+async function convertOil(job){
+  const bmp=await loadBitmap(job.file);
+  let w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const sc=Math.min(1,1000/Math.max(w,h));w=Math.max(2,Math.round(w*sc));h=Math.max(2,Math.round(h*sc));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  const mode=job.oilMode==='watercolor'?'watercolor':'oil';
+  const strength=cpClamp(job.oilStrength,1,10,5);
+  if(mode==='watercolor'){
+    ctx.filter='saturate(1.25) contrast(1.05) brightness(1.04) blur('+(1+strength*0.35)+'px)';
+    ctx.drawImage(bmp,-4,-4,w+8,h+8);
+    ctx.filter='none';
+    const img=ctx.getImageData(0,0,w,h),d=img.data,levels=14;
+    for(let i=0;i<d.length;i+=4){
+      for(let ch=0;ch<3;ch++){
+        const v=d[i+ch]/255;
+        d[i+ch]=Math.round(Math.round(v*(levels-1))/(levels-1)*255*0.82+v*255*0.18);
+      }
+      const grain=(Math.random()-0.5)*10;
+      d[i]+=grain;d[i+1]+=grain;d[i+2]+=grain;
+    }
+    ctx.putImageData(img,0,0);
+  }else{
+    ctx.filter='saturate(1.35) contrast(1.12)';
+    ctx.drawImage(bmp,0,0,w,h);
+    ctx.filter='none';
+    // 簡易Kuwaharaフィルタ（積分画像で4象限の平均・分散を高速計算）
+    const src=ctx.getImageData(0,0,w,h),d=src.data;
+    const r=Math.max(2,Math.round(2+strength*0.7));
+    const W=w+1;
+    const sum=[new Float64Array(W*(h+1)),new Float64Array(W*(h+1)),new Float64Array(W*(h+1))];
+    const sq=new Float64Array(W*(h+1));
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=(y*w+x)*4,ii=(y+1)*W+(x+1);
+      const lum=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
+      for(let ch=0;ch<3;ch++)sum[ch][ii]=d[i+ch]+sum[ch][ii-1]+sum[ch][ii-W]-sum[ch][ii-W-1];
+      sq[ii]=lum*lum+sq[ii-1]+sq[ii-W]-sq[ii-W-1];
+    }
+    const rect=(arr,x0,y0,x1,y1)=>arr[y1*W+x1]-arr[y0*W+x1]-arr[y1*W+x0]+arr[y0*W+x0];
+    const out=ctx.createImageData(w,h),o=out.data;
+    const quads=[[0,0],[1,0],[0,1],[1,1]];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      let best=null,bestVar=Infinity;
+      for(const [qx,qy] of quads){
+        const x0=Math.max(0,qx?x:x-r),x1=Math.min(w,(qx?x+r:x)+1);
+        const y0=Math.max(0,qy?y:y-r),y1=Math.min(h,(qy?y+r:y)+1);
+        const n=(x1-x0)*(y1-y0);if(!n)continue;
+        const meanLum=(0.2126*rect(sum[0],x0,y0,x1,y1)+0.7152*rect(sum[1],x0,y0,x1,y1)+0.0722*rect(sum[2],x0,y0,x1,y1))/n;
+        const variance=rect(sq,x0,y0,x1,y1)/n-meanLum*meanLum;
+        if(variance<bestVar){bestVar=variance;best=[rect(sum[0],x0,y0,x1,y1)/n,rect(sum[1],x0,y0,x1,y1)/n,rect(sum[2],x0,y0,x1,y1)/n];}
+      }
+      const i=(y*w+x)*4;
+      o[i]=best[0];o[i+1]=best[1];o[i+2]=best[2];o[i+3]=d[i+3];
+    }
+    ctx.putImageData(out,0,0);
+  }
+  const blob=await cpCanvasBlob(c,'image/png');
+  return[{blob,name:baseOf(job.file.name)+(mode==='watercolor'?'_watercolor.png':'_oil.png')}];
+}
+async function convertGlitch(job){
+  const bmp=await loadBitmap(job.file);
+  let w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  const sc=Math.min(1,2000/Math.max(w,h));w=Math.max(2,Math.round(w*sc));h=Math.max(2,Math.round(h*sc));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(bmp,0,0,w,h);
+  const amt=cpClamp(job.glitchAmt,1,10,5);
+  const src=ctx.getImageData(0,0,w,h),d=src.data;
+  const out=ctx.createImageData(w,h),o=out.data;
+  const shift=Math.max(1,Math.round(w*0.004*amt));
+  // 行バンドごとの横ずれ量を決める
+  const bandShift=new Int32Array(h);
+  let y=0;
+  while(y<h){
+    const bh=2+Math.floor(Math.random()*Math.max(3,h/40));
+    const s=Math.random()<0.45?Math.round((Math.random()-0.5)*2*shift*3):0;
+    for(let yy=y;yy<Math.min(h,y+bh);yy++)bandShift[yy]=s;
+    y+=bh;
+  }
+  for(let yy=0;yy<h;yy++)for(let x=0;x<w;x++){
+    const i=(yy*w+x)*4,bs=bandShift[yy];
+    const xr=Math.max(0,Math.min(w-1,x+bs-shift));
+    const xg=Math.max(0,Math.min(w-1,x+bs));
+    const xb=Math.max(0,Math.min(w-1,x+bs+shift));
+    o[i]=d[(yy*w+xr)*4];
+    o[i+1]=d[(yy*w+xg)*4+1];
+    o[i+2]=d[(yy*w+xb)*4+2];
+    o[i+3]=d[i+3];
+    if(Math.random()<0.0015*amt){const n=Math.random()*255;o[i]=n;o[i+1]=n;o[i+2]=n;}
+  }
+  ctx.putImageData(out,0,0);
+  // スキャンライン風の暗い横線と色ブロック
+  ctx.fillStyle='rgba(0,0,0,0.16)';
+  for(let yy=0;yy<h;yy+=3)ctx.fillRect(0,yy,w,1);
+  const blocks=Math.round(amt*1.5);
+  for(let b=0;b<blocks;b++){
+    ctx.fillStyle=['rgba(255,0,80,0.25)','rgba(0,229,255,0.25)','rgba(255,255,0,0.2)'][b%3];
+    ctx.fillRect(Math.random()*w*0.8,Math.random()*h,w*(0.05+Math.random()*0.25),2+Math.random()*8);
+  }
+  const blob=await cpCanvasBlob(c,'image/png');
+  return[{blob,name:baseOf(job.file.name)+'_glitch.png'}];
+}
+async function convertBoomerang(job){
+  const fc='[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p,setpts=PTS-STARTPTS[fv];'
+    +'[0:v]reverse,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p,setpts=PTS-STARTPTS[rv];'
+    +'[fv][rv]concat=n=2:v=1:a=0[v];'
+    +'[0:a]asetpts=PTS-STARTPTS[fa];[0:a]areverse,asetpts=PTS-STARTPTS[ra];[fa][ra]concat=n=2:v=0:a=1[a]';
+  try{
+    return await cpFfmpegSimple(job,(i,o)=>['-i',i,'-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart',o],'out.mp4','video/mp4',baseOf(job.file.name)+'_boomerang.mp4');
+  }catch(e){
+    const fcSilent='[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p,setpts=PTS-STARTPTS[fv];'
+      +'[0:v]reverse,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p,setpts=PTS-STARTPTS[rv];'
+      +'[fv][rv]concat=n=2:v=1:a=0[v]';
+    return cpFfmpegSimple(job,(i,o)=>['-i',i,'-filter_complex',fcSilent,'-map','[v]','-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',o],'out.mp4','video/mp4',baseOf(job.file.name)+'_boomerang.mp4');
+  }
+}
+async function convertAudio8d(job){
+  const sec=[4,8,16].includes(Number(job.panSec))?Number(job.panSec):8;
+  const hz=(1/sec).toFixed(4);
+  const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
+  const af='aformat=channel_layouts=stereo,apulsator=hz='+hz+':amount=0.9,alimiter=limit=0.95';
+  return cpFfmpegSimple(job,(i,o)=>['-i',i,'-vn','-af',af,'-b:a',br+'k',o],'out.mp3','audio/mpeg',baseOf(job.file.name)+'_8d.mp3');
+}
 async function convertVideoReverse(job){
   try{
     return await cpFfmpegSimple(job,(i,o)=>['-i',i,'-vf','reverse,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-af','areverse','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart',o],'out.mp4','video/mp4',baseOf(job.file.name)+'_reversed.mp4');
@@ -1732,7 +1856,7 @@ export async function convertFile(file,target,opts={}){
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos,metaTitle:opts.metaTitle,metaArtist:opts.metaArtist,metaComment:opts.metaComment,metaDesc:opts.metaDesc,metaClear:opts.metaClear,loopTimes:opts.loopTimes};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos,metaTitle:opts.metaTitle,metaArtist:opts.metaArtist,metaComment:opts.metaComment,metaDesc:opts.metaDesc,metaClear:opts.metaClear,loopTimes:opts.loopTimes,oilMode:opts.oilMode,oilStrength:opts.oilStrength,glitchAmt:opts.glitchAmt,panSec:opts.panSec};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='facemosaic')return convertFaceMosaic(job);
@@ -1760,6 +1884,10 @@ export async function convertFile(file,target,opts={}){
   if(target==='silence')return convertSilence(job);
   if(target==='waveform')return convertWaveform(job);
   if(target==='vreverse')return convertVideoReverse(job);
+  if(target==='oil')return convertOil(job);
+  if(target==='glitch')return convertGlitch(job);
+  if(target==='boomerang')return convertBoomerang(job);
+  if(target==='audio8d')return convertAudio8d(job);
   if(target==='subtitle')return convertSubtitle(job);
   if(target==='pdfsplit')return convertPdfSplit(job);
   if(target==='pdfmeta')return convertPdfMeta(job);
