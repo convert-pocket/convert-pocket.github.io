@@ -20,6 +20,7 @@
     '法人・商用利用OK':'Commercial use OK','変換先':'Convert to','待機中':'Waiting',
     '変換中…':'Converting…','完了':'Done','エラー':'Error','削除':'Delete',
     '動画':'Video','音声':'Audio','画像':'Image','PDF・その他':'PDF & more','開発者向け':'Developer',
+    'ビデオ & オーディオ':'Video & Audio','PDF & 文書':'PDF & Documents','GIF':'GIF','その他':'More','すべてのツール一覧':'All tools',
     '動画圧縮':'Video Compressor','動画トリミング':'Video Trimmer','動画回転':'Video Rotate',
     '動画速度変更':'Video Speed','フレーム抽出':'Frame Extractor','動画フレーム抽出':'Video Frame Extractor',
     '背景透過':'Background Remover','OCR（文字起こし）':'OCR','画像圧縮':'Image Compressor',
