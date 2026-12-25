@@ -6,7 +6,10 @@
 <script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="manifest" href="../manifest.json">
 <meta name="theme-color" content="#2563eb">
-<link rel="apple-touch-icon" href="../assets/icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="変換ポケット">
 <title>開発者向けツール（JSON整形・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現） - 無料・ブラウザ内処理 | 変換ポケット</title>
 <meta name="description" content="JSON整形・検証、CSV⇔JSON変換、パスワード生成、カラーコード変換（HEX/RGB/HSL）、画像カラーピッカー（スポイト）、テキスト差分比較、正規表現テスター、UNIXタイムスタンプ変換、Markdownプレビュー、ダミーテキスト生成、単位変換、画像⇔Base64、ハッシュ生成、UUID生成をブラウザの中で。入力内容は送信されません。無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/dev-tools/">

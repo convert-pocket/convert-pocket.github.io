@@ -21,7 +21,12 @@
     '.cpRecentGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}'+
     '.cpRecentGrid a{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:15px 17px;font-weight:700;color:var(--ink,#0f172a);display:flex;align-items:center;gap:9px;transition:.15s;text-decoration:none}'+
     '.cpRecentGrid a:hover{border-color:var(--blue,#2563eb);box-shadow:0 6px 20px rgba(37,99,235,.12);transform:translateY(-2px)}'+
-    '.cpRecentGrid a svg{width:16px;height:16px;color:var(--sub,#64748b);flex:none}';
+    '.cpRecentGrid a svg{width:16px;height:16px;color:var(--sub,#64748b);flex:none}'+
+    '.cpInstallBtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--blue,#2563eb);background:var(--blue,#2563eb);color:#fff;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;flex:none;white-space:nowrap}'+
+    '.cpInstallBtn svg{width:16px;height:16px}'+
+    '.cpInstallBtn:hover{opacity:.9}'+
+    '.cpInstallHint{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;max-width:min(92vw,420px);background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:14px;box-shadow:0 12px 36px rgba(15,23,42,.22);padding:14px 16px;font-size:14px;line-height:1.6}'+
+    '.cpInstallHint button{margin-top:8px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:700}';
   document.head.appendChild(style);
 
   /* ===== ダークモード ===== */
@@ -128,6 +133,61 @@
     }catch(e){}
   };
 
+  /* ===== PWA: インストール促進 ===== */
+  var deferredInstall=null;
+  function isStandalone(){
+    try{
+      return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+    }catch(e){return false}
+  }
+  function isIOS(){
+    return /iphone|ipad|ipod/i.test(navigator.userAgent)||
+      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  }
+  var DOWNLOAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>';
+  function showInstallBtn(){
+    if(isStandalone()||document.getElementById('cpInstallBtn'))return;
+    var nav=document.querySelector('.nav')||document.querySelector('header');
+    if(!nav)return;
+    var btn=document.createElement('button');
+    btn.id='cpInstallBtn';btn.type='button';btn.className='cpInstallBtn';
+    btn.innerHTML=DOWNLOAD+'<span>アプリとしてインストール</span>';
+    btn.onclick=function(){
+      if(deferredInstall){
+        deferredInstall.prompt();
+        deferredInstall.userChoice.then(function(choice){
+          if(choice&&choice.outcome==='accepted'){btn.remove();}
+          deferredInstall=null;
+        }).catch(function(){deferredInstall=null;});
+      }else if(isIOS()){
+        showIOSHint();
+      }
+    };
+    nav.appendChild(btn);
+  }
+  function showIOSHint(){
+    if(document.getElementById('cpInstallHint'))return;
+    var box=document.createElement('div');
+    box.id='cpInstallHint';box.className='cpInstallHint';
+    box.innerHTML='iPhone / iPad では、Safari の共有ボタンから「ホーム画面に追加」を選ぶと、アプリとしてインストールできます。<br>';
+    var close=document.createElement('button');
+    close.type='button';close.textContent='閉じる';
+    close.onclick=function(){box.remove();};
+    box.appendChild(close);
+    document.body.appendChild(box);
+  }
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredInstall=e;
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showInstallBtn);
+    else showInstallBtn();
+  });
+  window.addEventListener('appinstalled',function(){
+    deferredInstall=null;
+    var b=document.getElementById('cpInstallBtn');
+    if(b)b.remove();
+  });
+
   /* ===== PWA: service worker 登録 ===== */
   function registerSW(){
     try{
@@ -142,6 +202,8 @@
     recordCurrentPage();
     renderRecent();
     registerSW();
+    // iOS Safari は beforeinstallprompt が無いので、手順ヒント付きボタンを出す
+    if(isIOS()&&!isStandalone())showInstallBtn();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else init();

@@ -6,7 +6,7 @@
    変換中のステータス文や個別ページの説明文・FAQ本文は日本語のまま。 */
 (function(){
   var DICT={
-    'すべてのツール':'All Tools','トップ':'Home','登録不要・無料':'Free · No sign-up',
+    'すべてのツール':'All Tools','アプリとしてインストール':'Install app','トップ':'Home','登録不要・無料':'Free · No sign-up',
     '人気の変換':'Popular conversions','変換の種類を選ぶ':'Choose conversion type',
     'ツールを検索':'Search tools','ツール・変換を検索':'Search tools & conversions','変換ポケットの特徴':'Features','カテゴリ別ツール一覧':'Tools by category',
     '使い方':'How to use','よくある質問':'FAQ','関連ツール・変換':'Related tools',
