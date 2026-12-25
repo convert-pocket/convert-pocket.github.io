@@ -341,6 +341,88 @@
     return b;
   }
 
+
+  /* ---------- クラウド保存ドロップダウン（矢印ボタン） ---------- */
+  var ARROW_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var menuCssInjected = false;
+  function injectMenuCss() {
+    if (menuCssInjected) return;
+    menuCssInjected = true;
+    var st = document.createElement('style');
+    st.textContent =
+      '.cp-cloud-wrap{position:relative;display:inline-block;vertical-align:top}' +
+      '.cp-cloud-arrow{padding:9px 10px!important;font-size:14px;line-height:1}' +
+      '.cp-cloud-arrow svg{width:16px;height:16px;display:block}' +
+      '.cp-cloud-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:1200;min-width:220px;' +
+      'background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ddd);' +
+      'border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:none}' +
+      '.cp-cloud-menu.open{display:block}' +
+      '.cp-cloud-menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;' +
+      'background:none;border:0;padding:11px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:inherit}' +
+      '.cp-cloud-menu button:hover{background:var(--hover,rgba(37,99,235,.08))}' +
+      '.cp-cloud-menu button svg{width:18px;height:18px;flex:none}' +
+      '@media(max-width:560px){.cp-cloud-menu{right:auto;left:0;min-width:200px}}';
+    document.head.appendChild(st);
+  }
+  function closeAllCloudMenus(except) {
+    document.querySelectorAll('.cp-cloud-menu.open').forEach(function (m) {
+      if (m !== except) {
+        m.classList.remove('open');
+        var b = m.parentElement && m.parentElement.querySelector('.cp-cloud-arrow');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest || !ev.target.closest('.cp-cloud-wrap')) closeAllCloudMenus(null);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeAllCloudMenus(null);
+  });
+  // getter: () => ({blob, name})。ダウンロード横の小さい矢印ボタン＋ドロップダウン
+  function makeCloudMenu(getter) {
+    injectMenuCss();
+    var wrap = document.createElement('span');
+    wrap.className = 'cp-cloud-wrap';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ghost cp-cloud-arrow';
+    btn.title = 'クラウドに保存';
+    btn.setAttribute('aria-label', 'クラウドに保存');
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = ARROW_ICON;
+    var menu = document.createElement('div');
+    menu.className = 'cp-cloud-menu';
+    menu.setAttribute('role', 'menu');
+    function addItem(icon, label, saveFn) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.innerHTML = icon + label;
+      item.onclick = function () {
+        closeAllCloudMenus(null);
+        var r = getter();
+        if (r && r.blob) saveFn(r.blob, r.name || 'converted-file', btn);
+      };
+      menu.appendChild(item);
+    }
+    if (CLIENT_ID) addItem(DRIVE_ICON, 'Google Driveに保存', saveToDrive);
+    if (DBX_APP_KEY) addItem(DROPBOX_ICON, 'Dropboxに保存', saveToDropbox);
+    btn.onclick = function (ev) {
+      ev.stopPropagation();
+      var open = menu.classList.contains('open');
+      closeAllCloudMenus(null);
+      if (!open) {
+        menu.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    };
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    return wrap;
+  }
+
   window.CPCloudSave = {
     enabled: function () { return !!CLIENT_ID; },
     saveToDrive: saveToDrive,
@@ -350,5 +432,7 @@
     saveToDropbox: saveToDropbox,
     makeDropboxButton: makeDropboxButton,
     dropboxIcon: DROPBOX_ICON,
+    makeCloudMenu: makeCloudMenu,
+    cloudEnabled: function () { return !!CLIENT_ID || !!DBX_APP_KEY; },
   };
 })();

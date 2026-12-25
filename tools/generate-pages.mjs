@@ -350,6 +350,7 @@ const PAGES=[
   {slug:'webp-to-png',kind:'pair',cat:'image',from:['webp'],target:'png',title:'WebPをPNGに変換',h1:'WebP → PNG 変換'},
   {slug:'webp-to-jpg',kind:'pair',cat:'image',from:['webp'],target:'jpg',title:'WebPをJPGに変換',h1:'WebP → JPG 変換'},
   {slug:'image-to-pdf',kind:'pair',cat:'image',from:['png','jpg','jpeg','webp','heic','heif','bmp'],target:'pdf',title:'画像をPDFに変換',h1:'画像 → PDF 変換'},
+  {slug:'html-to-pdf',kind:'pair',cat:'pdf',from:['html','htm'],target:'pdf',title:'HTMLをPDFに変換',h1:'HTML → PDF 変換',desc:'HTMLファイルをPDFに変換。外部リソースとスクリプトは無効化して安全にレンダリングします。アップロード不要、ブラウザ内処理、無料・登録不要。',lead:'HTMLファイルをドロップするだけでPDFに変換できます。スクリプトや外部読み込みは無効化されるため、レイアウトはファイル内のCSSの範囲で再現されます。'},
   {slug:'pdf-to-png',kind:'pair',cat:'pdf',from:['pdf'],target:'png',title:'PDFをPNGに変換',h1:'PDF → PNG 変換'},
   {slug:'pdf-to-jpg',kind:'pair',cat:'pdf',from:['pdf'],target:'jpg',title:'PDFをJPGに変換',h1:'PDF → JPG 変換'},
   // --- 音声・動画ペア ---
@@ -702,7 +703,7 @@ const $=s=>document.querySelector(s);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)};
 const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function appendDriveBtn(row,r){if(!window.CPCloudSave)return;if(CPCloudSave.enabled())row.appendChild(CPCloudSave.makeDriveButton(()=>({blob:r.blob,name:r.name})));if(CPCloudSave.dropboxEnabled&&CPCloudSave.dropboxEnabled())row.appendChild(CPCloudSave.makeDropboxButton(()=>({blob:r.blob,name:r.name})))}
+function appendDriveBtn(row,r){if(!window.CPCloudSave||!CPCloudSave.makeCloudMenu)return;if(CPCloudSave.cloudEnabled&&CPCloudSave.cloudEnabled())row.appendChild(CPCloudSave.makeCloudMenu(()=>({blob:r.blob,name:r.name})))}
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}

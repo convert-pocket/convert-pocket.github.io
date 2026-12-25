@@ -2076,6 +2076,10 @@ export async function convertFile(file,target,opts={}){
   if(ext==='gif'&&(target==='mp4'||target==='gifcompress'||target==='gifspeed'))return convertMedia(job);
   if(['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif'].includes(ext))return convertImage(job);
   if(ext==='pdf')return convertPdf(job);
+  if(ext==='html'||ext==='htm'){
+    if(!window.CPExt)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=new URL('./ext-convert.js',import.meta.url).href;sc.onload=res;sc.onerror=()=>rej(new Error('変換モジュールの読み込みに失敗しました'));document.head.appendChild(sc)});
+    return window.CPExt.convertDoc(job);
+  }
   if(ext==='zip')return extractZip(job);
   return convertMedia(job);
 }

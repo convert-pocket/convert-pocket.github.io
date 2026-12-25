@@ -68,7 +68,7 @@
 - [音声ループ作成](https://convert-pocket.github.io/audio-loop/)（指定区間を繰り返し、フェード付き） / [スペクトログラム生成](https://convert-pocket.github.io/audio-spectrogram/)（周波数解析をPNG画像に）
 
 ### PDF・その他
-- [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/)
+- [PDF結合](https://convert-pocket.github.io/pdf-merge/) / [PDF→PNG](https://convert-pocket.github.io/pdf-to-png/) / [画像→PDF](https://convert-pocket.github.io/image-to-pdf/) / [HTML→PDF](https://convert-pocket.github.io/html-to-pdf/)
 - [PDFに透かし](https://convert-pocket.github.io/pdf-watermark/)（全ページに斜め・半透明の透かし文字、日本語対応）
 - [PDFに署名](https://convert-pocket.github.io/pdf-sign/)（手書き署名を最終ページに貼り付け）
 - [PDFページ編集](https://convert-pocket.github.io/pdf-pages/)（サムネイルで並べ替え・削除・回転）

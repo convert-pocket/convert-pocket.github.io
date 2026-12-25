@@ -8,6 +8,7 @@
    - mammoth.js (BSD-2-Clause) https://github.com/mwilliamson/mammoth.js
    - SheetJS Community Edition (Apache-2.0) https://sheetjs.com
    - fonteditor-core (MIT) https://github.com/kekee000/fonteditor-core
+   - html2canvas (MIT) https://github.com/niklasvh/html2canvas
    - JSZip (MIT) はページ側で読み込み済みのものを使う */
 (function(){
 'use strict';
@@ -16,6 +17,8 @@ const CDN={
   fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js',
   mammoth:'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',
   xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  html2canvas:'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
 };
 const loaded={};
 function loadScript(url){
@@ -324,8 +327,83 @@ function parseCsv(text){
   if(cur!==''||row.length){row.push(cur);rows.push(row)}
   return rows;
 }
+
+/* ===== HTML変換（PDF/PNG/TXT） =====
+   外部リソース・スクリプトを除去してから sandbox iframe（スクリプト実行不可）で
+   レンダリングし、html2canvas で画像化する。ファイル内容は送信されない。 */
+function sanitizeHtml(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,link,base,frame,frameset,applet').forEach(el=>el.remove());
+  doc.querySelectorAll('meta[http-equiv]').forEach(el=>el.remove());
+  doc.querySelectorAll('style').forEach(el=>{
+    el.textContent=el.textContent.replace(/@import[^;]+;/gi,'').replace(/url\(\s*['"]?(?:https?:)?\/\/[^)]*\)/gi,'none');
+  });
+  doc.querySelectorAll('*').forEach(el=>{
+    [...el.attributes].forEach(a=>{
+      const n=a.name.toLowerCase(),v=a.value.trim();
+      if(n.startsWith('on')||n==='srcset'||n==='poster')el.removeAttribute(a.name);
+      else if((n==='href'||n==='src'||n==='action'||n==='background'||n==='data')&&
+        (/^(?:https?:)?\/\//i.test(v)||/^javascript:/i.test(v)||/^vbscript:/i.test(v)))el.removeAttribute(a.name);
+      else if(n==='style')el.setAttribute('style',v.replace(/url\(\s*['"]?(?:https?:)?\/\/[^)]*\)/gi,'none'));
+    });
+  });
+  return '<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
+}
+async function renderHtmlCanvas(html,scale){
+  await loadScript(CDN.html2canvas);
+  const clean=sanitizeHtml(html).replace(/<\/head>/i,'<style>html,body{margin:0;padding:0;background:#fff}</style></head>');
+  const iframe=document.createElement('iframe');
+  iframe.setAttribute('sandbox','allow-same-origin'); // スクリプトは実行されない
+  iframe.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff';
+  iframe.srcdoc=clean;
+  document.body.appendChild(iframe);
+  try{
+    await new Promise((res,rej)=>{
+      const to=setTimeout(()=>rej(new Error('HTMLの読み込みがタイムアウトしました')),15000);
+      iframe.onload=()=>{clearTimeout(to);res()};
+    });
+    const idoc=iframe.contentDocument;
+    await new Promise(r=>setTimeout(r,300));
+    const h=Math.min(Math.max(idoc.documentElement.scrollHeight,idoc.body?idoc.body.scrollHeight:0,1123),30000);
+    iframe.style.height=h+'px';
+    await new Promise(r=>setTimeout(r,100));
+    return await window.html2canvas(idoc.body,{width:794,height:h,windowWidth:794,windowHeight:h,scale:scale||1.5,logging:false,useCORS:false,backgroundColor:'#ffffff'});
+  }finally{iframe.remove()}
+}
+async function convertHtml(job){
+  const base=baseOf(job.file.name),target=job.target;
+  const html=await job.file.text();
+  if(target==='txt'){
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    doc.querySelectorAll('script,style,noscript').forEach(el=>el.remove());
+    const text=(doc.body?doc.body.innerText||doc.body.textContent:'').replace(/\n{3,}/g,'\n\n').trim();
+    return[{blob:new Blob([text],{type:'text/plain'}),name:base+'.txt'}];
+  }
+  const canvas=await renderHtmlCanvas(html,target==='png'?2:1.5);
+  if(target==='png'){
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    return[{blob,name:base+'.png'}];
+  }
+  // PDF: A4に合わせて縦に分割
+  if(!window.jspdf)await loadScript(CDN.jspdf);
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({unit:'pt',format:'a4'});
+  const pageW=595.28,pageH=841.89;
+  const sliceH=Math.floor(canvas.width*pageH/pageW);
+  for(let y=0,page=0;y<canvas.height;y+=sliceH,page++){
+    if(page>0)pdf.addPage();
+    const h=Math.min(sliceH,canvas.height-y);
+    const c=document.createElement('canvas');c.width=canvas.width;c.height=h;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,h);
+    ctx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
+    pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,pageW,pageW*h/canvas.width);
+  }
+  return[{blob:pdf.output('blob'),name:base+'.pdf'}];
+}
+
 async function convertDoc(job){
   const ext=extOf(job.file.name),target=job.target,base=baseOf(job.file.name);
+  if(ext==='html'||ext==='htm')return convertHtml(job);
   if(ext==='docx'){
     await loadScript(CDN.mammoth);
     const buf=await job.file.arrayBuffer();

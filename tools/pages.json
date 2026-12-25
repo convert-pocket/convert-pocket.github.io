@@ -812,6 +812,13 @@
     "kind": "pair"
   },
   {
+    "slug": "html-to-pdf",
+    "path": "html-to-pdf/index.html",
+    "url": "https://convert-pocket.github.io/html-to-pdf/",
+    "title": "HTMLをPDFに変換",
+    "kind": "pair"
+  },
+  {
     "slug": "pdf-to-png",
     "path": "pdf-to-png/index.html",
     "url": "https://convert-pocket.github.io/pdf-to-png/",
