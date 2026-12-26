@@ -296,8 +296,21 @@
     document.body.appendChild(s);
   }
 
+  function loadServerSave(){
+    if(document.querySelector('script[src*="server-save.js"]'))return;
+    var c=document.createElement('script');
+    c.src=rootUrl+'assets/server-save-config.js';
+    c.onload=function(){
+      var s=document.createElement('script');
+      s.src=rootUrl+'assets/server-save.js';
+      document.body.appendChild(s);
+    };
+    document.body.appendChild(c);
+  }
+
   function init(){
     loadStore();
+    loadServerSave();
     polishDom();
     initThemeToggle();
     recordCurrentPage();
