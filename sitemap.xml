@@ -155,4 +155,14 @@
   <url><loc>https://convert-pocket.github.io/qr-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/image-rename-zip/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/markdown-editor/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-round-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-grayscale-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-watermark-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/video-aspect-blur/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/csv-column/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/subtitle-to-text/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/audio-silence-split/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/audio-info/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/video-info/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/file-hash/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

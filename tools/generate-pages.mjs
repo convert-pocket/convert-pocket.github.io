@@ -372,6 +372,36 @@ const PAGES=[
   {slug:'markdown-editor',kind:'special',tool:'extra10',cat:'tool',title:'Markdownエディタ（プレビュー・HTML変換）',h1:'Markdownエディタ',
    desc:'Markdownを入力しながらリアルタイムプレビューし、HTMLファイルとしてダウンロード。アップロード不要、無料・登録不要。',
    lead:'Markdownを書くと右側にプレビューが表示されます。完成したらHTMLとして保存できます。'},
+  {slug:'image-round-batch',kind:'special',tool:'extra10',cat:'image',title:'画像角丸一括（複数画像を透過PNG・ZIP）',h1:'画像角丸一括ツール',
+   desc:'複数画像の四隅をまとめて角丸にして透過PNGで保存。複数枚はZIPで一括ダウンロード。アップロード不要、無料・登録不要。',
+   lead:'画像をまとめて選ぶと、同じ丸みで四隅を角丸にできます。カードやサムネイルの量産に便利です。'},
+  {slug:'image-grayscale-batch',kind:'special',tool:'extra10',cat:'image',title:'画像白黒一括変換（モノクロ・ZIP）',h1:'画像白黒一括変換ツール',
+   desc:'複数画像をまとめて白黒（モノクロ）に変換しZIPで一括ダウンロード。PNG・JPG出力。アップロード不要、無料・登録不要。',
+   lead:'写真をまとめて選ぶだけで、全て白黒に変換できます。資料や印刷用のモノクロ化にどうぞ。'},
+  {slug:'image-watermark-batch',kind:'special',tool:'extra10',cat:'image',title:'画像透かし一括（複数画像に同じ文字・ZIP）',h1:'画像透かし一括ツール',
+   desc:'複数画像に同じ透かし文字（コピーライトなど）をまとめて入れてZIPダウンロード。位置・濃さ指定可。アップロード不要、無料・登録不要。',
+   lead:'画像をまとめて選ぶと、同じ透かし文字を一括で入れられます。作品や商品写真の無断転載対策に。'},
+  {slug:'video-aspect-blur',kind:'special',tool:'extra10',cat:'video',title:'動画縦横比変換（9:16ぼかし背景・切り抜きなし）',h1:'動画縦横比変換ツール（ぼかし背景）',
+   desc:'横型動画を9:16縦型などに、余白をぼかし背景で埋めて変換。切り抜かず全体が入ります。アップロード不要、無料・登録不要。',
+   lead:'横型動画をショート・リール用の縦型にしたいとき、左右を切り抜かず、上下をぼかし映像で埋めて変換できます。'},
+  {slug:'csv-column',kind:'special',tool:'extra10',cat:'tool',title:'CSV列抽出（必要な列だけ残して保存）',h1:'CSV列抽出ツール',
+   desc:'CSVから必要な列だけを選んで抽出し、新しいCSVとして保存。Excelで開けるBOM付きUTF-8出力。アップロード不要、無料・登録不要。',
+   lead:'CSVを選ぶと列の一覧が表示されます。残したい列にチェックを入れるだけで、不要な列を落としたCSVが作れます。'},
+  {slug:'subtitle-to-text',kind:'special',tool:'extra10',cat:'tool',title:'字幕SRT・VTTをテキストに変換（本文抽出）',h1:'字幕→テキスト変換ツール',
+   desc:'SRT・VTT字幕ファイルから時刻や番号を取り除き、本文だけのテキストに変換。タイムスタンプ付きも選択可。アップロード不要、無料・登録不要。',
+   lead:'字幕ファイルを選ぶだけで、読みやすい本文テキストに変換できます。動画の原稿確認や引用に便利です。'},
+  {slug:'audio-silence-split',kind:'special',tool:'extra10',cat:'audio',title:'音声無音分割（無音区間で自動分割・ZIP）',h1:'音声無音分割ツール',
+   desc:'録音音声を無音区間を境に自動分割し、WAVファイルのZIPでダウンロード。しきい値・無音長さ指定可。アップロード不要、無料・登録不要。',
+   lead:'講義やインタビューの録音を、話の切れ目（無音）で自動分割できます。文字起こし前の分割にも便利です。'},
+  {slug:'audio-info',kind:'special',tool:'extra10',cat:'audio',title:'音声情報表示（長さ・ビットレート・音量）',h1:'音声情報表示ツール',
+   desc:'音声ファイルの長さ・サンプリングレート・チャンネル数・推定ビットレート・ピーク音量を表示。アップロード不要、無料・登録不要。',
+   lead:'音声ファイルを選ぶだけで、長さや音質まわりの情報を一覧表示します。ファイルは変更されません。'},
+  {slug:'video-info',kind:'special',tool:'extra10',cat:'video',title:'動画情報表示（解像度・長さ・縦横比）',h1:'動画情報表示ツール',
+   desc:'動画ファイルの解像度・長さ・縦横比・推定ビットレートを表示。アップロード不要、ブラウザ内解析、無料・登録不要。',
+   lead:'動画ファイルを選ぶだけで、解像度や長さなどの情報を一覧表示します。投稿前の確認にどうぞ。'},
+  {slug:'file-hash',kind:'special',tool:'extra10',cat:'tool',title:'ファイルハッシュ計算（SHA-256照合）',h1:'ファイルハッシュ計算ツール',
+   desc:'ファイルのSHA-256などのハッシュ値を計算し、配布元の値と照合して改ざん・破損を確認。アップロード不要、無料・登録不要。',
+   lead:'ファイルを選ぶとハッシュ値を計算します。配布元が公開している値と比べれば、ファイルが同一かどうか確認できます。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -756,7 +786,7 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 /* 推定出力サイズ（個別ページ共通・自動配線） */
 (function(){
-  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor'];
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor','image-round-batch','image-grayscale-batch','image-watermark-batch','video-aspect-blur','csv-column','subtitle-to-text','audio-silence-split','audio-info','video-info','file-hash'];
   const slug=(location.pathname.replace(/\\/+$/,'').split('/').pop()||'');
   if(EST_SKIP.includes(slug))return;
   const EST_TARGETS=${JSON.stringify(Object.fromEntries(PAGES.map(p=>[p.slug,p.target||p.tool])))};

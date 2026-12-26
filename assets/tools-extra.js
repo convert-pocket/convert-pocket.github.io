@@ -61,8 +61,10 @@ function toolVideoAudioSubtitle(){
    var ff=new ffMod.FFmpeg();
    ff.on('progress',function(e){progress(0.1+Math.min(1,Math.max(0,e.progress||0))*0.8)});
    var core='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
-   var worker='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
-   await ff.load({coreURL:await util.toBlobURL(core+'/ffmpeg-core.js','text/javascript'),wasmURL:await util.toBlobURL(core+'/ffmpeg-core.wasm','application/wasm'),workerURL:await util.toBlobURL(worker+'/worker.js','text/javascript')});
+   var workerBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
+   var workerSrc=(await (await fetch(workerBase+'/worker.js')).text()).split('from "./').join('from "'+workerBase+'/');
+   var classWorkerURL=URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'}));
+   await ff.load({classWorkerURL:classWorkerURL,coreURL:await util.toBlobURL(core+'/ffmpeg-core.js','text/javascript'),wasmURL:await util.toBlobURL(core+'/ffmpeg-core.wasm','application/wasm')});
    var inName='input.'+(ext(file.name)||'mp4');
    await ff.writeFile(inName,await util.fetchFile(file));
    status('音声を抽出中…');
@@ -494,6 +496,386 @@ function toolMarkdownEditor(){
  document.getElementById('xCopy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(fullHtml());status('HTMLをコピーしました。')};
 }
 
+/* ===== 追加10件（2026-12-26 第2弾） ===== */
+function loadImageFile(f){return new Promise(function(res,rej){var url=URL.createObjectURL(f),im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error('画像を読み取れませんでした: '+f.name))};im.src=url})}
+function imageBatchTool(cfg){
+ shell(dropHtml(cfg.dropTitle,'image/*',true)+cfg.controls+
+ '<div class="ctl"><button class="btn" id="xGo" type="button" disabled>'+esc(cfg.button)+'</button></div>',cfg.statusText);
+ var files=[];
+ wire(function(fs){files=fs.filter(function(f){return f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif|bmp|avif|svg)$/i.test(f.name)});
+  document.getElementById('xDropTitle').textContent=files.length?files.length+'件の画像を選択中':cfg.dropTitle;
+  document.getElementById('xGo').disabled=!files.length;
+  status(files.length?files.length+'件を受け付けました。設定を確認して実行してください。':'画像ファイルを選んでください。')});
+ document.getElementById('xGo').onclick=async function(){
+  if(!files.length)return;var btn=this;btn.disabled=true;document.getElementById('xResults').innerHTML='';
+  try{
+   var entries=[],used={};
+   for(var i=0;i<files.length;i++){
+    var img=await loadImageFile(files[i]);
+    var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    cfg.process(c,c.getContext('2d'),img);
+    var out=cfg.output?cfg.output():{type:'image/png',ext:'png'};
+    var blob=await canvasBlob(c,out.type,out.q);
+    var name=base(files[i].name)+cfg.suffix+'.'+out.ext;
+    if(used[name])name=base(files[i].name)+cfg.suffix+'-'+(i+1)+'.'+out.ext;
+    used[name]=1;entries.push({name:name,blob:blob});
+    progress((i+1)/files.length);status((i+1)+' / '+files.length+' 件を処理中…');
+   }
+   if(entries.length===1)resultRow(entries[0].blob,entries[0].name);
+   else await zipDownload(entries,cfg.zipName);
+   ga(cfg.gaPair);progress(null);status('完了しました。'+entries.length+'件を処理しました。');
+  }catch(e){progress(null);status('エラー: '+(e.message||e))}
+  btn.disabled=false;
+ };
+}
+/* 11. 画像角丸一括 */
+function toolImageRoundBatch(){
+ imageBatchTool({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'角丸にして一括保存',suffix:'_round',zipName:'rounded-images.zip',gaPair:'image>round_batch',
+  statusText:'複数画像の四隅をまとめて角丸にし、透過PNGで保存します。1枚ならPNG、複数ならZIPになります。',
+  controls:'<div class="ctl"><div class="field"><label for="xRadius">角の丸み <span id="xRadiusVal">12</span>%</label><input type="range" id="xRadius" min="2" max="50" step="1" value="12" style="width:200px"></div></div>',
+  process:function(c,ctx,img){
+   var r=Math.min(c.width,c.height)*parseFloat(document.getElementById('xRadius').value)/100;
+   ctx.beginPath();
+   ctx.moveTo(r,0);ctx.lineTo(c.width-r,0);ctx.arcTo(c.width,0,c.width,r,r);
+   ctx.lineTo(c.width,c.height-r);ctx.arcTo(c.width,c.height,c.width-r,c.height,r);
+   ctx.lineTo(r,c.height);ctx.arcTo(0,c.height,0,c.height-r,r);
+   ctx.lineTo(0,r);ctx.arcTo(0,0,r,0,r);ctx.closePath();ctx.clip();
+   ctx.drawImage(img,0,0);
+  }
+ });
+ document.getElementById('xRadius').oninput=function(){document.getElementById('xRadiusVal').textContent=this.value};
+}
+/* 12. 画像白黒一括 */
+function toolImageGrayscaleBatch(){
+ imageBatchTool({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'白黒にして一括保存',suffix:'_gray',zipName:'grayscale-images.zip',gaPair:'image>grayscale_batch',
+  statusText:'複数画像をまとめて白黒（モノクロ）に変換します。1枚ならそのまま、複数ならZIPになります。',
+  controls:'<div class="ctl"><div class="field"><label for="xFmt">出力形式</label><select id="xFmt"><option value="png" selected>PNG（劣化なし）</option><option value="jpg">JPG（軽い）</option></select></div></div>',
+  output:function(){var v=document.getElementById('xFmt').value;return v==='jpg'?{type:'image/jpeg',ext:'jpg',q:0.92}:{type:'image/png',ext:'png'}},
+  process:function(c,ctx,img){
+   if(document.getElementById('xFmt').value==='jpg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+   ctx.filter='grayscale(1)';ctx.drawImage(img,0,0);ctx.filter='none';
+  }
+ });
+}
+/* 13. 画像透かし一括 */
+function toolImageWatermarkBatch(){
+ imageBatchTool({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'透かしを入れて一括保存',suffix:'_wm',zipName:'watermarked-images.zip',gaPair:'image>watermark_batch',
+  statusText:'複数画像に同じ透かし文字をまとめて入れます。1枚ならPNG、複数ならZIPになります。',
+  controls:'<div class="ctl"><div class="field" style="flex:1 1 220px"><label for="xText">透かし文字</label><input type="text" id="xText" value="© convert-pocket" style="width:100%"></div>'+
+  '<div class="field"><label for="xPos">位置</label><select id="xPos"><option value="br" selected>右下</option><option value="bl">左下</option><option value="tr">右上</option><option value="tl">左上</option><option value="c">中央</option></select></div>'+
+  '<div class="field"><label for="xOpacity">濃さ <span id="xOpacityVal">50</span>%</label><input type="range" id="xOpacity" min="10" max="100" step="5" value="50" style="width:140px"></div></div>',
+  process:function(c,ctx,img){
+   ctx.drawImage(img,0,0);
+   var text=document.getElementById('xText').value||'©';
+   var fs=Math.max(14,Math.round(Math.min(c.width,c.height)*0.045));
+   ctx.font='700 '+fs+'px sans-serif';
+   var pad=Math.round(fs*0.7),tw=ctx.measureText(text).width,pos=document.getElementById('xPos').value;
+   var x=pos==='bl'||pos==='tl'?pad:pos==='c'?(c.width-tw)/2:c.width-tw-pad;
+   var y=pos==='tl'||pos==='tr'?pad+fs:pos==='c'?(c.height+fs)/2:c.height-pad;
+   ctx.globalAlpha=parseFloat(document.getElementById('xOpacity').value)/100;
+   ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=Math.max(2,fs*0.12);ctx.shadowOffsetY=1;
+   ctx.fillStyle='#fff';ctx.fillText(text,x,y);
+   ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }
+ });
+ document.getElementById('xOpacity').oninput=function(){document.getElementById('xOpacityVal').textContent=this.value};
+}
+/* 14. 動画縦横比変換（ぼかし背景） */
+function toolVideoAspectBlur(){
+ shell(dropHtml('動画ファイルをここにドロップ','video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v')+
+ '<div class="ctl"><div class="field"><label for="xAspect">出力の縦横比</label><select id="xAspect">'+
+ '<option value="720x1280" selected>9:16 縦型（720×1280・ショート/リール用）</option>'+
+ '<option value="1080x1080">1:1 正方形（1080×1080）</option>'+
+ '<option value="1080x1350">4:5 縦（1080×1350）</option>'+
+ '<option value="1280x720">16:9 横型（1280×720）</option></select></div>'+
+ '<button class="btn" id="xGo" type="button" disabled>ぼかし背景で変換する</button></div>',
+ '動画を選んでください。余白は同じ映像をぼかして埋めるため、切り抜かずに縦横比を変えられます。初回はエンジンの読み込みに少し時間がかかります。');
+ var file=null;
+ wire(function(fs){file=fs[0]||null;if(file){document.getElementById('xDropTitle').textContent=file.name;document.getElementById('xGo').disabled=false;status('準備できました。')}});
+ document.getElementById('xGo').onclick=async function(){
+  if(!file)return;var btn=this;btn.disabled=true;document.getElementById('xResults').innerHTML='';
+  try{
+   status('エンジンを読み込み中…');progress(0.05);
+   var ffMod=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+   var util=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+   var ff=new ffMod.FFmpeg();
+   ff.on('progress',function(e){progress(0.1+Math.min(1,Math.max(0,e.progress||0))*0.85)});
+   var core='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+   var workerBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
+   var workerSrc=(await (await fetch(workerBase+'/worker.js')).text()).split('from "./').join('from "'+workerBase+'/');
+   var classWorkerURL=URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'}));
+   await ff.load({classWorkerURL:classWorkerURL,coreURL:await util.toBlobURL(core+'/ffmpeg-core.js','text/javascript'),wasmURL:await util.toBlobURL(core+'/ffmpeg-core.wasm','application/wasm')});
+   var wh=document.getElementById('xAspect').value.split('x'),W=wh[0],H=wh[1];
+   var inName='input.'+(ext(file.name)||'mp4');
+   await ff.writeFile(inName,await util.fetchFile(file));
+   status('変換中…（動画の長さにより時間がかかります）');
+   var filter='[0:v]split[a][b];[a]scale='+W+':'+H+':force_original_aspect_ratio=increase,crop='+W+':'+H+',gblur=sigma=40[bg];[b]scale='+W+':'+H+':force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]';
+   var code=await ff.exec(['-i',inName,'-filter_complex',filter,'-map','[v]','-map','0:a?','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','output.mp4']);
+   if(code!==0)throw new Error('変換に失敗しました。別の動画形式をお試しください。');
+   var data=await ff.readFile('output.mp4');
+   resultRow(new Blob([data],{type:'video/mp4'}),base(file.name)+'_'+W+'x'+H+'.mp4');
+   ga('video>aspect_blur');progress(null);status('完了しました。'+W+'×'+H+'のMP4を作成しました。');
+  }catch(e){progress(null);status('エラー: '+(e.message||e))}
+  btn.disabled=false;
+ };
+}
+/* CSVパーサ（引用符対応） */
+function parseCsv(text){
+ var rows=[],row=[],cell='',q=false;
+ text=text.replace(/^\uFEFF/,'');
+ for(var i=0;i<text.length;i++){
+  var ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+  else if(ch==='"'&&cell==='')q=true;
+  else if(ch===','){row.push(cell);cell=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}
+  else cell+=ch;
+ }
+ row.push(cell);if(row.length>1||row[0]!=='')rows.push(row);
+ return rows;
+}
+function toCsv(rows){
+ return rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
+}
+/* 15. CSV列抽出 */
+function toolCsvColumn(){
+ shell(dropHtml('CSVファイルをここにドロップ','.csv,.tsv,text/csv')+
+ '<div id="xCols" style="margin-top:16px"></div>'+
+ '<div class="ctl"><button class="btn" id="xGo" type="button" disabled>選んだ列だけ抽出して保存</button></div>'+
+ '<div id="xPreview" style="overflow:auto;margin-top:14px;font-size:13px"></div>',
+ 'CSVを選ぶと列の一覧が出ます。残したい列にチェックを入れて保存してください。1行目を見出しとして扱います。');
+ var file=null,rows=[];
+ wire(async function(fs){
+  file=fs[0]||null;if(!file)return;
+  document.getElementById('xDropTitle').textContent=file.name;
+  try{
+   var text=await file.text();
+   if(/\.tsv$/i.test(file.name))text=text.replace(/\t/g,',');
+   rows=parseCsv(text);
+   if(!rows.length)throw new Error('行が見つかりませんでした。');
+   var head=rows[0];
+   document.getElementById('xCols').innerHTML='<p style="font-weight:700;margin-bottom:8px">残す列（'+head.length+'列・'+rows.length+'行）</p>'+
+    head.map(function(h,i){return '<label style="display:inline-flex;align-items:center;gap:6px;margin:0 14px 8px 0"><input type="checkbox" class="xCol" value="'+i+'" checked> '+esc(h||('列'+(i+1)))+'</label>'}).join('');
+   document.getElementById('xGo').disabled=false;
+   status('列を選んで「選んだ列だけ抽出して保存」を押してください。');
+  }catch(e){status('エラー: '+(e.message||e))}
+ });
+ document.getElementById('xGo').onclick=function(){
+  var cols=[].slice.call(document.querySelectorAll('.xCol:checked')).map(function(el){return parseInt(el.value,10)});
+  if(!cols.length){status('列を1つ以上選んでください。');return}
+  var out=rows.map(function(r){return cols.map(function(i){return r[i]==null?'':r[i]})});
+  document.getElementById('xResults').innerHTML='';
+  resultRow(new Blob(['\uFEFF'+toCsv(out)],{type:'text/csv;charset=utf-8'}),base(file.name)+'_columns.csv');
+  document.getElementById('xPreview').innerHTML='<table style="border-collapse:collapse">'+out.slice(0,6).map(function(r){
+   return '<tr>'+r.map(function(c){return '<td style="border:1px solid var(--line);padding:5px 9px">'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+
+   (out.length>6?'<p style="color:var(--sub)">ほか'+(out.length-6)+'行（プレビューは先頭6行）</p>':'');
+  ga('csv>column_extract');status('完了しました。'+cols.length+'列・'+out.length+'行を抽出しました（Excelで開けるようBOM付きUTF-8）。');
+ };
+}
+/* 16. 字幕SRT/VTT→テキスト */
+function toolSubtitleToText(){
+ shell(dropHtml('字幕ファイルをここにドロップ（SRT・VTT）','.srt,.vtt,text/plain')+
+ '<div class="ctl"><label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="xTime"> タイムスタンプも残す</label>'+
+ '<button class="btn" id="xGo" type="button" disabled>テキストに変換</button></div>'+
+ '<div class="field" style="margin-top:14px"><label for="xOut">変換結果</label><textarea id="xOut" rows="10" readonly style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:14.5px;font-family:inherit;background:#fff"></textarea></div>',
+ 'SRT・VTT字幕ファイルから、時刻や番号を取り除いて本文だけのテキストにします。');
+ var file=null;
+ wire(function(fs){file=fs[0]||null;if(file){document.getElementById('xDropTitle').textContent=file.name;document.getElementById('xGo').disabled=false;status('準備できました。')}});
+ document.getElementById('xGo').onclick=async function(){
+  if(!file)return;
+  try{
+   var text=(await file.text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+   var keepTime=document.getElementById('xTime').checked,lines=[],curTime='';
+   text.split('\n').forEach(function(line){
+    var t=line.trim();
+    if(!t||t==='WEBVTT'||/^NOTE\b/.test(t)||/^\d+$/.test(t))return;
+    var m=/(\d{1,2}:\d{2}:\d{2})[.,]\d{3}\s*-->/.exec(t);
+    if(m){curTime=m[1];return}
+    if(/-->/.test(t))return;
+    var clean=t.replace(/<[^>]+>/g,'').replace(/\{[^}]+\}/g,'').trim();
+    if(clean)lines.push(keepTime&&curTime?'['+curTime+'] '+clean:clean);
+   });
+   if(!lines.length)throw new Error('字幕の本文が見つかりませんでした。SRT・VTT形式か確認してください。');
+   var out=lines.join('\n')+'\n';
+   document.getElementById('xOut').value=out;
+   document.getElementById('xResults').innerHTML='';
+   resultRow(new Blob([out],{type:'text/plain;charset=utf-8'}),base(file.name)+'.txt');
+   ga('subtitle>text');status('完了しました。'+lines.length+'行のテキストに変換しました。');
+  }catch(e){status('エラー: '+(e.message||e))}
+ };
+}
+/* WAVエンコード（16bit PCM） */
+function encodeWav(channels,sampleRate){
+ var nCh=channels.length,len=channels[0].length,bytes=44+len*nCh*2;
+ var buf=new ArrayBuffer(bytes),dv=new DataView(buf);
+ function wstr(o,s){for(var i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))}
+ wstr(0,'RIFF');dv.setUint32(4,bytes-8,true);wstr(8,'WAVEfmt ');
+ dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,nCh,true);
+ dv.setUint32(24,sampleRate,true);dv.setUint32(28,sampleRate*nCh*2,true);
+ dv.setUint16(32,nCh*2,true);dv.setUint16(34,16,true);wstr(36,'data');dv.setUint32(40,len*nCh*2,true);
+ var o=44;
+ for(var i=0;i<len;i++)for(var c=0;c<nCh;c++){
+  var v=Math.max(-1,Math.min(1,channels[c][i]));
+  dv.setInt16(o,v<0?v*0x8000:v*0x7FFF,true);o+=2;
+ }
+ return new Blob([buf],{type:'audio/wav'});
+}
+async function decodeAudioFile(file){
+ var AC=window.AudioContext||window.webkitAudioContext;
+ var ctx=new AC();
+ try{return await ctx.decodeAudioData(await file.arrayBuffer())}
+ finally{ctx.close()}
+}
+/* 17. 音声無音分割 */
+function toolAudioSilenceSplit(){
+ shell(dropHtml('音声ファイルをここにドロップ','audio/*,.mp3,.wav,.m4a,.ogg,.flac')+
+ '<div class="ctl"><div class="field"><label for="xTh">無音とみなす音量</label><select id="xTh"><option value="-30">-30dB（小さめの音も残す）</option><option value="-40" selected>-40dB（標準）</option><option value="-50">-50dB（静かな録音向け）</option></select></div>'+
+ '<div class="field"><label for="xGap">分割する無音の長さ</label><select id="xGap"><option value="0.5">0.5秒以上</option><option value="1" selected>1秒以上</option><option value="2">2秒以上</option></select></div>'+
+ '<button class="btn" id="xGo" type="button" disabled>無音で分割してZIP</button></div>',
+ '録音や講義の音声を、無音区間を境に分割してWAVのZIPにします。MP3・WAV・M4Aなどブラウザで再生できる形式に対応します。');
+ var file=null;
+ wire(function(fs){file=fs[0]||null;if(file){document.getElementById('xDropTitle').textContent=file.name;document.getElementById('xGo').disabled=false;status('準備できました。')}});
+ document.getElementById('xGo').onclick=async function(){
+  if(!file)return;var btn=this;btn.disabled=true;document.getElementById('xResults').innerHTML='';
+  try{
+   status('音声を解析中…');progress(0.1);
+   var buf=await decodeAudioFile(file),sr=buf.sampleRate;
+   var th=Math.pow(10,parseFloat(document.getElementById('xTh').value)/20);
+   var gapSec=parseFloat(document.getElementById('xGap').value);
+   var win=Math.floor(sr*0.01),frames=Math.floor(buf.length/win),loud=[];
+   var chans=[];for(var c=0;c<buf.numberOfChannels;c++)chans.push(buf.getChannelData(c));
+   for(var i=0;i<frames;i++){
+    var peak=0;
+    for(var j=0;j<win;j+=4)for(var c2=0;c2<chans.length;c2++){var v=Math.abs(chans[c2][i*win+j]);if(v>peak)peak=v}
+    loud.push(peak>th);
+   }
+   var gapFrames=Math.round(gapSec/0.01),segs=[],start=-1,silentRun=0;
+   for(var i2=0;i2<frames;i2++){
+    if(loud[i2]){if(start<0)start=i2;silentRun=0}
+    else if(start>=0){silentRun++;if(silentRun>=gapFrames){segs.push([start,i2-gapFrames+1]);start=-1;silentRun=0}}
+   }
+   if(start>=0)segs.push([start,frames]);
+   segs=segs.filter(function(s){return (s[1]-s[0])*0.01>=0.3}).slice(0,100);
+   if(!segs.length)throw new Error('音のある区間が見つかりませんでした。無音とみなす音量を下げてみてください。');
+   var entries=segs.map(function(s,idx){
+    var a=s[0]*win,b=Math.min(buf.length,s[1]*win);
+    var parts=chans.map(function(ch){return ch.slice(a,b)});
+    return{name:'part-'+String(idx+1).padStart(3,'0')+'.wav',blob:encodeWav(parts,sr)};
+   });
+   progress(0.8);
+   if(entries.length===1)resultRow(entries[0].blob,entries[0].name);
+   else await zipDownload(entries,base(file.name)+'_split.zip');
+   ga('audio>silence_split');progress(null);
+   status('完了しました。'+segs.length+'区間に分割しました（各区間は無音の前後を少し含みます）。');
+  }catch(e){progress(null);status('エラー: '+(e.message||'音声を読み取れませんでした。'))}
+  btn.disabled=false;
+ };
+}
+function infoTable(rows){
+ return '<table style="width:100%;border-collapse:collapse;margin-top:16px">'+rows.map(function(r){
+  return '<tr><th style="text-align:left;padding:9px 12px;border:1px solid var(--line);background:var(--card,#f8fafc);width:38%">'+esc(r[0])+'</th><td style="padding:9px 12px;border:1px solid var(--line);word-break:break-all">'+esc(r[1])+'</td></tr>';
+ }).join('')+'</table>';
+}
+function fmtDuration(sec){
+ var m=Math.floor(sec/60),s=sec-m*60;
+ return m>0?m+'分'+s.toFixed(1)+'秒':s.toFixed(2)+'秒';
+}
+/* 18. 音声情報表示 */
+function toolAudioInfo(){
+ shell(dropHtml('音声ファイルをここにドロップ','audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mov,.webm')+
+ '<div id="xMeta"></div>',
+ '音声ファイルの長さ・サンプリングレート・チャンネル数・音量（ピーク/RMS）などを表示します。表示だけで変更されません。');
+ wire(async function(fs){
+  var f=fs[0];if(!f)return;
+  document.getElementById('xDropTitle').textContent=f.name;status('解析中…');
+  try{
+   var buf=await decodeAudioFile(f),peak=0,sum=0,count=0;
+   var srLabel=buf.sampleRate.toLocaleString()+' Hz（デコード後）';
+   try{var hb=new DataView(await f.slice(0,64).arrayBuffer());
+    if(hb.getUint32(0)===0x52494646&&hb.getUint32(8)===0x57415645)srLabel=hb.getUint32(24,true).toLocaleString()+' Hz';
+   }catch(e){}
+   for(var c=0;c<buf.numberOfChannels;c++){
+    var ch=buf.getChannelData(c);
+    for(var i=0;i<ch.length;i+=2){var v=Math.abs(ch[i]);if(v>peak)peak=v;sum+=ch[i]*ch[i];count++}
+   }
+   var rms=Math.sqrt(sum/Math.max(1,count));
+   function db(v){return v>0?(20*Math.log10(v)).toFixed(1)+' dB':'-∞ dB（無音）'}
+   document.getElementById('xMeta').innerHTML=infoTable([
+    ['ファイル名',f.name],['形式',f.type||ext(f.name).toUpperCase()],['ファイルサイズ',fmt(f.size)],
+    ['長さ',fmtDuration(buf.duration)],['サンプリングレート',srLabel],
+    ['チャンネル',buf.numberOfChannels+(buf.numberOfChannels===1?'（モノラル）':buf.numberOfChannels===2?'（ステレオ）':'')],
+    ['推定ビットレート',buf.duration>0?Math.round(f.size*8/buf.duration/1000)+' kbps':'—'],
+    ['ピーク音量',db(peak)],['平均音量（RMS）',db(rms)]
+   ]);
+   status('表示しました。');ga('audio>info');
+  }catch(e){status('エラー: 音声を読み取れませんでした。MP3・WAV・M4Aなどブラウザで再生できる形式をお試しください。')}
+ });
+}
+/* 19. 動画情報表示 */
+function toolVideoInfo(){
+ shell(dropHtml('動画ファイルをここにドロップ','video/*,.mp4,.mov,.webm,.m4v')+
+ '<div id="xMeta"></div>',
+ '動画の解像度・長さ・縦横比・推定ビットレートなどを表示します。MP4・WebM・MOVなどブラウザで再生できる形式に対応します。');
+ wire(function(fs){
+  var f=fs[0];if(!f)return;
+  document.getElementById('xDropTitle').textContent=f.name;status('解析中…');
+  var url=URL.createObjectURL(f),v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.preload='metadata';v.src=url;
+  v.onloadedmetadata=function(){
+   function gcd(a,b){return b?gcd(b,a%b):a}
+   var g=gcd(v.videoWidth,v.videoHeight)||1;
+   document.getElementById('xMeta').innerHTML=infoTable([
+    ['ファイル名',f.name],['形式',f.type||ext(f.name).toUpperCase()],['ファイルサイズ',fmt(f.size)],
+    ['解像度',v.videoWidth+' × '+v.videoHeight+' px'],
+    ['縦横比',(v.videoWidth/g)+' : '+(v.videoHeight/g)+'（約'+(v.videoWidth/v.videoHeight).toFixed(2)+'）'],
+    ['向き',v.videoHeight>v.videoWidth?'縦型':v.videoWidth>v.videoHeight?'横型':'正方形'],
+    ['長さ',isFinite(v.duration)?fmtDuration(v.duration):'不明'],
+    ['推定ビットレート',isFinite(v.duration)&&v.duration>0?Math.round(f.size*8/v.duration/1000)+' kbps':'—']
+   ]);
+   status('表示しました。');ga('video>info');URL.revokeObjectURL(url);
+  };
+  v.onerror=function(){status('エラー: 動画を読み取れませんでした。MP4・WebM・MOVをお試しください。');URL.revokeObjectURL(url)};
+ });
+}
+/* 20. ファイルハッシュ計算 */
+function toolFileHash(){
+ shell(dropHtml('ファイルをここにドロップ','*/*')+
+ '<div class="ctl"><div class="field"><label for="xAlgo">アルゴリズム</label><select id="xAlgo"><option value="SHA-256" selected>SHA-256</option><option value="SHA-1">SHA-1</option><option value="SHA-384">SHA-384</option><option value="SHA-512">SHA-512</option></select></div>'+
+ '<button class="btn ghost" id="xCopy" type="button" disabled>ハッシュをコピー</button></div>'+
+ '<div class="field" style="margin-top:12px"><label for="xHash">ハッシュ値</label><textarea id="xHash" rows="3" readonly style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:13.5px;font-family:ui-monospace,monospace;background:#fff;word-break:break-all"></textarea></div>'+
+ '<div class="field" style="margin-top:12px"><label for="xExpect">照合したいハッシュ値（任意）</label><input type="text" id="xExpect" placeholder="配布元が公開しているハッシュ値を貼り付け" style="width:100%"></div>'+
+ '<p id="xMatch" style="font-weight:800;margin-top:10px"></p>',
+ 'ファイルのハッシュ値を計算します。ダウンロードしたファイルが改ざん・破損していないかの確認に使えます。ファイルは送信されません。');
+ var file=null,hash='';
+ async function calc(){
+  if(!file)return;
+  status('計算中…');
+  try{
+   var algo=document.getElementById('xAlgo').value;
+   var digest=await crypto.subtle.digest(algo,await file.arrayBuffer());
+   hash=[].slice.call(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+   document.getElementById('xHash').value=hash;
+   document.getElementById('xCopy').disabled=false;
+   check();ga('file>hash');
+   status(algo+' を計算しました（'+file.name+' / '+fmt(file.size)+'）。');
+  }catch(e){status('エラー: 計算に失敗しました。')}
+ }
+ function check(){
+  var exp=document.getElementById('xExpect').value.trim().toLowerCase(),el=document.getElementById('xMatch');
+  if(!exp||!hash){el.textContent='';return}
+  if(exp===hash){el.textContent='一致しました。ファイルは配布元のものと同一です。';el.style.color='#16a34a'}
+  else{el.textContent='一致しません。アルゴリズムが合っているか、ファイルが壊れていないか確認してください。';el.style.color='#dc2626'}
+ }
+ wire(function(fs){file=fs[0]||null;if(file){document.getElementById('xDropTitle').textContent=file.name;calc()}});
+ document.getElementById('xAlgo').onchange=calc;
+ document.getElementById('xExpect').addEventListener('input',check);
+ document.getElementById('xCopy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(hash);status('ハッシュ値をコピーしました。')};
+}
+
+
 var TOOLS={
  'video-audio-subtitle':toolVideoAudioSubtitle,
  'pdf-pages-zip':toolPdfPagesZip,
@@ -504,7 +886,17 @@ var TOOLS={
  'text-to-speech':toolTextToSpeech,
  'qr-batch':toolQrBatch,
  'image-rename-zip':toolImageRename,
- 'markdown-editor':toolMarkdownEditor
+ 'markdown-editor':toolMarkdownEditor,
+ 'image-round-batch':toolImageRoundBatch,
+ 'image-grayscale-batch':toolImageGrayscaleBatch,
+ 'image-watermark-batch':toolImageWatermarkBatch,
+ 'video-aspect-blur':toolVideoAspectBlur,
+ 'csv-column':toolCsvColumn,
+ 'subtitle-to-text':toolSubtitleToText,
+ 'audio-silence-split':toolAudioSilenceSplit,
+ 'audio-info':toolAudioInfo,
+ 'video-info':toolVideoInfo,
+ 'file-hash':toolFileHash
 };
 if(TOOLS[slug])TOOLS[slug]();
 })();

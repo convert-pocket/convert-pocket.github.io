@@ -826,6 +826,76 @@
     "kind": "special"
   },
   {
+    "slug": "image-round-batch",
+    "path": "image-round-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-round-batch/",
+    "title": "画像角丸一括（複数画像を透過PNG・ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-grayscale-batch",
+    "path": "image-grayscale-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-grayscale-batch/",
+    "title": "画像白黒一括変換（モノクロ・ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-watermark-batch",
+    "path": "image-watermark-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-watermark-batch/",
+    "title": "画像透かし一括（複数画像に同じ文字・ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-aspect-blur",
+    "path": "video-aspect-blur/index.html",
+    "url": "https://convert-pocket.github.io/video-aspect-blur/",
+    "title": "動画縦横比変換（9:16ぼかし背景・切り抜きなし）",
+    "kind": "special"
+  },
+  {
+    "slug": "csv-column",
+    "path": "csv-column/index.html",
+    "url": "https://convert-pocket.github.io/csv-column/",
+    "title": "CSV列抽出（必要な列だけ残して保存）",
+    "kind": "special"
+  },
+  {
+    "slug": "subtitle-to-text",
+    "path": "subtitle-to-text/index.html",
+    "url": "https://convert-pocket.github.io/subtitle-to-text/",
+    "title": "字幕SRT・VTTをテキストに変換（本文抽出）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-silence-split",
+    "path": "audio-silence-split/index.html",
+    "url": "https://convert-pocket.github.io/audio-silence-split/",
+    "title": "音声無音分割（無音区間で自動分割・ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-info",
+    "path": "audio-info/index.html",
+    "url": "https://convert-pocket.github.io/audio-info/",
+    "title": "音声情報表示（長さ・ビットレート・音量）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-info",
+    "path": "video-info/index.html",
+    "url": "https://convert-pocket.github.io/video-info/",
+    "title": "動画情報表示（解像度・長さ・縦横比）",
+    "kind": "special"
+  },
+  {
+    "slug": "file-hash",
+    "path": "file-hash/index.html",
+    "url": "https://convert-pocket.github.io/file-hash/",
+    "title": "ファイルハッシュ計算（SHA-256照合）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",
