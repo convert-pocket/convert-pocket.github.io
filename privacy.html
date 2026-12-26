@@ -84,7 +84,7 @@ html,body{overflow-x:clip}
 <li>Dropbox（Dropbox, Inc.）— 「Dropboxに保存」を選んだ場合のみ、変換結果ファイルがブラウザからDropboxへ直接送信されます（本サービスのサーバーは経由しません）。アクセス権限は本サービス専用フォルダ（App Folder）への書き込み等のみ（files.content.write / files.metadata.readスコープ）で、アクセストークンはブラウザのメモリ内のみで保持され保存されません</li>
 <li>Google Fonts（Google LLC）— PDF透かしに日本語等を含む場合や請求書メーカーでPDFを作成する場合のみ、必要なフォント取得のため入力した文字が送信されます（PDFファイル自体や金額等の内容がサーバーに保存されることはありません）</li>
 <li>Firebase Authentication（Google LLC）— 「サーバー保存（1時間）」のGoogleログイン。ログインのためにGoogleアカウント情報がGoogleへ送信されます</li>
-<li>Cloudflare Workers（Cloudflare, Inc.）およびFilebase（Filebase, Inc.）— 「サーバー保存（1時間）」を選んだ場合のみ、選択したファイル（変換結果や任意のファイル）が保存されます。保存は1時間で自動削除され、本人（ログインしたアカウント）以外はダウンロードできません。いつでも手動で削除できます</li>
+<li>Cloudflare Workers（Cloudflare, Inc.）およびFilebase（Filebase, Inc.）— 「サーバー保存（1時間）」を選んだ場合のみ、変換・作成したファイルが保存されます。保存は1時間で自動削除され、本人（ログインしたアカウント）以外はダウンロードできません。いつでも手動で削除できます</li>
 <li>ipapi.co — 表示言語の自動判定（ブラウザ言語が日本語・英語以外の場合のみ、IPアドレスから国を判定します。手動で言語を切り替えた場合は送信されません）</li>
 </ul>
 <p>なお、ライブラリの読み込み時に送信されるのはライブラリ自体の取得リクエストのみで、変換対象ファイルの内容は含まれません。</p>

@@ -1,5 +1,5 @@
 /* 変換ポケット「サーバー保存（1時間）」
-   - Googleログイン（Firebase Auth）したユーザーが、ファイルをサーバー（Cloudflare Worker経由でFilebase）に1時間保存できる（変換結果・任意ファイル・各ツールページの出力）
+   - Googleログイン（Firebase Auth）したユーザーが、ファイルをサーバー（Cloudflare Worker経由でFilebase）に1時間保存できる（変換結果・各ツールページの出力）
    - キー類はサイトに置かない。Googleログイン必須のためロボット認証は行わない
    - GAへは固定文字列のイベント名だけを送る（ファイル名・内容・メールアドレスは送らない） */
 (function(){
@@ -234,10 +234,6 @@
       '.cpSrvEmpty{padding:18px 4px;text-align:center;color:var(--sub,#64748b);line-height:1.7;border-top:1px solid var(--line,#e2e8f0)}'+
       '.cpSrvFoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}'+
       '.cpSrvUsage{font-size:13px;color:var(--sub,#64748b)}'+
-      '.cpSrvDrop{border:2px dashed var(--line,#e2e8f0);border-radius:14px;padding:20px 16px;text-align:center;color:var(--sub,#64748b);cursor:pointer;transition:.15s;margin-bottom:6px}'+
-      '.cpSrvDrop:hover,.cpSrvDrop.over{border-color:var(--blue,#2563eb);color:var(--blue,#2563eb);background:rgba(37,99,235,.04)}'+
-      '.cpSrvDrop svg{width:26px;height:26px}'+
-      '.cpSrvDrop b{display:block;color:var(--ink,#0f172a);margin:6px 0 2px}'+
       '.cpSrvMini{max-width:1100px;margin:26px auto 0;padding:0 20px}'+
       '.cpSrvMiniBox{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}'+
       '.cpSrvMiniHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}'+
@@ -254,11 +250,9 @@
     box.id='cpServerSave';box.className='cpSrv';
     box.innerHTML=
       '<h2>サーバー保存（1時間）</h2>'+
-      '<p class="lead">Googleログインすると、ファイルをサーバーに1時間だけ保存して、別の端末からもダウンロードできます（1ファイル25MBまで・20件・合計100MBまで）。1時間を過ぎると自動で削除されます。</p>'+
+      '<p class="lead">Googleログインすると、変換・作成したファイルをサーバーに1時間だけ保存して、別の端末からもダウンロードできます（1ファイル25MBまで・20件・合計100MBまで）。1時間を過ぎると自動で削除されます。</p>'+
       '<div class="cpSrvBox">'+
         '<div class="cpSrvAuth" id="cpSrvAuth"></div>'+
-        '<div class="cpSrvDrop" id="cpSrvDrop" role="button" tabindex="0" aria-label="保存するファイルを選択">'+CLOUD+'<b>ファイルをここにドロップして1時間保存</b><span>変換結果でなくてもOK。クリックしてファイル選択もできます（複数可・1ファイル25MBまで）</span>'+
-        '<input type="file" id="cpSrvFile" multiple hidden></div>'+
         '<div id="cpSrvLast"></div>'+
         '<div id="cpSrvList"></div>'+
       '</div>'+
@@ -275,28 +269,7 @@
         ga('server_save_clear');toast('すべて削除しました');refreshList();
       }).catch(function(e){toast(e.message||'削除に失敗しました');});
     });
-    wireDrop(box);
     return box;
-  }
-  function saveFiles(files){
-    var list=[].slice.call(files||[]);
-    if(!list.length)return;
-    if(!currentUser){saveToServer(list[0],list[0].name);return;}
-    (function next(i){
-      if(i>=list.length)return;
-      saveToServer(list[i],list[i].name).then(function(){next(i+1);});
-    })(0);
-  }
-  function wireDrop(box){
-    var drop=box.querySelector('#cpSrvDrop'),inp=box.querySelector('#cpSrvFile');
-    if(!drop||!inp||drop._cpSrvWired)return;
-    drop._cpSrvWired=true;
-    drop.addEventListener('click',function(e){if(e.target!==inp)inp.click();});
-    drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
-    inp.addEventListener('change',function(){saveFiles(inp.files);inp.value='';});
-    ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
-    ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
-    drop.addEventListener('drop',function(e){saveFiles(e.dataTransfer&&e.dataTransfer.files);});
   }
   function isExcludedPage(){
     return /(^|\/)(privacy|terms|licenses)(\.html)?\/?$/.test(location.pathname)||
@@ -311,16 +284,13 @@
     box.innerHTML='<div class="cpSrvMiniBox">'+
       '<div class="cpSrvMiniHead"><h2>サーバーに保存（1時間）</h2><span class="cpSrvWho" id="cpSrvMiniWho"></span>'+
       '<span id="cpSrvMiniAuth"></span></div>'+
-      '<p class="cpSrvWho" style="margin:8px 0 0">このツールの出力をダウンロードすると、ここからサーバーに1時間保存して別の端末からもダウンロードできます（1ファイル25MBまで）。ファイルを選んで直接保存することもできます。</p>'+
-      '<div class="cpSrvDrop" id="cpSrvDrop" role="button" tabindex="0" aria-label="保存するファイルを選択" style="margin-top:12px">'+CLOUD+'<b>ファイルをここにドロップして1時間保存</b><span>クリックしてファイル選択もできます（複数可）</span>'+
-      '<input type="file" id="cpSrvFile" multiple hidden></div>'+
+      '<p class="cpSrvWho" style="margin:8px 0 0">このツールの出力をダウンロードすると、ここからサーバーに1時間保存して別の端末からもダウンロードできます（1ファイル25MBまで）。</p>'+
       '<div id="cpSrvLast"></div></div>';
     var toolBox=document.querySelector('.toolBox,.qrBox,.framesBox,main');
     var footer=document.querySelector('footer');
     if(toolBox&&toolBox.parentNode&&toolBox.tagName!=='MAIN')toolBox.parentNode.insertBefore(box,toolBox.nextSibling);
     else if(footer&&footer.parentNode)footer.parentNode.insertBefore(box,footer);
     else document.body.appendChild(box);
-    wireDrop(box);
     return box;
   }
   function renderAuth(){
@@ -384,7 +354,7 @@
     clearBtn.style.display=files.length?'':'none';
     if(!files.length){
       list.innerHTML='<div class="cpSrvEmpty">'+(currentUser?
-        'サーバーに保存済みのファイルはありません。<br>上の枠にファイルをドロップするか、変換結果をダウンロードすると1時間保存できます。':
+        'サーバーに保存済みのファイルはありません。<br>変換・作成したファイルをダウンロードすると、ここから1時間保存できます。':
         'Googleログインすると、保存済みファイルがここに表示されます。')+'</div>';
       return;
     }
