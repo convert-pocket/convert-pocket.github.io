@@ -407,6 +407,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
       <a class="pair" href="guide/background-removal-guide/"><span>背景透過のやり方</span></a>
       <a class="pair" href="guide/qr-code-guide/"><span>QRコードの作り方</span></a>
       <a class="pair" href="guide/photo-location-privacy-guide/"><span>写真の位置情報を消す方法</span></a>
+      <a class="pair" href="guide/pdf-compress-guide/"><span>PDFを圧縮する方法</span></a>
+      <a class="pair" href="guide/image-compress-guide/"><span>画像を圧縮する方法</span></a>
+      <a class="pair" href="guide/video-compress-guide/"><span>動画を圧縮する方法</span></a>
       <a class="pair" href="guide/"><span>ガイド記事一覧</span></a>
     </div>
   </section>
@@ -1235,7 +1238,7 @@ function render(){
     const optHtml=t=>`<option value="${t}" ${t===j.target?'selected':''}>→ ${TARGET_LABEL[t]||t.toUpperCase()}</option>`;
     const opts=(pop.length?`<optgroup label="よく使う変換先">${pop.map(optHtml).join('')}</optgroup>`:'')+(rest.length?`<optgroup label="その他">${rest.map(optHtml).join('')}</optgroup>`:'');
     const statusText={ready:'待機中',working:'変換中…',done:'完了',error:'エラー'}[j.status];
-    const dl=j.status==='done'?j.results.map((r,i)=>`<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${j.results.length>1?escHtml(resultName(r,resultIndex(j,i))):'ダウンロード'}</button>${window.CPCloudSave&&CPCloudSave.cloudEnabled&&CPCloudSave.cloudEnabled()?` <span data-cloud-slot="${j.id}:${i}"></span>`:''}`).join(' '):'';
+    const dl=j.status==='done'?j.results.map((r,i)=>`<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${j.results.length>1?escHtml(resultName(r,resultIndex(j,i))):'ダウンロード'}</button>${window.CPCloudSave&&CPCloudSave.cloudEnabled&&CPCloudSave.cloudEnabled()?` <span data-cloud-slot="${j.id}:${i}"></span>`:''} <button class="btn ghost" style="padding:9px 14px;font-size:13px" data-srv="${j.id}:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.2 11.6 4 4 0 0 0 7 19z"/><path d="M12 12v7M8.5 15.5L12 12l3.5 3.5"/></svg>サーバーに保存（1時間）</button>`).join(' '):'';
     return `<div class="job">
       <div class="ic" style="background:${st.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${st.icon}</svg></div>
       <div class="meta"><div class="name">${escHtml(j.file.name)}<span class="fmtBadge">${j.ext.toUpperCase()}</span></div><div class="sub">${st.label} ・ ${fmtSize(j.file.size)}${j.status==='done'&&j.results.length?` → ${fmtSize(j.results.reduce((a,r)=>a+r.blob.size,0))}${j.file.size>j.results.reduce((a,r)=>a+r.blob.size,0)?`（${Math.round((1-j.results.reduce((a,r)=>a+r.blob.size,0)/j.file.size)*100)}%削減）`:''}`:''}${j.error?' ・ '+(j.status==='error'?'失敗: ':'')+escHtml(j.error):''} ・ <span class="estSize" data-est="${j.id}">推定出力サイズ ~計算中</span></div>
@@ -1415,6 +1418,12 @@ function render(){
   document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{
     const [id,i]=b.dataset.dl.split(':');const job=jobs.find(x=>x.id==id);const r=job.results[i];
     download(r.blob,resultName(r,resultIndex(job,+i)));
+  });
+  document.querySelectorAll('[data-srv]').forEach(b=>b.onclick=()=>{
+    const [id,i]=b.dataset.srv.split(':');const job=jobs.find(x=>x.id==id);const r=job&&job.results[+i];
+    if(!r)return;
+    if(window.cpServerSave)cpServerSave(r.blob,resultName(r,resultIndex(job,+i)));
+    else toast('サーバー保存の読み込み中です。少し待ってからもう一度押してください。');
   });
   document.querySelectorAll('[data-cloud-slot]').forEach(slot=>{
     const [id,i]=slot.dataset.cloudSlot.split(':');
