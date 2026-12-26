@@ -486,7 +486,7 @@ function faqs(p){
   if(p.slug==='audio-spectrogram')base.unshift(['スペクトログラムの見方は？','横軸が時間、縦軸が周波数（上が高音）、色の明るさがその周波数の強さを表します。声の成分やノイズの帯域確認などに使えます。']);
   if(p.slug==='pdf-compare')base.unshift(['画像だけのPDFも比較できますか？','ページ数・サイズ・メタデータの比較はできますが、テキスト差分はテキストレイヤーのあるPDFでのみ表示されます。スキャン画像PDFの見た目の比較には対応していません。']);
   if(p.slug==='pdf-attach')base.unshift(['添付したファイルはどう取り出しますか？','Adobe Acrobat ReaderなどのPDFリーダーで「添付ファイル」パネルを開くと、一覧から保存できます。ブラウザ内蔵のPDFビューアでは添付が見えない場合があります。']);
-  if(p.slug==='invoice-maker')base.unshift(['入力内容は送信されますか？','請求書の作成はブラウザの中で行われます。ただしPDFに日本語を埋め込むため、入力した文字の字形（フォント）取得の目的で、文字そのものだけがGoogle Fontsに送信されます。金額や宛名がサーバーに保存されることはありません。']);
+  if(p.slug==='invoice-maker')base.unshift(['入力内容は送信されますか？','請求書の作成はブラウザの中で行われます。PDF用の日本語フォントはサイト内に同梱しているため、通常は外部送信なしで作成できます。同梱フォントに無い珍しい漢字などが含まれる場合だけ、字形取得の目的で文字そのものがGoogle Fontsに送信されます。金額や宛名がサーバーに保存されることはありません。']);
   if(p.slug==='resume-maker')base.unshift(['写真はどう入れますか？','証明写真メーカーで作った画像などを選ぶと、履歴書の写真欄に貼り付けられます。写真なしでも作成できます。入力内容と写真は送信されません。']);
   if(p.slug==='lottery')base.unshift(['抽選は公平ですか？','ブラウザの暗号学的乱数（crypto.getRandomValues）を使って当選者を決めています。当選人数を複数にした場合、同じ人が重複して当たることはありません。']);
   if(p.slug==='timer-tools')base.unshift(['タブを切り替えても計測は続きますか？','はい。開始時刻から経過を計算しているため、別のタブを見ていても正確に計測されます。終了音はブラウザの自動再生制限のため、開始ボタンを押したタブで鳴ります。']);
@@ -6129,24 +6129,45 @@ $('#invDate').value=iso(today);
 const due=new Date(today);due.setDate(due.getDate()+30);
 $('#invDue').value=iso(due);
 calc();
-async function fetchSubset(text,weight){
-  // Google Fonts旧CSS APIはTTFを直接返すため、woff2変換なしでPDFに埋め込める
+async function fetchGoogleSubset(text,weight){
+  // Google Fonts旧CSS APIはTTFを直接返す。サイト内フォントに無い文字がある場合のフォールバック専用
   const cssUrl='https://fonts.googleapis.com/css?family=Noto+Sans+JP:'+weight+'&text='+encodeURIComponent(text);
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      const cssRes=await fetch(cssUrl);
-      if(!cssRes.ok)throw new Error('css '+cssRes.status);
-      const css=await cssRes.text();
-      const m=css.match(/url\((https:[^)]+)\)/);
-      if(!m)throw new Error('font url not found');
-      const fontRes=await fetch(m[1]);
-      if(!fontRes.ok)throw new Error('font '+fontRes.status);
-      const buf=new Uint8Array(await fontRes.arrayBuffer());
-      if(buf.length<100)throw new Error('font too small');
-      return buf;
-    }catch(e){
-      if(attempt<2)await new Promise(r=>setTimeout(r,600*(attempt+1)));
+  const cssRes=await fetch(cssUrl);
+  if(!cssRes.ok)throw new Error('css '+cssRes.status);
+  const css=await cssRes.text();
+  const m=css.match(/url\\((https:[^)]+)\\)/);
+  if(!m)throw new Error('font url not found');
+  const fontRes=await fetch(m[1]);
+  if(!fontRes.ok)throw new Error('font '+fontRes.status);
+  const buf=new Uint8Array(await fontRes.arrayBuffer());
+  if(buf.length<100)throw new Error('font too small');
+  return{buf,subset:true};
+}
+async function fetchFont(text,weight){
+  // 主: サイト内に同梱したNoto Sans JPサブセット（JIS第1水準等）。外部通信なしでPDF化できる
+  let local=null;
+  try{
+    const res=await fetch('../assets/vendor/noto-sans-jp-'+weight+'.ttf');
+    if(res.ok){
+      const buf=new Uint8Array(await res.arrayBuffer());
+      if(buf.length>10000)local=buf;
     }
+  }catch(e){}
+  if(local){
+    let covered=true;
+    try{
+      const fk=window.fontkit.create(local);
+      for(const ch of text){
+        if(!fk.hasGlyphForCodePoint(ch.codePointAt(0))){covered=false;break;}
+      }
+    }catch(e){covered=false;}
+    if(covered)return{buf:local,subset:false};
+    // 同梱フォントに無い文字（第2水準の漢字等）だけGoogle Fontsで補う。失敗しても同梱で生成する
+    try{return await fetchGoogleSubset(text,weight);}catch(e){return{buf:local,subset:false};}
+  }
+  for(let attempt=0;attempt<3;attempt++){
+    try{return await fetchGoogleSubset(text,weight);}
+    catch(e){if(attempt<2)await new Promise(r=>setTimeout(r,600*(attempt+1)));}
   }
   throw new Error('日本語フォントの取得に失敗しました。通信環境を確認して、もう一度お試しください。');
 }
@@ -6172,8 +6193,8 @@ $('#go').onclick=async()=>{
     const {PDFDocument,rgb}=window.PDFLib;
     const doc=await PDFDocument.create();
     doc.registerFontkit(window.fontkit);
-    const font=await doc.embedFont(await fetchSubset(uniq,400),{subset:true});
-    const fontB=await doc.embedFont(await fetchSubset(uniq,700),{subset:true});
+    const f400=await fetchFont(uniq,400);const font=await doc.embedFont(f400.buf,{subset:f400.subset});
+    const f700=await fetchFont(uniq,700);const fontB=await doc.embedFont(f700.buf,{subset:f700.subset});
     setProgress(0.7);
     let page=doc.addPage([595.28,841.89]);
     const W=595.28,H=841.89,M=48,ink=rgb(0.06,0.09,0.16),subC=rgb(0.39,0.45,0.55),blue=rgb(0.15,0.39,0.92),lineC=rgb(0.8,0.84,0.9);
