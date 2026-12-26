@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="変換ポケット">
+<title>お問い合わせ - 変換ポケット</title>
+<meta name="description" content="変換ポケットへのお問い合わせ。不具合報告・機能リクエストはこちらから。">
+<link rel="canonical" href="https://convert-pocket.github.io/contact/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="変換ポケット">
+<meta property="og:title" content="お問い合わせ - 変換ポケット">
+<meta property="og:description" content="変換ポケットへのお問い合わせ。不具合報告・機能リクエストはこちらから。">
+<meta property="og:url" content="https://convert-pocket.github.io/contact/">
+<meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="変換ポケット - アップロード不要の無料ファイル変換">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../favicon-192.png">
+<style>
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:24px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap;flex:none}
+.logo img{width:34px;height:34px;object-fit:contain;display:block}
+.nav nav{display:flex;gap:18px;font-size:14px;font-weight:600}
+.nav nav a{color:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:40px 20px 72px}
+h1{font-size:28px;margin-bottom:8px}
+.lead{color:var(--sub);margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 4px 24px rgba(15,23,42,.06)}
+.card h2{font-size:17px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:20px;height:20px;stroke:var(--blue);flex:none}
+.checkRow{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;user-select:none}
+.checkRow input{width:22px;height:22px;accent-color:var(--blue);cursor:pointer;flex:none}
+.checkRow.done{border-color:var(--ok);background:rgba(22,163,74,.06)}
+.qRow{margin-top:18px}
+.qRow label{display:block;font-weight:600;margin-bottom:8px}
+.qFlex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qText{font-size:20px;font-weight:800;letter-spacing:.02em}
+#answer{width:110px;padding:10px 12px;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#answer:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+#answer.wrong{border-color:var(--err)}
+#answer.right{border-color:var(--ok)}
+.refreshBtn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+.refreshBtn svg{width:16px;height:16px;stroke:currentColor}
+.refreshBtn:hover{border-color:var(--blue);color:var(--blue)}
+.msg{min-height:1.7em;margin-top:10px;font-size:14px}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--ok);font-weight:700}
+.goBtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding:16px 20px;border-radius:12px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;transition:background .15s,opacity .15s}
+.goBtn svg{width:20px;height:20px;stroke:#fff;flex:none}
+.goBtn:hover{background:var(--blue2)}
+.goBtn.disabled{background:#94a3b8;opacity:.55;pointer-events:none}
+.note{color:var(--sub);font-size:13px;margin-top:16px}
+.hp{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0}
+footer{background:#0f172a;color:#cbd5e1;padding:32px 20px;text-align:center;font-size:14px}
+footer a{color:#e2e8f0;margin:0 10px}
+footer a:hover{text-decoration:underline}
+html[data-theme="dark"]{--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30}
+html[data-theme="dark"] header{background:rgba(17,28,48,.92)}
+html[data-theme="dark"] footer{background:#020617}
+@media(max-width:640px){.nav nav{display:none}main{padding:28px 16px 56px}.card{padding:20px}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-7HM4JFVTT8');</script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
+    <nav>
+      <a href="../">変換する</a>
+      <a href="../tools/">すべてのツール</a>
+      <a href="../formats/">対応形式</a>
+      <a href="../guide/">使い方ガイド</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>お問い合わせ</h1>
+  <p class="lead">不具合の報告や機能のリクエストは、お問い合わせフォームからどうぞ。迷惑投稿防止のため、簡単な確認にご協力ください。</p>
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>ロボットでないことの確認</h2>
+    <label class="checkRow" id="checkRow">
+      <input type="checkbox" id="notRobot">
+      <span>私はロボットではありません</span>
+    </label>
+    <div class="qRow">
+      <label for="answer">次の計算の答えを入力してください</label>
+      <div class="qFlex">
+        <span class="qText" id="question" aria-live="polite"></span>
+        <span class="qText">=</span>
+        <input type="text" id="answer" inputmode="numeric" autocomplete="off" aria-label="計算の答え">
+        <button type="button" class="refreshBtn" id="refreshQ" aria-label="別の問題にする">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          別の問題
+        </button>
+      </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </div>
+    <input type="text" class="hp" id="hpField" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <a class="goBtn disabled" id="goBtn" href="#" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 7-10 6L2 7"/></svg>
+      お問い合わせフォームを開く
+    </a>
+    <p class="note">この確認はブラウザの中だけで行われ、答えがサーバーに送信されることはありません。フォームはGoogleフォームで開きます。</p>
+  </div>
+</main>
+<footer>
+  <div>
+    <a href="../terms.html">利用規約</a>
+    <a href="../privacy.html">プライバシーポリシー</a>
+    <a href="../licenses.html">オープンソースライセンス</a>
+    <a href="./">お問い合わせ</a>
+  </div>
+  <p style="margin-top:12px">© 2026 変換ポケット</p>
+</footer>
+<script>
+(function(){
+  var check=document.getElementById('notRobot');
+  var checkRow=document.getElementById('checkRow');
+  var qEl=document.getElementById('question');
+  var ansEl=document.getElementById('answer');
+  var msg=document.getElementById('msg');
+  var go=document.getElementById('goBtn');
+  var hp=document.getElementById('hpField');
+  var expected=null;
+  var passed=false;
+
+  function newQuestion(){
+    var ops=['+','-','×'];
+    var op=ops[Math.floor(Math.random()*ops.length)];
+    var a,b;
+    if(op==='×'){ a=2+Math.floor(Math.random()*8); b=2+Math.floor(Math.random()*8); expected=a*b; }
+    else if(op==='-'){ a=5+Math.floor(Math.random()*20); b=1+Math.floor(Math.random()*a); expected=a-b; }
+    else { a=3+Math.floor(Math.random()*27); b=3+Math.floor(Math.random()*27); expected=a+b; }
+    qEl.textContent=a+' '+op+' '+b;
+    ansEl.value='';
+    ansEl.className='';
+    update(false);
+  }
+
+  function formUrl(){
+    var p=['https://docs.google.com/forms/d/e/','1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg','/viewform'];
+    return p.join('');
+  }
+
+  function update(showError){
+    var raw=ansEl.value.trim();
+    var num=raw==='' ? NaN : Number(raw);
+    var answerOk=(num===expected);
+    if(raw!=='' && !isNaN(num)){
+      ansEl.className=answerOk ? 'right' : 'wrong';
+    } else {
+      ansEl.className='';
+    }
+    checkRow.classList.toggle('done',check.checked);
+    passed=check.checked && answerOk && hp.value==='';
+    if(passed){
+      go.href=formUrl();
+      go.target='_blank';
+      go.rel='noopener';
+      go.classList.remove('disabled');
+      go.removeAttribute('aria-disabled');
+      msg.textContent='確認できました。下のボタンからフォームを開けます。';
+      msg.className='msg ok';
+      try{ if(window.gtag) gtag('event','contact_gate_pass'); }catch(e){}
+    } else {
+      go.href='#';
+      go.removeAttribute('target');
+      go.classList.add('disabled');
+      go.setAttribute('aria-disabled','true');
+      if(showError && raw!=='' && !answerOk){
+        msg.textContent='答えが違います。もう一度計算してみてください。';
+        msg.className='msg err';
+      } else if(!check.checked && answerOk){
+        msg.textContent='「私はロボットではありません」にチェックを入れてください。';
+        msg.className='msg err';
+      } else {
+        msg.textContent='';
+        msg.className='msg';
+      }
+    }
+  }
+
+  check.addEventListener('change',function(){ update(false); });
+  ansEl.addEventListener('input',function(){ update(true); });
+  document.getElementById('refreshQ').addEventListener('click',function(){
+    newQuestion();
+    ansEl.focus();
+  });
+  go.addEventListener('click',function(e){
+    if(!passed){ e.preventDefault(); update(true); }
+  });
+
+  newQuestion();
+})();
+</script>
+<script src="../assets/cp-ui.js"></script>
+<script src="../assets/i18n.js"></script>
+</body>
+</html>

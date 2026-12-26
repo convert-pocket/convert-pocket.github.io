@@ -165,4 +165,5 @@
   <url><loc>https://convert-pocket.github.io/audio-info/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/video-info/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/file-hash/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/contact/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>
