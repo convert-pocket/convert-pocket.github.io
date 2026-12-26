@@ -77,14 +77,14 @@ html,body{overflow-x:clip}
 <li>jsDelivr — オープンソースライブラリの配信（CDN）</li>
 <li>Hugging FaceおよびGoogle（storage.googleapis.com、顔検出モデル配信） — 文字起こし（Whisper）や背景透過（ormbg）などのAIモデル配信。モデルは初回利用時にダウンロードされますが、変換するファイルの内容が送信されることはありません（推論はブラウザ内で実行されます）</li>
 <li>Google フォーム（Google LLC）— お問い合わせフォーム。送信された内容は回答の目的にのみ使用します</li>
-<li>Cloudflare Turnstile（Cloudflare, Inc.）— お問い合わせページ、クラウド保存（Google Drive／Dropbox）前、およびサーバー保存前のロボット認証。認証のためにブラウザや端末に関する情報がCloudflareへ送信されます</li>
+<li>Cloudflare Turnstile（Cloudflare, Inc.）— お問い合わせページおよびクラウド保存（Google Drive／Dropbox）前のロボット認証。認証のためにブラウザや端末に関する情報がCloudflareへ送信されます</li>
 <li>Google Analytics（Google LLC）— アクセス解析。Googleのプライバシーポリシーに従って処理されます</li>
 <li>Google AdSense（Google LLC）— 広告配信。興味に応じた広告表示のためにCookieが使用されることがあります</li>
 <li>Google Drive（Google LLC）— 「Driveに保存」を選んだ場合のみ、変換結果ファイルがブラウザからGoogle Driveへ直接送信されます（本サービスのサーバーは経由しません）。アクセス権限は本サービスが作成したファイルのみ（drive.fileスコープ）で、アクセストークンはブラウザのメモリ内のみで保持され保存されません</li>
 <li>Dropbox（Dropbox, Inc.）— 「Dropboxに保存」を選んだ場合のみ、変換結果ファイルがブラウザからDropboxへ直接送信されます（本サービスのサーバーは経由しません）。アクセス権限は本サービス専用フォルダ（App Folder）への書き込み等のみ（files.content.write / files.metadata.readスコープ）で、アクセストークンはブラウザのメモリ内のみで保持され保存されません</li>
 <li>Google Fonts（Google LLC）— PDF透かしに日本語等を含む場合や請求書メーカーでPDFを作成する場合のみ、必要なフォント取得のため入力した文字が送信されます（PDFファイル自体や金額等の内容がサーバーに保存されることはありません）</li>
 <li>Firebase Authentication（Google LLC）— 「サーバー保存（1時間）」のGoogleログイン。ログインのためにGoogleアカウント情報がGoogleへ送信されます</li>
-<li>Cloudflare Workers（Cloudflare, Inc.）およびFilebase（Filebase, Inc.）— 「サーバー保存（1時間）」を選んだ場合のみ、変換結果ファイルが保存されます。保存は1時間で自動削除され、本人（ログインしたアカウント）以外はダウンロードできません。いつでも手動で削除できます</li>
+<li>Cloudflare Workers（Cloudflare, Inc.）およびFilebase（Filebase, Inc.）— 「サーバー保存（1時間）」を選んだ場合のみ、選択したファイル（変換結果や任意のファイル）が保存されます。保存は1時間で自動削除され、本人（ログインしたアカウント）以外はダウンロードできません。いつでも手動で削除できます</li>
 <li>ipapi.co — 表示言語の自動判定（ブラウザ言語が日本語・英語以外の場合のみ、IPアドレスから国を判定します。手動で言語を切り替えた場合は送信されません）</li>
 </ul>
 <p>なお、ライブラリの読み込み時に送信されるのはライブラリ自体の取得リクエストのみで、変換対象ファイルの内容は含まれません。</p>

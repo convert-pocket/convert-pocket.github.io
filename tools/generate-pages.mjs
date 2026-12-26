@@ -402,6 +402,36 @@ const PAGES=[
   {slug:'file-hash',kind:'special',tool:'extra10',cat:'tool',title:'ファイルハッシュ計算（SHA-256照合）',h1:'ファイルハッシュ計算ツール',
    desc:'ファイルのSHA-256などのハッシュ値を計算し、配布元の値と照合して改ざん・破損を確認。アップロード不要、無料・登録不要。',
    lead:'ファイルを選ぶとハッシュ値を計算します。配布元が公開している値と比べれば、ファイルが同一かどうか確認できます。'},
+  {slug:'image-resize-batch',kind:'special',tool:'extra10',cat:'image',title:'画像一括リサイズ（複数画像を同じ幅・倍率にZIP）',h1:'画像一括リサイズツール',
+   desc:'複数画像を同じ横幅pxまたは倍率%にまとめてリサイズしZIPダウンロード。PNG・JPG・WebP出力。アップロード不要、無料・登録不要。',
+   lead:'写真をまとめて選ぶと、同じ横幅や倍率に一括リサイズできます。ブログやECサイトへの掲載前のサイズ統一に便利です。'},
+  {slug:'image-format-batch',kind:'special',tool:'extra10',cat:'image',title:'画像一括形式変換（PNG・JPG・WebPをまとめてZIP）',h1:'画像一括形式変換ツール',
+   desc:'形式が混ざった複数画像をまとめてPNG・JPG・WebPに変換しZIPダウンロード。品質指定可。アップロード不要、無料・登録不要。',
+   lead:'PNG・JPG・WebPなどが混ざった画像をまとめて選ぶと、指定した形式に一括変換できます。'},
+  {slug:'image-crop-batch',kind:'special',tool:'extra10',cat:'image',title:'画像一括切り抜き（1:1・16:9など同じ比率でZIP）',h1:'画像一括切り抜きツール',
+   desc:'複数画像を中央基準で1:1・16:9・9:16などの同じ縦横比にまとめて切り抜きZIPダウンロード。アップロード不要、無料・登録不要。',
+   lead:'画像をまとめて選ぶと、同じ縦横比で中央から一括切り抜きできます。SNS投稿やサムネイルの比率統一にどうぞ。'},
+  {slug:'csv-merge',kind:'special',tool:'extra10',cat:'tool',title:'CSV結合（複数CSVを縦につないで1つに）',h1:'CSV結合ツール',
+   desc:'複数のCSV・TSVファイルを縦に結合して1つのCSVに。見出し行の自動除去、列数の自動調整対応。アップロード不要、無料・登録不要。',
+   lead:'月別・店舗別に分かれたCSVをまとめて選ぶと、1つのCSVに結合できます。2つ目以降の見出しは自動で除けます。'},
+  {slug:'csv-sort',kind:'special',tool:'extra10',cat:'tool',title:'CSVソート・重複行削除（列指定で並べ替え）',h1:'CSVソート・重複行削除ツール',
+   desc:'CSVを指定した列で昇順・降順に並べ替え、重複行も削除できます。数値・文字列の自動判定。アップロード不要、無料・登録不要。',
+   lead:'CSVを選んで並べ替えの列を指定するだけ。重複行の削除も同時に行えます。'},
+  {slug:'zip-info',kind:'special',tool:'extra10',cat:'tool',title:'ZIP中身確認（解凍せず一覧・圧縮率を表示）',h1:'ZIP中身確認ツール',
+   desc:'ZIPファイルを解凍せずに、中のファイル一覧・展開後サイズ・圧縮率を表示。アップロード不要、ブラウザ内解析、無料・登録不要。',
+   lead:'ZIPを選ぶだけで中身の一覧とサイズを確認できます。怪しいZIPを開く前の確認や、容量チェックにどうぞ。'},
+  {slug:'subtitle-shift',kind:'special',tool:'extra10',cat:'tool',title:'字幕タイミング調整（SRT・VTTを秒単位でずらす）',h1:'字幕タイミング調整ツール',
+   desc:'SRT・VTT字幕の全時刻をまとめて前後にずらしてタイミングを修正。小数秒指定可。アップロード不要、無料・登録不要。',
+   lead:'字幕が映像より早い・遅いときに、全ての時刻をまとめてずらせます。0.1秒単位で指定できます。'},
+  {slug:'audio-metronome',kind:'special',tool:'extra10',cat:'audio',title:'メトロノーム（BPM・拍子・タップ測定）',h1:'メトロノーム',
+   desc:'30〜240BPM・2〜6拍子対応の無料メトロノーム。1拍目アクセント、タップでテンポ測定も可能。登録不要。',
+   lead:'テンポと拍子を選んでスタートするだけ。曲に合わせてタップすればBPMも測れます。楽器や歌の練習にどうぞ。'},
+  {slug:'video-contact-sheet',kind:'special',tool:'extra10',cat:'video',title:'動画コンタクトシート（場面一覧を1枚のPNGに）',h1:'動画コンタクトシート作成ツール',
+   desc:'動画全体の場面を格子状に並べたコンタクトシートPNGを作成。各コマに時刻入り。アップロード不要、無料・登録不要。',
+   lead:'動画を選ぶと、全体の場面を並べた1枚の画像が作れます。内容確認や共有、サムネイル選びに便利です。'},
+  {slug:'markdown-table',kind:'special',tool:'extra10',cat:'tool',title:'Markdown表作成（Excel貼り付け・CSVから変換）',h1:'Markdown表作成ツール',
+   desc:'Excelやスプレッドシートの表・CSV・TSVを貼り付けるだけでMarkdown表に変換。配置指定・プレビュー付き。アップロード不要、無料・登録不要。',
+   lead:'表を貼り付けてボタンを押すだけで、GitHubやブログに貼れるMarkdown表が作れます。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -763,7 +793,11 @@ const $=s=>document.querySelector(s);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)};
 const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function appendDriveBtn(row,r){if(!window.CPCloudSave||!CPCloudSave.makeCloudMenu)return;if(CPCloudSave.cloudEnabled&&CPCloudSave.cloudEnabled())row.appendChild(CPCloudSave.makeCloudMenu(()=>({blob:r.blob,name:r.name})))}
+function appendDriveBtn(row,r){
+  if(window.CPCloudSave&&CPCloudSave.makeCloudMenu&&(!CPCloudSave.cloudEnabled||CPCloudSave.cloudEnabled()))row.appendChild(CPCloudSave.makeCloudMenu(()=>({blob:r.blob,name:r.name})));
+  if(window.cpServerSaveButton)row.appendChild(cpServerSaveButton(()=>({blob:r.blob,name:r.name})));
+  else{const sb=document.createElement('button');sb.type='button';sb.className='btn ghost';sb.textContent='サーバーに保存（1時間）';sb.onclick=()=>{if(window.cpServerSave)cpServerSave(r.blob,r.name);else toast('サーバー保存の読み込み中です。少し待ってからもう一度押してください。')};row.appendChild(sb)}
+}
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
@@ -786,7 +820,7 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 /* 推定出力サイズ（個別ページ共通・自動配線） */
 (function(){
-  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor','image-round-batch','image-grayscale-batch','image-watermark-batch','video-aspect-blur','csv-column','subtitle-to-text','audio-silence-split','audio-info','video-info','file-hash'];
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor','image-round-batch','image-grayscale-batch','image-watermark-batch','video-aspect-blur','csv-column','subtitle-to-text','audio-silence-split','audio-info','video-info','file-hash','image-resize-batch','image-format-batch','image-crop-batch','csv-merge','csv-sort','zip-info','subtitle-shift','audio-metronome','video-contact-sheet','markdown-table'];
   const slug=(location.pathname.replace(/\\/+$/,'').split('/').pop()||'');
   if(EST_SKIP.includes(slug))return;
   const EST_TARGETS=${JSON.stringify(Object.fromEntries(PAGES.map(p=>[p.slug,p.target||p.tool])))};
@@ -1301,6 +1335,7 @@ function specialBody(p){
           <button class="btn" id="qrMake" type="button">${ICONS.conv}QRコードを作る</button>
           <button class="btn ghost" id="qrDl" type="button" disabled>${ICONS.dl}PNGダウンロード</button>
           <button class="btn ghost" id="qrDlSvg" type="button" disabled>${ICONS.dl}SVGダウンロード</button>
+          <button class="btn ghost" id="qrSrv" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.2 11.6 4 4 0 0 0 7 19z"/><path d="M12 12v7M8.5 15.5L12 12l3.5 3.5"/></svg>サーバーに保存（1時間）</button>
         </div>
         <p class="status" id="status">日本語テキストにも対応しています。入力内容はサーバーに送信されません。長すぎる内容はQRコードに収まらない場合があります。</p>
       </div>
@@ -3391,11 +3426,11 @@ async function makeQr(){
       ctx.beginPath();ctx.roundRect(x-pad,y-pad,ls+pad*2,ls+pad*2,Math.round(size*0.03));ctx.fill()}
       ctx.drawImage(logoImg,x,y,ls,ls);
     }
-    qrReady=true;$('#qrDl').disabled=false;$('#qrDlSvg').disabled=false;
+    qrReady=true;$('#qrDl').disabled=false;$('#qrDlSvg').disabled=false;if($('#qrSrv'))$('#qrSrv').disabled=false;
     $('#qrStatus').textContent='生成しました。PNG / SVGでダウンロードできます';
     if(window.gtag)gtag('event','qr_create',{qr_type:qrType});
   }catch(e){
-    qrReady=false;$('#qrDl').disabled=true;$('#qrDlSvg').disabled=true;
+    qrReady=false;$('#qrDl').disabled=true;$('#qrDlSvg').disabled=true;if($('#qrSrv'))$('#qrSrv').disabled=true;
     $('#qrStatus').textContent='生成できませんでした。内容が長すぎる可能性があります';
     toast(e.message||'QRコードの生成に失敗しました');
   }
@@ -3471,6 +3506,7 @@ document.querySelector('.qrForm').addEventListener('input',e=>{
 });
 $('#qrDl').onclick=()=>{if(qrReady)$('#qrCanvas').toBlob(b=>download(b,'qrcode.png'),'image/png')};
 $('#qrDlSvg').onclick=()=>{if(qrReady)download(new Blob([makeSvg()],{type:'image/svg+xml'}),'qrcode.svg')};
+if($('#qrSrv'))$('#qrSrv').onclick=()=>{if(!qrReady)return;$('#qrCanvas').toBlob(b=>{if(window.cpServerSave)cpServerSave(b,'qrcode.png');else toast('サーバー保存の読み込み中です。少し待ってからもう一度押してください。')},'image/png')};
 makeQr();
 <\/script>`;
   if(p.tool==='vtrim'||p.tool==='atrim'){
@@ -7383,6 +7419,36 @@ const GUIDES=[
    ['顔が写っている写真はモザイクも','位置情報だけでなく、他の人の顔が写った写真を投稿する場合は、自動顔モザイクツールで顔にモザイクやぼかしをかけるのも有効です。顔を自動検出して加工でき、検出漏れは手動で範囲を追加できます。'],
    ['日頃の対策','スマホのカメラ設定で位置情報の記録をオフにしておくのも一つの方法です。ただし旅行写真の整理には位置情報が便利な面もあるため、記録はオンのまま、投稿前に削除する運用がおすすめです。'],
   ]},
+ {slug:'pdf-compress-guide',title:'PDFを圧縮して容量を小さくする方法【メール添付・提出用】',
+  desc:'容量が大きすぎてメール添付やアップロードできないPDFを圧縮する方法を解説。圧縮で画質がどう変わるか、目標容量への近づけ方、アップロード不要の無料圧縮手順まで。',
+  tool:['pdf-compress','PDF圧縮ツール'],date:'2026-12-26',
+  body:[
+   ['PDFが大きくなる主な原因','PDFの容量が大きくなる原因の多くは、埋め込まれた写真やスキャン画像です。スマホで撮った写真をそのまま貼った資料や、高解像度でスキャンした書類は、数MB〜数十MBになることがあります。メール添付には10〜25MB程度の上限があることが多く、提出先のシステムでも容量制限に引っかかることがあります。'],
+   ['圧縮の手順（アップロード不要）','変換ポケットのPDF圧縮ツールにPDFをドロップして圧縮すると、メタデータの除去と内部データの再圧縮で容量を軽量化できます。処理はブラウザの中で行われるため、契約書や社内資料のような外部に出せないPDFでも使えます。圧縮前後の容量が表示されるので、どれだけ小さくなったか確認できます。'],
+   ['画質はどう変わるのか','テキスト中心のPDFは、見た目をほとんど変えずに圧縮できます。写真が多いPDFでは、画像の再圧縮により多少画質が落ちる場合があります。印刷用途や写真の細部が重要な資料では、圧縮後のPDFを開いて文字や写真が読めるか確認してから送るのがおすすめです。元のPDFは上書きされずに残るので、圧縮版と原本を使い分けられます。'],
+   ['もっと小さくしたいとき','圧縮だけでは足りない場合は、PDFページ抽出で不要なページを除く、PDF分割で分けて送る、といった方法があります。画像を貼り付けた資料なら、元の画像を画像圧縮ツールで軽量化してからPDFを作り直すと大きく効きます。スキャン書類は、スキャン時の解像度を200〜300dpi程度に下げると容量が抑えられます。'],
+   ['パスワード付きPDFについて','パスワードで保護されたPDFは、圧縮前にパスワードを解除しておく必要があります。また、電子署名が付いたPDFは圧縮で署名が無効になる場合があるため、署名済み原本はそのまま保管してください。'],
+  ]},
+ {slug:'image-compress-guide',title:'画像を圧縮して容量を小さくする方法【画質を落とさず軽量化】',
+  desc:'写真や画像の容量を小さくする圧縮方法を解説。可逆圧縮と不可逆圧縮の違い、JPG・PNG・WebPの選び方、品質設定の目安、アップロード不要の無料圧縮手順まで。',
+  tool:['image-compressor','画像圧縮ツール'],date:'2026-12-26',
+  body:[
+   ['画像圧縮には2種類ある','画像圧縮には、画質を一切落とさない「可逆圧縮（ロスレス）」と、見た目に分かりにくい範囲で情報を間引いて大きく小さくする「不可逆圧縮」があります。ロゴやイラスト、透過PNGは可逆圧縮、写真は不可逆圧縮が向いています。変換ポケットの画像圧縮ツールでは両方を選べます。'],
+   ['圧縮の手順（アップロード不要）','画像圧縮ツールに画像をドロップし、方式と品質を選んで圧縮するだけです。複数枚まとめて処理してZIPで保存することもできます。処理はブラウザの中で完結するため、未公開の商品写真や個人の写真でもサーバーに送信されません。'],
+   ['品質設定の目安','JPG・WebPの不可逆圧縮では、品質80〜90で容量と画質のバランスが良く、見た目の劣化はほぼ分かりません。Web掲載やSNS投稿なら品質75〜85でも十分なことが多く、容量は元の数分の一になります。品質を下げすぎると輪郭のにじみや色の段差が目立つため、圧縮前後の容量表示を見ながら調整してください。'],
+   ['形式の選び方','写真はJPGかWebP、透過が必要な画像や文字の多い画像はPNGが基本です。WebPはJPGよりさらに小さくなりやすく、最近のブラウザやSNSでは広く対応しています。ただし古いソフトや提出先の指定がある場合はJPG・PNGを選ぶと安心です。形式そのものを変えたい場合は、画像一括形式変換ツールでまとめて変換できます。'],
+   ['サイズ変更との併用','容量を減らすには、圧縮に加えて画像の寸法（ピクセル数）を下げるのも効果的です。Web掲載なら横幅1280〜1920px程度で十分なことが多く、画像一括リサイズツールで複数枚をまとめて揃えられます。寸法を下げてから圧縮すると、容量はさらに小さくなります。'],
+  ]},
+ {slug:'video-compress-guide',title:'動画を圧縮して容量を小さくする方法【MP4を軽量化】',
+  desc:'容量が大きいMP4などの動画を圧縮する方法を解説。解像度と品質（CRF）の選び方、容量の目安、SNS・メール送信用の軽量化、アップロード不要の無料圧縮手順まで。',
+  tool:['video-compressor','動画圧縮ツール'],date:'2026-12-26',
+  body:[
+   ['動画が大きくなる理由','スマホで撮った動画は4K・高ビットレートで記録されることが多く、1分で数百MBになることもあります。SNSへの投稿やメール・チャットでの送信では容量制限に引っかかりやすく、圧縮して軽量化するのが一般的です。'],
+   ['圧縮の手順（アップロード不要）','変換ポケットの動画圧縮ツールに動画をドロップし、解像度と品質を選んで圧縮すると、軽量化したMP4がダウンロードできます。処理はブラウザの中で行われるため、社内会議の録画や家族の動画でもサーバーにアップロードされません。長い動画や4K動画は処理に時間がかかる場合があります。'],
+   ['解像度と品質の選び方','スマホでの視聴やSNS投稿なら720pで十分なことが多く、容量は大幅に小さくなります。PCの大画面で見る資料動画なら1080p、とにかく軽くしたい場合は480pが目安です。品質は、標準（CRF28）で容量と画質のバランスが良く、画質重視なら高画質（CRF18）、容量最優先なら軽量（CRF35）を選んでください。CRFは数字が小さいほど高画質・大容量です。'],
+   ['圧縮以外の軽量化','必要な部分だけ切り取る動画トリミングや、音声だけ必要な場合のMP4→MP3変換も容量削減に効きます。縦型動画にしたい場合は、動画縦横比変換（ぼかし背景）で9:16に変換できます。投稿先の推奨解像度に合わせておくと、再圧縮による画質低下も抑えられます。'],
+   ['元動画は残しておく','圧縮は不可逆で、落とした画質は元に戻りません。圧縮版は送信用・投稿用として使い、元の動画は保管用に残しておくのがおすすめです。'],
+  ]},
 ];
 function guideHeader(prefix){
   return `<header><div class="nav">
@@ -7543,7 +7609,7 @@ ${guideFooter(prefix)}
 function renderGuideIndex(){
   const prefix='../';
   const url=`${SITE}/guide/`;
-  const desc='HEICをJPGに変換する方法、MP4からMP3への変換、背景透過のやり方、QRコードの作り方、写真の位置情報を消す方法など、変換ポケットの使い方ガイド一覧。すべてアップロード不要・無料です。';
+  const desc='HEICをJPGに変換する方法、MP4からMP3への変換、背景透過のやり方、QRコードの作り方、写真の位置情報を消す方法、PDF・画像・動画の圧縮方法など、変換ポケットの使い方ガイド一覧。すべてアップロード不要・無料です。';
   const ld=JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:'使い方ガイド',description:desc,url,inLanguage:'ja'});
   const cards=GUIDES.map(g=>`    <a class="guideCard" href="${g.slug}/"><h2>${esc(g.title)}</h2><p>${esc(g.desc)}</p></a>`).join('\n');
   return `${guideHead(prefix,'使い方ガイド',desc,url,ld)}

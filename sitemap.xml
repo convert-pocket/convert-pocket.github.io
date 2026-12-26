@@ -166,4 +166,17 @@
   <url><loc>https://convert-pocket.github.io/video-info/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/file-hash/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://convert-pocket.github.io/contact/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-resize-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-format-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/image-crop-batch/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/csv-merge/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/csv-sort/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/zip-info/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/subtitle-shift/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/audio-metronome/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/video-contact-sheet/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/markdown-table/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/pdf-compress-guide/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/image-compress-guide/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://convert-pocket.github.io/guide/video-compress-guide/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

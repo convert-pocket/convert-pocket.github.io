@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変換ポケット 広告配置イメージ</title>
+<style>
+:root{--blue:#2563eb;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:10px;position:sticky;top:0}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center}
+.logo svg{width:20px;height:20px}
+header b{font-size:18px}
+header nav{margin-left:auto;color:var(--sub);font-size:14px;display:flex;gap:20px}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;text-align:center;margin-bottom:8px}
+.lead{text-align:center;color:var(--sub);margin-bottom:40px}
+.mock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:36px}
+.mock>h2{font-size:20px;margin-bottom:4px}
+.mock>.desc{color:var(--sub);font-size:14px;margin-bottom:20px}
+.drop{border:2px dashed #bfdbfe;background:#eff6ff;border-radius:14px;padding:36px;text-align:center;color:var(--sub)}
+.drop b{color:var(--blue);font-size:17px}
+.chips{display:flex;gap:8px;justify-content:center;margin:16px 0 28px;flex-wrap:wrap}
+.chip{background:#eff6ff;color:var(--blue);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600}
+h3.sec{font-size:17px;margin:24px 0 12px}
+.pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pair{border:1px solid var(--line);border-radius:10px;padding:14px 8px;text-align:center;font-size:14px;font-weight:600;background:#fff}
+.pair span{color:var(--blue)}
+.ad{margin:24px auto;border:2px dashed #f59e0b;background:repeating-linear-gradient(45deg,#fffbeb,#fffbeb 12px,#fef3c7 12px,#fef3c7 24px);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#92400e;font-weight:700;gap:2px}
+.ad small{font-weight:500;color:#b45309;font-size:12px}
+.ad728{width:728px;max-width:100%;height:90px}
+.adResp{width:100%;max-width:728px;height:120px}
+.adRect{width:336px;max-width:100%;height:280px}
+.adLabel{align-self:flex-start;font-size:11px;color:var(--sub);margin:20px 0 -18px}
+.btn{display:inline-block;background:var(--blue);color:#fff;border-radius:10px;padding:12px 32px;font-weight:700;margin-top:16px}
+.result{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;align-items:center;gap:14px;margin-top:18px}
+.result .name{font-weight:600}
+.result .ok{color:#16a34a;font-size:13px;font-weight:700}
+.result .dl{margin-left:auto;background:var(--blue);color:#fff;border-radius:8px;padding:8px 20px;font-size:14px;font-weight:700}
+.faq{border-top:1px solid var(--line);padding:14px 0;font-weight:600}
+.article p{margin-bottom:16px;color:#334155}
+.article h3{font-size:18px;margin:24px 0 10px}
+.note{background:#eff6ff;border-radius:12px;padding:18px 22px;font-size:14px;color:#1e40af}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:24px}
+@media(max-width:640px){.pairs{grid-template-columns:repeat(2,1fr)}.ad728{height:100px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg></div>
+  <b>変換ポケット</b>
+  <nav><span>すべてのツール</span><span>カテゴリ</span><span>ガイド</span></nav>
+</header>
+<div class="wrap">
+  <h1>広告配置イメージ</h1>
+  <p class="lead">標準密度（ツール下＋記事中）の配置モックです。黄色い枠が広告の入る場所です。</p>
+
+  <!-- 1. トップページ -->
+  <section class="mock">
+    <h2>1. トップページ</h2>
+    <p class="desc">人気の変換の下に横長枠。変換エリア（ドロップゾーン）の近くには置きません。</p>
+    <div class="drop"><b>ファイルをドロップ</b><br>またはクリックして選択（Ctrl+V貼り付け対応）</div>
+    <div class="chips"><span class="chip">アップロード不要</span><span class="chip">登録不要</span><span class="chip">完全無料</span><span class="chip">法人・商用利用OK</span></div>
+    <h3 class="sec">人気の変換</h3>
+    <div class="pairs">
+      <div class="pair">MP4 <span>→</span> MP3</div><div class="pair">HEIC <span>→</span> JPG</div>
+      <div class="pair">PNG <span>→</span> JPG</div><div class="pair">背景透過</div><div class="pair">QRコード作成</div>
+      <div class="pair">動画圧縮</div><div class="pair">PDF結合</div><div class="pair">画像圧縮</div>
+      <div class="pair">ノイズ除去</div><div class="pair">文字起こし</div>
+    </div>
+    <p class="adLabel">広告</p>
+    <div class="ad ad728">広告 728×90<small>スマホでは 320×100 等に自動調整（レスポンシブ）</small></div>
+    <h3 class="sec">カテゴリ別ツール一覧</h3>
+    <div class="pairs">
+      <div class="pair">動画</div><div class="pair">音声</div><div class="pair">画像</div><div class="pair">PDF</div><div class="pair">その他</div>
+    </div>
+  </section>
+
+  <!-- 2. 個別ページ -->
+  <section class="mock">
+    <h2>2. 個別ページ（例：MP4→MP3）</h2>
+    <p class="desc">ツールの下、FAQの上。ダウンロードボタンの隣には置きません（誤タップ防止）。</p>
+    <h3 class="sec" style="margin-top:0">MP4をMP3に変換</h3>
+    <div class="drop"><b>MP4ファイルをドロップ</b><br>ブラウザの中で変換されます</div>
+    <div class="result">
+      <div><div class="name">video.mp3</div><div class="ok">変換完了</div></div>
+      <div class="dl">ダウンロード</div>
+    </div>
+    <p class="adLabel">広告</p>
+    <div class="ad adResp">広告 レスポンシブ<small>画面幅に合わせて自動サイズ（例 728×90 / 336×280）</small></div>
+    <h3 class="sec">よくある質問</h3>
+    <div class="faq">ファイルはアップロードされますか？</div>
+    <div class="faq">料金はかかりますか？法人利用はできますか？</div>
+  </section>
+
+  <!-- 3. ガイド記事 -->
+  <section class="mock article">
+    <h2>3. ガイド記事（例：HEICをJPGにする方法）</h2>
+    <p class="desc">本文の途中に1つ、記事の最後に1つ。記事は広告と一番相性がいい場所です。</p>
+    <h3>iPhoneの写真が開けない理由</h3>
+    <p>iPhoneで撮った写真はHEICという形式で保存されます。容量が小さく画質も良い形式ですが、Windowsや古いソフトでは開けないことがあります。そんなときはJPGに変換すると、ほとんどの環境で開けるようになります。</p>
+    <p>変換ポケットなら、ファイルをアップロードせずにブラウザの中だけで変換できます。大事な写真を外部サーバーに送る必要がありません。</p>
+    <p class="adLabel">広告</p>
+    <div class="ad adRect">広告 336×280<small>記事中レクタングル</small></div>
+    <h3>変換の手順</h3>
+    <p>1. HEIC→JPGページを開く　2. 写真をドロップする　3. 変換ボタンを押してダウンロードする。これだけで完了です。複数枚まとめて変換することもできます。</p>
+    <p>画質を落としたくない場合は、品質設定を高めにしておくのがおすすめです。</p>
+    <p class="adLabel">広告</p>
+    <div class="ad ad728">広告 728×90<small>記事下バナー</small></div>
+  </section>
+
+  <div class="note">
+    <b>配置ルール：</b>ドロップゾーンの近く・ダウンロードボタンの隣には置かない／全画面の自動広告は使わない／規約・プライバシーページには置かない。承認後にAdSenseで広告ユニットを作成し、この枠の位置に埋め込みます。
+  </div>
+</div>
+<footer>変換ポケット 広告配置モック（社内確認用・GitHub未公開）</footer>
+</body>
+</html>

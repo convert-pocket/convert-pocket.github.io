@@ -896,6 +896,76 @@
     "kind": "special"
   },
   {
+    "slug": "image-resize-batch",
+    "path": "image-resize-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-resize-batch/",
+    "title": "画像一括リサイズ（複数画像を同じ幅・倍率にZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-format-batch",
+    "path": "image-format-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-format-batch/",
+    "title": "画像一括形式変換（PNG・JPG・WebPをまとめてZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-crop-batch",
+    "path": "image-crop-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-crop-batch/",
+    "title": "画像一括切り抜き（1:1・16:9など同じ比率でZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "csv-merge",
+    "path": "csv-merge/index.html",
+    "url": "https://convert-pocket.github.io/csv-merge/",
+    "title": "CSV結合（複数CSVを縦につないで1つに）",
+    "kind": "special"
+  },
+  {
+    "slug": "csv-sort",
+    "path": "csv-sort/index.html",
+    "url": "https://convert-pocket.github.io/csv-sort/",
+    "title": "CSVソート・重複行削除（列指定で並べ替え）",
+    "kind": "special"
+  },
+  {
+    "slug": "zip-info",
+    "path": "zip-info/index.html",
+    "url": "https://convert-pocket.github.io/zip-info/",
+    "title": "ZIP中身確認（解凍せず一覧・圧縮率を表示）",
+    "kind": "special"
+  },
+  {
+    "slug": "subtitle-shift",
+    "path": "subtitle-shift/index.html",
+    "url": "https://convert-pocket.github.io/subtitle-shift/",
+    "title": "字幕タイミング調整（SRT・VTTを秒単位でずらす）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-metronome",
+    "path": "audio-metronome/index.html",
+    "url": "https://convert-pocket.github.io/audio-metronome/",
+    "title": "メトロノーム（BPM・拍子・タップ測定）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-contact-sheet",
+    "path": "video-contact-sheet/index.html",
+    "url": "https://convert-pocket.github.io/video-contact-sheet/",
+    "title": "動画コンタクトシート（場面一覧を1枚のPNGに）",
+    "kind": "special"
+  },
+  {
+    "slug": "markdown-table",
+    "path": "markdown-table/index.html",
+    "url": "https://convert-pocket.github.io/markdown-table/",
+    "title": "Markdown表作成（Excel貼り付け・CSVから変換）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",
@@ -1103,6 +1173,27 @@
     "path": "guide/photo-location-privacy-guide/index.html",
     "url": "https://convert-pocket.github.io/guide/photo-location-privacy-guide/",
     "title": "写真の位置情報を消す方法【SNS投稿前のプライバシー対策】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/pdf-compress-guide",
+    "path": "guide/pdf-compress-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/pdf-compress-guide/",
+    "title": "PDFを圧縮して容量を小さくする方法【メール添付・提出用】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/image-compress-guide",
+    "path": "guide/image-compress-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/image-compress-guide/",
+    "title": "画像を圧縮して容量を小さくする方法【画質を落とさず軽量化】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/video-compress-guide",
+    "path": "guide/video-compress-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/video-compress-guide/",
+    "title": "動画を圧縮して容量を小さくする方法【MP4を軽量化】",
     "kind": "guide"
   }
 ]
