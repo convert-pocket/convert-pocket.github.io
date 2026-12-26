@@ -288,7 +288,16 @@
     }catch(e){}
   }
 
+  /* ===== 保存済みファイル（24時間）: 共通モジュールを読み込む ===== */
+  function loadStore(){
+    if(document.querySelector('script[src*="cp-store.js"]'))return;
+    var s=document.createElement('script');
+    s.src=rootUrl+'assets/cp-store.js';
+    document.body.appendChild(s);
+  }
+
   function init(){
+    loadStore();
     polishDom();
     initThemeToggle();
     recordCurrentPage();
