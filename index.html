@@ -3418,6 +3418,7 @@ async function convertJob(job){
     else if(job.target==='denoise')job.results=await convertDenoise(job);
     else job.results=await convertMedia(job);
     job.status='done';job.progress=1;recordUsage(job);
+    if(window.cpServerAutoSave)job.results.forEach((r,i)=>cpServerAutoSave(r.blob,resultName(r,resultIndex(job,i))));
   }catch(e){
     job.status='error';job.error=e.message||'変換に失敗しました';
   }
