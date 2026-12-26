@@ -33,6 +33,142 @@
     setTimeout(function () { t.classList.remove('show'); }, 3200);
   }
 
+  /* ---------- Turnstile認証（クラウド保存前） ----------
+     保存開始前にモーダルでロボットでないことを確認する。
+     一度通れば同一セッション内30分は再認証なし（sessionStorageに時刻のみ）。
+     トークンのサーバー検証は静的サイトのため未実施（クライアント側ゲート）。 */
+  var TURNSTILE_SITEKEY = '0x4AAAAAAHCJtxAaGYZoloI-';
+  var TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  var TS_OK_KEY = 'cp-turnstile-ok';
+  var TS_OK_TTL = 30 * 60 * 1000;
+  var turnstilePromise = null;
+  var tsModalOpen = false;
+
+  function turnstileVerified() {
+    try {
+      var t = Number(sessionStorage.getItem(TS_OK_KEY) || 0);
+      return t > 0 && Date.now() - t < TS_OK_TTL;
+    } catch (e) { return false; }
+  }
+  function markTurnstileVerified() {
+    try { sessionStorage.setItem(TS_OK_KEY, String(Date.now())); } catch (e) {}
+  }
+  function loadTurnstile() {
+    if (window.turnstile && window.turnstile.render) return Promise.resolve();
+    if (!turnstilePromise) {
+      turnstilePromise = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = TURNSTILE_SRC;
+        s.async = true;
+        s.defer = true;
+        var timer = setTimeout(function () {
+          turnstilePromise = null;
+          reject(new Error('turnstile-load-timeout'));
+        }, 15000);
+        s.onload = function () { clearTimeout(timer); resolve(); };
+        s.onerror = function () {
+          clearTimeout(timer);
+          turnstilePromise = null;
+          reject(new Error('turnstile-load-failed'));
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return turnstilePromise;
+  }
+
+  var SHIELD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
+  var tsCssInjected = false;
+  function injectTurnstileCss() {
+    if (tsCssInjected) return;
+    tsCssInjected = true;
+    var st = document.createElement('style');
+    st.textContent =
+      '.cp-ts-overlay{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.55);' +
+      'display:flex;align-items:center;justify-content:center;padding:16px}' +
+      '.cp-ts-card{background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);' +
+      'border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:22px;max-width:380px;width:100%;text-align:center}' +
+      '.cp-ts-card h2{font-size:17px;margin:10px 0 6px;display:flex;align-items:center;justify-content:center;gap:8px}' +
+      '.cp-ts-card h2 svg{width:22px;height:22px;color:var(--blue,#2563eb);flex:none}' +
+      '.cp-ts-card p{font-size:13px;color:var(--sub,#64748b);margin:0 0 14px;line-height:1.6}' +
+      '.cp-ts-widget{display:flex;justify-content:center;min-height:65px}' +
+      '.cp-ts-msg{font-size:13px;color:var(--err,#dc2626);min-height:18px;margin:10px 0 0}' +
+      '.cp-ts-cancel{margin-top:14px;padding:9px 22px;font-size:14px}';
+    document.head.appendChild(st);
+  }
+
+  // 認証が通れば true、キャンセル/エラーなら false
+  function verifyHuman() {
+    if (turnstileVerified()) return Promise.resolve(true);
+    if (tsModalOpen) return Promise.resolve(false);
+    tsModalOpen = true;
+    injectTurnstileCss();
+    return new Promise(function (resolve) {
+      var overlay = document.createElement('div');
+      overlay.className = 'cp-ts-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'ロボットでないことの確認');
+      overlay.innerHTML =
+        '<div class="cp-ts-card">' +
+        '<h2>' + SHIELD_ICON + 'ロボットでないことの確認</h2>' +
+        '<p>クラウド保存の前に確認をお願いします。<br>認証にはCloudflare Turnstileを使用しています。</p>' +
+        '<div class="cp-ts-widget"></div>' +
+        '<p class="cp-ts-msg" role="status"></p>' +
+        '<button type="button" class="btn ghost cp-ts-cancel">キャンセル</button>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      var msg = overlay.querySelector('.cp-ts-msg');
+      var widgetId = null;
+      var done = false;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        tsModalOpen = false;
+        document.removeEventListener('keydown', onKey);
+        if (widgetId !== null && window.turnstile && window.turnstile.remove) {
+          try { window.turnstile.remove(widgetId); } catch (e) {}
+        }
+        if (overlay.parentElement) overlay.parentElement.removeChild(overlay);
+        resolve(ok);
+      }
+      function onKey(ev) { if (ev.key === 'Escape') cancel(); }
+      function cancel() {
+        if (window.gtag) gtag('event', 'cloud_turnstile_cancel');
+        finish(false);
+      }
+      document.addEventListener('keydown', onKey);
+      overlay.querySelector('.cp-ts-cancel').onclick = cancel;
+      overlay.addEventListener('click', function (ev) { if (ev.target === overlay) cancel(); });
+      loadTurnstile().then(function () {
+        if (done) return;
+        widgetId = window.turnstile.render(overlay.querySelector('.cp-ts-widget'), {
+          sitekey: TURNSTILE_SITEKEY,
+          theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+          callback: function () {
+            markTurnstileVerified();
+            if (window.gtag) gtag('event', 'cloud_turnstile_pass');
+            finish(true);
+          },
+          'error-callback': function () {
+            if (window.gtag) gtag('event', 'cloud_turnstile_error');
+            msg.textContent = '認証に失敗しました。もう一度お試しください。';
+          },
+          'expired-callback': function () {
+            msg.textContent = '認証の有効期限が切れました。もう一度確認してください。';
+          },
+          'timeout-callback': function () {
+            msg.textContent = '認証がタイムアウトしました。もう一度お試しください。';
+          },
+        });
+      }).catch(function () {
+        if (done) return;
+        if (window.gtag) gtag('event', 'cloud_turnstile_error');
+        msg.textContent = '認証を読み込めませんでした。通信環境を確認して、キャンセル後にもう一度お試しください。';
+      });
+    });
+  }
+
   function loadGis() {
     if (window.google && window.google.accounts && window.google.accounts.oauth2) {
       return Promise.resolve();
@@ -157,6 +293,12 @@
 
   function saveToDrive(blob, name, btn) {
     if (!CLIENT_ID) { toast('Drive保存は現在利用できません'); return Promise.resolve(false); }
+    return verifyHuman().then(function (ok) {
+      if (!ok) { toast('Driveへの保存をキャンセルしました'); return false; }
+      return saveToDriveInner(blob, name, btn);
+    });
+  }
+  function saveToDriveInner(blob, name, btn) {
     var endSaving = beginSaving(btn, 'Driveに保存中…');
     return requestToken()
       .then(function (token) { return uploadToDrive(blob, name, token); })
@@ -342,6 +484,12 @@
 
   function saveToDropbox(blob, name, btn) {
     if (!DBX_APP_KEY) { toast('Dropbox保存は現在利用できません'); return Promise.resolve(false); }
+    return verifyHuman().then(function (ok) {
+      if (!ok) { toast('Dropboxへの保存をキャンセルしました'); return false; }
+      return saveToDropboxInner(blob, name, btn);
+    });
+  }
+  function saveToDropboxInner(blob, name, btn) {
     var endSaving = beginSaving(btn, 'Dropboxに保存中…');
     return requestDropboxToken()
       .then(function (token) { return uploadToDropbox(blob, name, token); })
