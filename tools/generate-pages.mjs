@@ -467,7 +467,7 @@ function faqs(p){
   if(p.slug==='audio-8d')base.unshift(['スピーカーで聞いても効果がありますか？','左右の音の移動はイヤホン・ヘッドホンで最もはっきり分かります。回転周期は4秒（速い）・8秒（標準）・16秒（ゆっくり）から選べます。']);
   if(p.slug==='pdf-redact')base.unshift(['黒塗りの下の文字は本当に読めなくなりますか？','はい。出力PDFは全ページを画像化して作り直すため、テキスト情報そのものが残りません。黒塗り部分はもちろん、他の部分の文字もコピー・検索できなくなる点にご注意ください。画質は150dpi相当で出力されます。']);
   if(p.slug==='chart-maker')base.unshift(['データの入力形式は？','1行に「ラベル,数値」の形式で入力してください。カンマの代わりにタブや空白でも区切れます。円グラフでは割合（%）も表示されます。']);
-  if(p.slug==='wordcloud')base.unshift(['日本語の文章でも使えますか？','はい。漢字・カタカナ・英単語のまとまりを言葉として数えます。ひらがなの助詞などは除外されるため、名詞中心のクラウドになります。']);
+  if(p.slug==='wordcloud')base.unshift(['日本語の文章でも使えますか？','はい。漢字・カタカナ・ひらがな・英単語のまとまりを言葉として数えます。助詞や「です・ます」などの語尾は除外されるため、名詞・形容詞中心のクラウドになります。']);
   if(p.slug==='password-strength')base.unshift(['入力したパスワードは送信されますか？','いいえ。判定はすべてブラウザの中で行われ、入力内容がネットワークに送られることはありません。推定解読時間は、文字の種類と長さから計算した総当たり攻撃の目安です。']);
   if(p.slug==='favicon-maker')base.unshift(['元の画像はどんなものがいいですか？','512×512px以上の正方形PNGがおすすめです。長方形の画像は中央に収まるよう配置されます。背景を透明にしたい場合は透過PNGを使ってください。生成されるZIPにはHTMLに貼るタグの例も入っています。']);
   return base.length>3?[base[0],base[1],base[2]]:base;
@@ -707,6 +707,11 @@ function appendDriveBtn(row,r){if(!window.CPCloudSave||!CPCloudSave.makeCloudMen
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
+/* 変換失敗の理由をステータスに残す（トーストは消えてしまうため、完了表示にも理由を付ける） */
+let cpErrs=[];
+function cpResetErrs(){cpErrs=[]}
+function cpRecordErr(e,fallback){const m=(e&&e.message)||fallback||'変換に失敗しました';cpErrs.push(m);setStatus('エラー: '+m);toast(m);return m}
+function cpDoneStatus(m){setStatus(m+(cpErrs.length?' 失敗 '+cpErrs.length+' 件の理由: '+[...new Set(cpErrs)].join(' / '):''))}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました')}catch(e){toast('コピーに失敗しました')}}
 function wireDrop(dropEl,inputEl,onFiles){
   dropEl.onclick=e=>{if(e.target.tagName!=='INPUT')inputEl.click()};
@@ -896,7 +901,7 @@ function renderFiles(){
 }
 $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('変換中… '+(i+1)+' / '+files.length+' 件目');
     try{
@@ -920,12 +925,11 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>'+TARGET});
     }catch(e){
-      setStatus('エラー: '+(e.message||'変換に失敗しました'));
-      toast(e.message||'変換に失敗しました');
+      cpRecordErr(e,'変換に失敗しました');
     }
   }
   hideProgress();
-  setStatus(ok+' / '+files.length+' 件の変換が完了しました。');
+  cpDoneStatus(ok+' / '+files.length+' 件の変換が完了しました。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -1015,7 +1019,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const opts=${optsExpr};
   if(opts===null)return;
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('処理中… '+(i+1)+' / '+files.length+' 件目');
     try{
@@ -1031,11 +1035,11 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'${gaPair}'});
     }catch(e){
-      setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+      cpRecordErr(e,'処理に失敗しました');
     }
   }
   hideProgress();
-  setStatus(ok+' / '+files.length+' 件の処理が完了しました。');
+  cpDoneStatus(ok+' / '+files.length+' 件の処理が完了しました。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -3061,7 +3065,7 @@ function renderFiles(){
 $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
   const compMode=$('#compMode').value;
-  let ok=0,before=0,after=0;
+  let ok=0,before=0,after=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('圧縮中… '+(i+1)+' / '+files.length+' 件目'+(compMode==='lossless'?'（可逆圧縮の最適化には少し時間がかかります）':''));
     try{
@@ -3082,13 +3086,12 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
     }catch(e){
-      setStatus('エラー: '+(e.message||'圧縮に失敗しました'));
-      toast(e.message||'圧縮に失敗しました');
+      cpRecordErr(e,'圧縮に失敗しました');
     }
   }
   hideProgress();
   const totalRatio=before?Math.round((1-after/before)*100):0;
-  setStatus(ok+' / '+files.length+' 件の圧縮が完了しました。合計 '+fmtSize(before)+' → '+fmtSize(after)+(totalRatio>0?'（'+totalRatio+'%削減）':''));
+  cpDoneStatus(ok+' / '+files.length+' 件の圧縮が完了しました。合計 '+fmtSize(before)+' → '+fmtSize(after)+(totalRatio>0?'（'+totalRatio+'%削減）':''));
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -3557,7 +3560,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   if(!(width>=16&&width<=10000)){toast('幅は16〜10000pxで指定してください');return}
   const format=$('#fmt').value;
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('リサイズ中… '+(i+1)+' / '+files.length+' 件目');
     try{
@@ -3573,11 +3576,11 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>iresize'});
     }catch(e){
-      setStatus('エラー: '+(e.message||'リサイズに失敗しました'));toast(e.message||'リサイズに失敗しました');
+      cpRecordErr(e,'リサイズに失敗しました');
     }
   }
   hideProgress();
-  setStatus(ok+' / '+files.length+' 件のリサイズが完了しました（幅 '+width+'px）。');
+  cpDoneStatus(ok+' / '+files.length+' 件のリサイズが完了しました（幅 '+width+'px）。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -3618,7 +3621,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const ratio=$('#ratio').value;
   const ratioW=parseFloat($('#ratioW').value)||1,ratioH=parseFloat($('#ratioH').value)||1;
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('切り抜き中… '+(i+1)+' / '+files.length+' 件目');
     try{
@@ -3634,11 +3637,11 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>icrop'});
     }catch(e){
-      setStatus('エラー: '+(e.message||'切り抜きに失敗しました'));toast(e.message||'切り抜きに失敗しました');
+      cpRecordErr(e,'切り抜きに失敗しました');
     }
   }
   hideProgress();
-  setStatus(ok+' / '+files.length+' 件の切り抜きが完了しました。');
+  cpDoneStatus(ok+' / '+files.length+' 件の切り抜きが完了しました。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -4185,7 +4188,7 @@ async function renderInfo(){
 }
 $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('削除中… '+(i+1)+' / '+files.length+' 件目');
     try{
@@ -4201,11 +4204,11 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>noexif'});
     }catch(e){
-      setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+      cpRecordErr(e,'処理に失敗しました');
     }
   }
   hideProgress();
-  setStatus(ok+' / '+files.length+' 件のEXIF削除が完了しました。位置情報は含まれていません。');
+  cpDoneStatus(ok+' / '+files.length+' 件のEXIF削除が完了しました。位置情報は含まれていません。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -4412,7 +4415,7 @@ stage.addEventListener('pointerup',e=>{
 });
 $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
-  let ok=0;
+  let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
     setStatus('処理中… '+(i+1)+' / '+files.length+' 件目');
     try{
@@ -4429,10 +4432,10 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
       ok++;
       if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'image>facemosaic'});
     }catch(e){
-      setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
+      cpRecordErr(e,'処理に失敗しました');
     }
   }
-  setStatus(ok+' / '+files.length+' 件の処理が完了しました。検出漏れがないか結果を確認してください。');
+  cpDoneStatus(ok+' / '+files.length+' 件の処理が完了しました。検出漏れがないか結果を確認してください。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -6051,8 +6054,8 @@ $('#go').onclick=async()=>{
 };
 <\/script>`;
   if(p.tool==='invoice')return `
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"><\/script>
+<script src="../assets/vendor/pdf-lib.min.js"><\/script>
+<script src="../assets/vendor/fontkit.umd.min.js"><\/script>
 <script type="module">
 ${COMMON_JS}
 const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
@@ -6095,11 +6098,25 @@ const due=new Date(today);due.setDate(due.getDate()+30);
 $('#invDue').value=iso(due);
 calc();
 async function fetchSubset(text,weight){
-  const cssUrl='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@'+weight+'&text='+encodeURIComponent(text)+'&display=swap';
-  const css=await (await fetch(cssUrl)).text();
-  const m=css.match(/url\\((https:[^)]+)\\)/);
-  if(!m)throw new Error('フォント取得に失敗しました');
-  return new Uint8Array(await (await fetch(m[1])).arrayBuffer());
+  // Google Fonts旧CSS APIはTTFを直接返すため、woff2変換なしでPDFに埋め込める
+  const cssUrl='https://fonts.googleapis.com/css?family=Noto+Sans+JP:'+weight+'&text='+encodeURIComponent(text);
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const cssRes=await fetch(cssUrl);
+      if(!cssRes.ok)throw new Error('css '+cssRes.status);
+      const css=await cssRes.text();
+      const m=css.match(/url\((https:[^)]+)\)/);
+      if(!m)throw new Error('font url not found');
+      const fontRes=await fetch(m[1]);
+      if(!fontRes.ok)throw new Error('font '+fontRes.status);
+      const buf=new Uint8Array(await fontRes.arrayBuffer());
+      if(buf.length<100)throw new Error('font too small');
+      return buf;
+    }catch(e){
+      if(attempt<2)await new Promise(r=>setTimeout(r,600*(attempt+1)));
+    }
+  }
+  throw new Error('日本語フォントの取得に失敗しました。通信環境を確認して、もう一度お試しください。');
 }
 function fmtDate(v){
   if(!v)return '';
@@ -6113,20 +6130,22 @@ $('#go').onclick=async()=>{
   try{
     setStatus('請求書PDFを作成しています…');setProgress(0.3);
     const to=$('#invTo').value.trim(),from=$('#invFrom').value.trim();
-    const fromSub=$('#invFromSub').value.trim(),regNo=$('#invRegNo').value.trim();
-    const subject=$('#invSubject').value.trim(),bank=$('#invBank').value.trim(),note=$('#invNote').value.trim();
+    const fromSub=$('#invFromSub').value.trim().replace(/\\t/g,' '),regNo=$('#invRegNo').value.trim();
+    const subject=$('#invSubject').value.trim(),bank=$('#invBank').value.trim().replace(/\\t/g,' '),note=$('#invNote').value.trim().replace(/\\t/g,' ');
     const no=$('#invNo').value.trim(),date=fmtDate($('#invDate').value),dueD=fmtDate($('#invDue').value);
-    const labels=['請求書','請求書番号','請求日','支払期限','御中','件名','下記のとおりご請求申し上げます。','合計金額（税込）','登録番号','品目','数量','単価','金額','税率','小計（10%対象）','消費税（10%）','小計（8%対象）','消費税（8%）','対象外','合計','お振込先','備考','税抜','円','年月日','¥0123456789,.-%()/: '];
+    const labels=['請求書','請求書番号','請求日','支払期限','御中','件名','下記のとおりご請求申し上げます。','合計金額（税込）','登録番号','品目','数量','単価','金額','税率','小計（10%対象）','消費税（10%）','小計（8%対象）','消費税（8%）','対象外','合計','お振込先','備考','税抜','円','年月日','¥0123456789,.-%()/: eE+'];
     const allText=[...labels,to,from,fromSub,regNo,subject,bank,note,no,date,dueD,...items.map(i=>i.name)].join('');
-    const uniq=[...new Set(allText.replace(/\\s/g,''))].join('');
+    // 空白（半角・全角）も描画に使うのでサブセットに含める。改行だけ除く
+    const uniq=[...new Set(allText.replace(/[\\r\\n]/g,''))].join('');
     const {PDFDocument,rgb}=window.PDFLib;
     const doc=await PDFDocument.create();
     doc.registerFontkit(window.fontkit);
     const font=await doc.embedFont(await fetchSubset(uniq,400),{subset:true});
     const fontB=await doc.embedFont(await fetchSubset(uniq,700),{subset:true});
     setProgress(0.7);
-    const page=doc.addPage([595.28,841.89]);
+    let page=doc.addPage([595.28,841.89]);
     const W=595.28,H=841.89,M=48,ink=rgb(0.06,0.09,0.16),subC=rgb(0.39,0.45,0.55),blue=rgb(0.15,0.39,0.92),lineC=rgb(0.8,0.84,0.9);
+    const newPage=()=>{page=doc.addPage([595.28,841.89]);return H-M-10;};
     const draw=(t,x,y,size,bold,color)=>page.drawText(t,{x,y,size,font:bold?fontB:font,color:color||ink});
     const drawR=(t,xRight,y,size,bold,color)=>{const f=bold?fontB:font;page.drawText(t,{x:xRight-f.widthOfTextAtSize(t,size),y,size,font:f,color:color||ink});};
     const wrap=(t,maxW,size,bold)=>{
@@ -6164,12 +6183,17 @@ $('#go').onclick=async()=>{
     if(regNo){drawR('登録番号: '+regNo,W-M,iy,10,false,subC);iy-=15;}
     y=Math.min(y-58,iy-14);
     const cols=[M,M+270,M+330,M+410,W-M];
-    page.drawRectangle({x:M,y:y-6,width:W-M*2,height:24,color:rgb(0.93,0.95,1)});
-    draw('品目',cols[0]+8,y,10.5,true);drawR('数量',cols[2]-8,y,10.5,true);drawR('単価',cols[3]-8,y,10.5,true);drawR('金額',cols[4]-46,y,10.5,true);drawR('税率',cols[4]-8,y,10.5,true);
-    y-=12;page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:0.8,color:lineC});
+    const tableHeader=yy=>{
+      page.drawRectangle({x:M,y:yy-6,width:W-M*2,height:24,color:rgb(0.93,0.95,1)});
+      draw('品目',cols[0]+8,yy,10.5,true);drawR('数量',cols[2]-8,yy,10.5,true);drawR('単価',cols[3]-8,yy,10.5,true);drawR('金額',cols[4]-46,yy,10.5,true);drawR('税率',cols[4]-8,yy,10.5,true);
+      page.drawLine({start:{x:M,y:yy-12},end:{x:W-M,y:yy-12},thickness:0.8,color:lineC});
+      return yy-12;
+    };
+    y=tableHeader(y);
     for(const it of items){
       const nameLines=wrap(it.name,250,10.5,false);
       const rowH=Math.max(20,nameLines.length*15+6);
+      if(y-rowH<M+10)y=tableHeader(newPage());
       y-=rowH-6;
       nameLines.forEach((l,i)=>draw(l,cols[0]+8,y+rowH-20-i*15,10.5,false));
       drawR(String(it.qty),cols[2]-8,y+rowH-20,10.5,false);
@@ -6181,21 +6205,28 @@ $('#go').onclick=async()=>{
     y-=26;
     const totals=[['小計（10%対象）',sub[10]],['消費税（10%）',tax10],['小計（8%対象）',sub[8]],['消費税（8%）',tax8]];
     if(sub[0])totals.push(['対象外',sub[0]]);
+    if(y-totals.length*18-40<M)y=newPage();
     for(const [label,val] of totals){
       draw(label,W-M-190,y,10.5,false,subC);drawR(yen(val),W-M,y,10.5,false);y-=18;
     }
     page.drawLine({start:{x:W-M-190,y:y+8},end:{x:W-M,y:y+8},thickness:1,color:ink});
     draw('合計',W-M-190,y-8,12,true);drawR(yen(total),W-M,y-8,12,true);
     y-=52;
-    if(bank){draw('お振込先',M,y,11,true);y-=17;for(const l of wrap(bank,W-M*2,10.5,false)){draw(l,M,y,10.5,false);y-=15;}y-=10;}
-    if(note){draw('備考',M,y,11,true);y-=17;for(const l of wrap(note,W-M*2,10.5,false)){draw(l,M,y,10.5,false,subC);y-=15;}}
+    const drawBlock=(title,body,color)=>{
+      if(y<M+50)y=newPage();
+      draw(title,M,y,11,true);y-=17;
+      for(const l of wrap(body,W-M*2,10.5,false)){if(y<M+12)y=newPage();draw(l,M,y,10.5,false,color);y-=15;}
+      y-=10;
+    };
+    if(bank)drawBlock('お振込先',bank);
+    if(note)drawBlock('備考',note,subC);
     const bytes=await doc.save();
     hideProgress();
     download(new Blob([bytes],{type:'application/pdf'}),'invoice'+(no?'-'+no.replace(/[^\\w-]/g,''):'')+'.pdf');
     setStatus('請求書PDFをダウンロードしました。');
     if(window.gtag)gtag('event','conversion',{conversion_pair:'text>invoice'});
   }catch(e){
-    hideProgress();setStatus('エラー: '+(e.message||'PDF作成に失敗しました'));toast(e.message||'PDF作成に失敗しました');
+    hideProgress();const msg=/[\u3040-\u30ff\u4e00-\u9fff]/.test(e.message||'')?e.message:'請求書PDFの作成に失敗しました。通信環境を確認して、もう一度お試しください。';setStatus('エラー: '+msg+'（「請求書PDFを作成」ボタンでもう一度試せます）');toast(msg);
   }
   btn.disabled=false;
 };
@@ -6796,13 +6827,33 @@ const THEMES={
   colorful:['#2563eb','#dc2626','#16a34a','#d97706','#9333ea','#0891b2','#db2777'],
   warm:['#dc2626','#ea580c','#d97706','#b45309','#db2777','#991b1b','#f59e0b'],
 };
-const STOP=new Set(['こと','もの','ため','よう','これ','それ','あれ','ここ','そこ','とき','さん','たち','など','です','ます','する','ある','いる','なる','れる','られる','という','について','として','から','まで','より','ほど','くらい','the','and','for','with','that','this','from','are','was','were','have','has','will','you','your','not','but','all','can','had','her','one','our','out','day','get','use','man','new','now','way','who','did','its','let','put','say','she','too','any']);
+const STOP=new Set(['こと','もの','ため','よう','これ','それ','あれ','ここ','そこ','とき','さん','たち','など','です','ます','する','ある','いる','なる','れる','られる','という','について','として','から','まで','より','ほど','くらい','the','and','for','with','that','this','from','are','was','were','have','has','will','you','your','not','but','all','can','had','her','one','our','out','day','get','use','man','new','now','way','who','did','its','let','put','say','she','too','any','わたし','わたくし','あなた','みんな','みなさん','かれ','かのじょ','それら','これら','あれら','あそこ','どこ','いつ','だれ','なに','なん','どう','なぜ','どれ','どちら','どの','こんな','そんな','あんな','どんな','こう','そう','ああ','どうして','そして','しかし','また','すべて','ところ','ほう','わけ','はず','つもり','あいだ','まえ','あと','うえ']);
 function countWords(text){
   const freq=new Map();
-  const tokens=text.toLowerCase().match(/[a-z][a-z0-9'-]{2,}|[\\u4e00-\\u9fff]{2,}|[\\u30a0-\\u30ff\\u31f0-\\u31ff]{2,}/g)||[];
-  for(const t of tokens){
-    if(STOP.has(t))continue;
+  const add=t=>{
+    t=t.replace(/(です|ます|でした|ました|でしょう|だろう|ください|ございます|している|していた|して|した|する|されている|された|される|ている|ていた|たい|たく|ない|なかった|れる|られる|せる|させる|かった|くない|くて|ながら|たり|たら|なら|ので|のに|けど|けれど|から|まで|より|だけ|しか|ほど|くらい|ぐらい|について|として|たち)+$/,'');
+    if((t.length<2&&!/^[一-鿿々]$/.test(t))||STOP.has(t))return;
     freq.set(t,(freq.get(t)||0)+1);
+  };
+  const tokens=text.toLowerCase().match(/[a-z][a-z0-9'-]{2,}|[ァ-ヶー]{2,}|[一-鿿々]+[ぁ-んー]*|[ぁ-んー]+/g)||[];
+  for(const tok of tokens){
+    if(/^[ぁ-んー]+$/.test(tok)){
+      // ひらがな列は助詞で区切って言葉を拾う（例: ねこはかわいい→ねこ／かわいい、はなはきれい→はな／きれい）
+      let cur='';
+      const flush=()=>{if(cur)add(cur);cur=''};
+      for(let i=0;i<tok.length;i++){
+        const multi=['について','として','から','まで','より','だけ','しか','でも','のに','ので','けど','ながら','こと','もの','ため','よう','とき'].find(q=>tok.startsWith(q,i));
+        if(multi&&cur.length>=2&&i+multi.length<tok.length){flush();i+=multi.length-1;continue}
+        if('はがをにへともでやかねよわ'.includes(tok[i])&&cur.length>=2&&i<tok.length-1){flush();continue}
+        cur+=tok[i];
+      }
+      flush();
+    }else if(/^[一-鿿々]/.test(tok)){
+      // 漢字＋送り仮名。助詞が続く場合は漢字部分だけを言葉にする（例: 学校は→学校、食べました→食べ）
+      const m=tok.match(/^([一-鿿々]+)([ぁ-んー]*)$/);
+      if(m&&m[2]&&'はがをにへともでやかねよわ'.includes(m[2][0]))add(m[1]);
+      else add(tok);
+    }else add(tok);
   }
   return [...freq.entries()].sort((a,b)=>b[1]-a[1]);
 }
@@ -7084,7 +7135,7 @@ html,body{overflow-x:clip}
 </head>
 <body>
 <header><div class="nav">
-  <a class="logo" href="../"><img src="../assets/logo.png" alt="" width="34" height="34">変換ポケット</a>
+  <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
   <div class="navTabs"><div class="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">変換する<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画・音声</h4><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../noise-removal/">音声ノイズ除去</a></div><div><h4>画像</h4><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a><a href="../svg-to-png/">SVG → PNG</a><a href="../image-to-pdf/">画像 → PDF</a><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a></div><div><h4>PDF・文書・その他</h4><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-merge/">PDF結合</a><a href="../pdf-split/">PDF分割</a><a href="../zip-creator/">ZIP作成</a><a href="../formats/">対応形式一覧</a></div><div class="megaFoot"><a href="../tools/">すべてのツール一覧</a><a href="../formats/">対応形式一覧</a></div></div></div><div class="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">圧縮<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画・音声</h4><a href="../video-compressor/">動画圧縮</a><a href="../gif-compressor/">GIF圧縮</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-silence/">無音カット</a></div><div><h4>画像・PDF</h4><a href="../image-compressor/">画像圧縮（可逆/不可逆）</a><a href="../pdf-compress/">PDF圧縮</a><a href="../image-resize/">画像リサイズ</a></div><div><h4>アーカイブ</h4><a href="../zip-creator/">ZIP作成</a><a href="../formats/">対応形式一覧</a></div><div class="megaFoot"><a href="../tools/">すべてのツール一覧</a></div></div></div><div class="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">ツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>便利ツール</h4><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../transcribe/">文字起こし（音声・動画）</a><a href="../id-photo/">証明写真メーカー</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../exif-remover/">EXIF・位置情報削除</a></div><div><h4>作成</h4><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../favicon-maker/">ファビコン生成</a><a href="../barcode-maker/">バーコード作成</a><a href="../text-tools/">テキスト整形</a></div><div><h4>その他</h4><a href="../dev-tools/">開発者向けツール</a><a href="../guide/">使い方ガイド</a><a href="../formats/">対応形式一覧</a><a href="../password-strength/">パスワード強度チェック</a></div><div class="megaFoot"><a href="../tools/">すべてのツール一覧</a><a href="../dev-tools/">開発者向けツール</a></div></div></div></div>
   <nav><a href="../">トップ</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
@@ -7140,7 +7191,7 @@ ${faq}
 <footer>
   <div class="footGrid">
     <div class="footBrand">
-      <a class="logo" href="../"><img src="../assets/logo.png" alt="" width="34" height="34">変換ポケット</a>
+      <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
       <p>画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。</p>
       <p>サポートへのお問い合わせ: <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></p>
     </div>
@@ -7252,7 +7303,7 @@ const GUIDES=[
 ];
 function guideHeader(prefix){
   return `<header><div class="nav">
-  <a class="logo" href="${prefix}"><img src="${prefix}assets/logo.png" alt="" width="34" height="34">変換ポケット</a>
+  <a class="logo" href="${prefix}"><img src="${prefix}assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
   <nav><a href="${prefix}">トップ</a><a href="${prefix}guide/">使い方ガイド</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>`;
@@ -7261,7 +7312,7 @@ function guideFooter(prefix){
   return `<footer>
   <div class="footGrid">
     <div class="footBrand">
-      <a class="logo" href="${prefix}"><img src="${prefix}assets/logo.png" alt="" width="34" height="34">変換ポケット</a>
+      <a class="logo" href="${prefix}"><img src="${prefix}assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
       <p>画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。</p>
       <p>サポートへのお問い合わせ: <a href="https://docs.google.com/forms/d/e/1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></p>
     </div>

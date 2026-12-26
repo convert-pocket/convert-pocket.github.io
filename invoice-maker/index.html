@@ -401,8 +401,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
 </script>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="../assets/vendor/pdf-lib.min.js"></script>
+<script src="../assets/vendor/fontkit.umd.min.js"></script>
 <script type="module">
 
 const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -414,6 +414,11 @@ function appendDriveBtn(row,r){if(!window.CPCloudSave||!CPCloudSave.makeCloudMen
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
+/* 変換失敗の理由をステータスに残す（トーストは消えてしまうため、完了表示にも理由を付ける） */
+let cpErrs=[];
+function cpResetErrs(){cpErrs=[]}
+function cpRecordErr(e,fallback){const m=(e&&e.message)||fallback||'変換に失敗しました';cpErrs.push(m);setStatus('エラー: '+m);toast(m);return m}
+function cpDoneStatus(m){setStatus(m+(cpErrs.length?' 失敗 '+cpErrs.length+' 件の理由: '+[...new Set(cpErrs)].join(' / '):''))}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました')}catch(e){toast('コピーに失敗しました')}}
 function wireDrop(dropEl,inputEl,onFiles){
   dropEl.onclick=e=>{if(e.target.tagName!=='INPUT')inputEl.click()};
@@ -562,11 +567,25 @@ const due=new Date(today);due.setDate(due.getDate()+30);
 $('#invDue').value=iso(due);
 calc();
 async function fetchSubset(text,weight){
-  const cssUrl='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@'+weight+'&text='+encodeURIComponent(text)+'&display=swap';
-  const css=await (await fetch(cssUrl)).text();
-  const m=css.match(/url\((https:[^)]+)\)/);
-  if(!m)throw new Error('フォント取得に失敗しました');
-  return new Uint8Array(await (await fetch(m[1])).arrayBuffer());
+  // Google Fonts旧CSS APIはTTFを直接返すため、woff2変換なしでPDFに埋め込める
+  const cssUrl='https://fonts.googleapis.com/css?family=Noto+Sans+JP:'+weight+'&text='+encodeURIComponent(text);
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const cssRes=await fetch(cssUrl);
+      if(!cssRes.ok)throw new Error('css '+cssRes.status);
+      const css=await cssRes.text();
+      const m=css.match(/url\((https:[^)]+)\)/);
+      if(!m)throw new Error('font url not found');
+      const fontRes=await fetch(m[1]);
+      if(!fontRes.ok)throw new Error('font '+fontRes.status);
+      const buf=new Uint8Array(await fontRes.arrayBuffer());
+      if(buf.length<100)throw new Error('font too small');
+      return buf;
+    }catch(e){
+      if(attempt<2)await new Promise(r=>setTimeout(r,600*(attempt+1)));
+    }
+  }
+  throw new Error('日本語フォントの取得に失敗しました。通信環境を確認して、もう一度お試しください。');
 }
 function fmtDate(v){
   if(!v)return '';
@@ -580,20 +599,22 @@ $('#go').onclick=async()=>{
   try{
     setStatus('請求書PDFを作成しています…');setProgress(0.3);
     const to=$('#invTo').value.trim(),from=$('#invFrom').value.trim();
-    const fromSub=$('#invFromSub').value.trim(),regNo=$('#invRegNo').value.trim();
-    const subject=$('#invSubject').value.trim(),bank=$('#invBank').value.trim(),note=$('#invNote').value.trim();
+    const fromSub=$('#invFromSub').value.trim().replace(/\t/g,' '),regNo=$('#invRegNo').value.trim();
+    const subject=$('#invSubject').value.trim(),bank=$('#invBank').value.trim().replace(/\t/g,' '),note=$('#invNote').value.trim().replace(/\t/g,' ');
     const no=$('#invNo').value.trim(),date=fmtDate($('#invDate').value),dueD=fmtDate($('#invDue').value);
-    const labels=['請求書','請求書番号','請求日','支払期限','御中','件名','下記のとおりご請求申し上げます。','合計金額（税込）','登録番号','品目','数量','単価','金額','税率','小計（10%対象）','消費税（10%）','小計（8%対象）','消費税（8%）','対象外','合計','お振込先','備考','税抜','円','年月日','¥0123456789,.-%()/: '];
+    const labels=['請求書','請求書番号','請求日','支払期限','御中','件名','下記のとおりご請求申し上げます。','合計金額（税込）','登録番号','品目','数量','単価','金額','税率','小計（10%対象）','消費税（10%）','小計（8%対象）','消費税（8%）','対象外','合計','お振込先','備考','税抜','円','年月日','¥0123456789,.-%()/: eE+'];
     const allText=[...labels,to,from,fromSub,regNo,subject,bank,note,no,date,dueD,...items.map(i=>i.name)].join('');
-    const uniq=[...new Set(allText.replace(/\s/g,''))].join('');
+    // 空白（半角・全角）も描画に使うのでサブセットに含める。改行だけ除く
+    const uniq=[...new Set(allText.replace(/[\r\n]/g,''))].join('');
     const {PDFDocument,rgb}=window.PDFLib;
     const doc=await PDFDocument.create();
     doc.registerFontkit(window.fontkit);
     const font=await doc.embedFont(await fetchSubset(uniq,400),{subset:true});
     const fontB=await doc.embedFont(await fetchSubset(uniq,700),{subset:true});
     setProgress(0.7);
-    const page=doc.addPage([595.28,841.89]);
+    let page=doc.addPage([595.28,841.89]);
     const W=595.28,H=841.89,M=48,ink=rgb(0.06,0.09,0.16),subC=rgb(0.39,0.45,0.55),blue=rgb(0.15,0.39,0.92),lineC=rgb(0.8,0.84,0.9);
+    const newPage=()=>{page=doc.addPage([595.28,841.89]);return H-M-10;};
     const draw=(t,x,y,size,bold,color)=>page.drawText(t,{x,y,size,font:bold?fontB:font,color:color||ink});
     const drawR=(t,xRight,y,size,bold,color)=>{const f=bold?fontB:font;page.drawText(t,{x:xRight-f.widthOfTextAtSize(t,size),y,size,font:f,color:color||ink});};
     const wrap=(t,maxW,size,bold)=>{
@@ -631,12 +652,17 @@ $('#go').onclick=async()=>{
     if(regNo){drawR('登録番号: '+regNo,W-M,iy,10,false,subC);iy-=15;}
     y=Math.min(y-58,iy-14);
     const cols=[M,M+270,M+330,M+410,W-M];
-    page.drawRectangle({x:M,y:y-6,width:W-M*2,height:24,color:rgb(0.93,0.95,1)});
-    draw('品目',cols[0]+8,y,10.5,true);drawR('数量',cols[2]-8,y,10.5,true);drawR('単価',cols[3]-8,y,10.5,true);drawR('金額',cols[4]-46,y,10.5,true);drawR('税率',cols[4]-8,y,10.5,true);
-    y-=12;page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:0.8,color:lineC});
+    const tableHeader=yy=>{
+      page.drawRectangle({x:M,y:yy-6,width:W-M*2,height:24,color:rgb(0.93,0.95,1)});
+      draw('品目',cols[0]+8,yy,10.5,true);drawR('数量',cols[2]-8,yy,10.5,true);drawR('単価',cols[3]-8,yy,10.5,true);drawR('金額',cols[4]-46,yy,10.5,true);drawR('税率',cols[4]-8,yy,10.5,true);
+      page.drawLine({start:{x:M,y:yy-12},end:{x:W-M,y:yy-12},thickness:0.8,color:lineC});
+      return yy-12;
+    };
+    y=tableHeader(y);
     for(const it of items){
       const nameLines=wrap(it.name,250,10.5,false);
       const rowH=Math.max(20,nameLines.length*15+6);
+      if(y-rowH<M+10)y=tableHeader(newPage());
       y-=rowH-6;
       nameLines.forEach((l,i)=>draw(l,cols[0]+8,y+rowH-20-i*15,10.5,false));
       drawR(String(it.qty),cols[2]-8,y+rowH-20,10.5,false);
@@ -648,21 +674,28 @@ $('#go').onclick=async()=>{
     y-=26;
     const totals=[['小計（10%対象）',sub[10]],['消費税（10%）',tax10],['小計（8%対象）',sub[8]],['消費税（8%）',tax8]];
     if(sub[0])totals.push(['対象外',sub[0]]);
+    if(y-totals.length*18-40<M)y=newPage();
     for(const [label,val] of totals){
       draw(label,W-M-190,y,10.5,false,subC);drawR(yen(val),W-M,y,10.5,false);y-=18;
     }
     page.drawLine({start:{x:W-M-190,y:y+8},end:{x:W-M,y:y+8},thickness:1,color:ink});
     draw('合計',W-M-190,y-8,12,true);drawR(yen(total),W-M,y-8,12,true);
     y-=52;
-    if(bank){draw('お振込先',M,y,11,true);y-=17;for(const l of wrap(bank,W-M*2,10.5,false)){draw(l,M,y,10.5,false);y-=15;}y-=10;}
-    if(note){draw('備考',M,y,11,true);y-=17;for(const l of wrap(note,W-M*2,10.5,false)){draw(l,M,y,10.5,false,subC);y-=15;}}
+    const drawBlock=(title,body,color)=>{
+      if(y<M+50)y=newPage();
+      draw(title,M,y,11,true);y-=17;
+      for(const l of wrap(body,W-M*2,10.5,false)){if(y<M+12)y=newPage();draw(l,M,y,10.5,false,color);y-=15;}
+      y-=10;
+    };
+    if(bank)drawBlock('お振込先',bank);
+    if(note)drawBlock('備考',note,subC);
     const bytes=await doc.save();
     hideProgress();
     download(new Blob([bytes],{type:'application/pdf'}),'invoice'+(no?'-'+no.replace(/[^\w-]/g,''):'')+'.pdf');
     setStatus('請求書PDFをダウンロードしました。');
     if(window.gtag)gtag('event','conversion',{conversion_pair:'text>invoice'});
   }catch(e){
-    hideProgress();setStatus('エラー: '+(e.message||'PDF作成に失敗しました'));toast(e.message||'PDF作成に失敗しました');
+    hideProgress();const msg=/[\u3040-\u30ff\u4e00-\u9fff]/.test(e.message||'')?e.message:'請求書PDFの作成に失敗しました。通信環境を確認して、もう一度お試しください。';setStatus('エラー: '+msg+'（「請求書PDFを作成」ボタンでもう一度試せます）');toast(msg);
   }
   btn.disabled=false;
 };
