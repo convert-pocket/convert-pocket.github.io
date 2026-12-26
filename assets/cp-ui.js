@@ -29,6 +29,97 @@
     '.cpInstallHint button{margin-top:8px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:700}';
   document.head.appendChild(style);
 
+
+  /* ===== 高品質化ポリッシュ（全ページ共通） ===== */
+  var polish=document.createElement('style');
+  polish.textContent=
+    'html{scroll-behavior:smooth}body{overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}'+
+    '::selection{background:rgba(37,99,235,.22)}'+
+    'h1,h2,h3{text-wrap:balance}img{max-width:100%}'+
+    /* フォーカスリング統一（キーボード操作時のみ） */
+    ':focus{outline:none}:focus-visible{outline:3px solid rgba(37,99,235,.55);outline-offset:2px;border-radius:6px}'+
+    'html[data-theme="dark"] :focus-visible{outline-color:rgba(147,197,253,.7)}'+
+    /* ボタンの質感 */
+    '.btn{box-shadow:0 4px 14px rgba(37,99,235,.28);transition:transform .15s,box-shadow .15s,background .15s}'+
+    '.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,.32)}'+
+    '.btn:active:not(:disabled){transform:translateY(0);box-shadow:0 2px 8px rgba(37,99,235,.25)}'+
+    '.btn.ghost{box-shadow:none}.btn.ghost:hover:not(:disabled){background:rgba(37,99,235,.07)}'+
+    'button{transition:background .15s,border-color .15s,color .15s,transform .1s}button:active:not(:disabled){transform:scale(.98)}'+
+    /* カードの影・ホバー統一 */
+    '.cat,.step,.job,.pair,details,.histBox,.qrBox,.framesBox{box-shadow:0 1px 3px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}'+
+    'html[data-theme="dark"] .cat,html[data-theme="dark"] .step,html[data-theme="dark"] .job,html[data-theme="dark"] .pair,html[data-theme="dark"] details{box-shadow:0 2px 10px rgba(0,0,0,.35)}'+
+    'a.catTool,.pair{transition:transform .15s,box-shadow .15s,border-color .15s}'+
+    'details{transition:border-color .15s}details:hover{border-color:rgba(37,99,235,.45)}summary{padding:2px 0}summary::marker{color:var(--blue,#2563eb)}'+
+    /* ドロップゾーン */
+    '.drop,.framesDrop{transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}'+
+    '.drop:hover,.framesDrop:hover{border-color:var(--blue,#2563eb);box-shadow:0 10px 30px rgba(37,99,235,.12)}'+
+    '.drop:focus-visible,.framesDrop:focus-visible{outline:3px solid rgba(37,99,235,.55);outline-offset:3px}'+
+    /* 入力欄フォーカス統一 */
+    'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,select:focus,textarea:focus{outline:none;border-color:var(--blue,#2563eb)!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)}'+
+    /* 状態表示（処理中/完了/エラー）をピル型に統一 */
+    '.st{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}'+
+    '.st.done{color:var(--ok,#16a34a)}.st.error{color:var(--err,#dc2626)}'+
+    '.st.working{color:var(--blue,#2563eb)}'+
+    '.st.working::before{content:"";width:13px;height:13px;flex:none;border-radius:50%;border:2px solid rgba(37,99,235,.25);border-top-color:var(--blue,#2563eb);animation:cpSpin .7s linear infinite}'+
+    '@keyframes cpSpin{to{transform:rotate(360deg)}}'+
+    '.bar i,.framesBar i{background:linear-gradient(90deg,var(--blue,#2563eb),#60a5fa)}'+
+    '.toast{box-shadow:0 14px 36px rgba(15,23,42,.3);text-align:center}'+
+    /* 人気変換カードの縦割れ防止 */
+    '.pair{min-width:0}.pair .fmt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}'+
+    /* タップ領域 */
+    '.iconbtn{min-width:38px;min-height:38px;display:inline-grid;place-items:center}'+
+    '.nav nav a{padding:6px 2px}.footCol a{padding:2px 0}'+
+    /* スキップリンク */
+    '.cpSkip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--blue,#2563eb);color:#fff;padding:10px 18px;border-radius:0 0 12px 0;font-weight:700}'+
+    '.cpSkip:focus{left:0}'+
+    /* スマホ: 入力欄16pxでiOS自動ズーム防止、余白微調整 */
+    '@media(max-width:640px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}section{padding-top:40px}.hero{padding-top:40px}.pair{padding:11px 8px;font-size:13.5px;gap:5px}.pair .fmt{padding:3px 6px;font-size:12px}}'+
+    /* 動きを減らす設定を尊重 */
+    '@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}';
+  document.head.appendChild(polish);
+
+  /* ===== アクセシビリティ・軽量化の補完 ===== */
+  function polishDom(){
+    // スキップリンク（本文へ）
+    var main=document.querySelector('main')||document.querySelector('.wrap')||document.querySelector('section');
+    if(main&&!document.querySelector('.cpSkip')){
+      if(!main.id)main.id='cpMain';
+      var skip=document.createElement('a');
+      skip.className='cpSkip';skip.href='#'+main.id;skip.textContent='本文へスキップ';
+      document.body.insertBefore(skip,document.body.firstChild);
+    }
+    // 画像: ヘッダー以外は遅延読み込み＋非同期デコード
+    document.querySelectorAll('img').forEach(function(img){
+      if(!img.closest('header')){if(!img.loading||img.loading==='auto')img.loading='lazy';}
+      img.decoding='async';
+    });
+    // アイコンのみボタン/リンクにaria-label補完
+    document.querySelectorAll('button,a').forEach(function(el){
+      if(!el.textContent.trim()&&!el.getAttribute('aria-label')&&el.title)el.setAttribute('aria-label',el.title);
+    });
+    // 検索・入力欄にaria-label補完（placeholder流用）
+    document.querySelectorAll('input,textarea,select').forEach(function(el){
+      if(!el.getAttribute('aria-label')&&el.placeholder&&!el.closest('label')&&!(el.id&&document.querySelector('label[for="'+el.id+'"]')))el.setAttribute('aria-label',el.placeholder);
+    });
+    // ドロップゾーンをキーボード操作可能に
+    document.querySelectorAll('.drop,.framesDrop').forEach(function(el){
+      if(el.tagName==='BUTTON'||el.getAttribute('role'))return;
+      el.setAttribute('role','button');el.tabIndex=0;
+      if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','ファイルを選択、またはここにドロップ');
+      el.addEventListener('keydown',function(e){
+        if(e.target!==el)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}
+      });
+    });
+    // 状態表示をスクリーンリーダーへ通知
+    document.querySelectorAll('.toast,.framesStatus').forEach(function(el){
+      el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+    });
+    // 外部リンクの安全属性
+    document.querySelectorAll('a[target="_blank"]').forEach(function(a){
+      if(!/noopener/.test(a.rel||''))a.rel=((a.rel||'')+' noopener').trim();
+    });
+  }
+
   /* ===== ダークモード ===== */
   var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -198,6 +289,7 @@
   }
 
   function init(){
+    polishDom();
     initThemeToggle();
     recordCurrentPage();
     renderRecent();
