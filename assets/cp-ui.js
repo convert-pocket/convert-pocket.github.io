@@ -46,7 +46,7 @@
     '.btn.ghost{box-shadow:none}.btn.ghost:hover:not(:disabled){background:rgba(37,99,235,.07)}'+
     'button{transition:background .15s,border-color .15s,color .15s,transform .1s}button:active:not(:disabled){transform:scale(.98)}'+
     /* カードの影・ホバー統一 */
-    '.cat,.step,.job,.pair,details,.histBox,.qrBox,.framesBox{box-shadow:0 1px 3px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}'+
+    '.cat,.step,.job,.pair,details,.qrBox,.framesBox{box-shadow:0 1px 3px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}'+
     'html[data-theme="dark"] .cat,html[data-theme="dark"] .step,html[data-theme="dark"] .job,html[data-theme="dark"] .pair,html[data-theme="dark"] details{box-shadow:0 2px 10px rgba(0,0,0,.35)}'+
     'a.catTool,.pair{transition:transform .15s,box-shadow .15s,border-color .15s}'+
     'details{transition:border-color .15s}details:hover{border-color:rgba(37,99,235,.45)}summary{padding:2px 0}summary::marker{color:var(--blue,#2563eb)}'+

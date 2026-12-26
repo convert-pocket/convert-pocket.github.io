@@ -87,8 +87,6 @@
     '形式名や機能名で探せます。例: MP3、背景、圧縮、JSON':'Search by format or feature. e.g. MP3, background, compress, JSON',
     '変換・ツールを検索（例: mp3、背景透過、圧縮）':'Search conversions & tools (e.g. mp3, background, compress)',
     '見つかりませんでした。別のキーワードでお試しください。':'No matches. Try another keyword.',
-    '変換履歴':'Conversion history','履歴をクリア':'Clear history',
-    'この端末での変換履歴です（最大50件）。ファイル名を含め、履歴はこの端末の中だけに保存され、送信されません。':'Your conversion history on this device (up to 50 entries). File names are stored only on this device and never sent.',
     '動画・音声・画像・PDFなど、カテゴリごとに変換とツールをまとめました。クリックすると専用ページへ移動します。':'Conversions and tools grouped by category: video, audio, images, PDF and more. Click to open the dedicated page.',
     '上のエリアにドラッグ＆ドロップするか、「ファイルを選択」から選びます。複数まとめてOKです。':'Drag & drop into the area above, or use “Select files”. Multiple files OK.',
     '変換先を選んで変換':'Choose a format and convert',

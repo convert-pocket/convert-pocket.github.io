@@ -200,13 +200,6 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 .sizeGuide{text-align:center;color:var(--sub);font-size:12.5px;margin-top:10px}
 .nameOpt{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--sub)}
 .nameOpt input[type=text]{width:130px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#fff}
-.histBox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 18px;max-height:320px;overflow-y:auto}
-.histRow{display:flex;gap:12px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
-.histRow:last-child{border-bottom:0}
-.histRow time{color:var(--sub);flex:none;font-variant-numeric:tabular-nums}
-.histRow .pairName{font-weight:800;flex:none}
-.histRow .fileName{color:var(--sub);word-break:break-all}
-.histHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .kbdModal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center;z-index:100;padding:20px}
 .kbdModal.show{display:grid}
 .kbdCard{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 28px;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(15,23,42,.3)}
@@ -375,11 +368,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
 
   <div class="adSlot" data-ad-slot="top"></div>
 
-  <section id="history" style="display:none">
-    <div class="histHead"><h2>変換履歴</h2><button class="btn ghost" id="historyClear" type="button" style="padding:8px 18px;font-size:13.5px">履歴をクリア</button></div>
-    <p class="lead">この端末での変換履歴です（最大50件）。ファイル名を含め、履歴はこの端末の中だけに保存され、送信されません。</p>
-    <div class="histBox" id="historyList"></div>
-  </section>
 
   <section id="cats">
     <h2>カテゴリ別ツール一覧</h2>
@@ -764,26 +752,6 @@ const PAIRS=[
   ['画像','拡大','upscale',null],['音声','逆再生','areverse',null],['動画','ループ','vloop',null],['PDF','透かし','pdfwm','pdf'],['画像','モザイク','mosaic',null],['音声','分割','asplit',null],['写真','証明写真','idphoto',null],['写真','顔モザイク','facemosaic',null],['音声・動画','文字起こし','transcribe',null],['画像','QR読み取り','qrreader',null],['PDF','ページ編集','pdfedit','pdf'],['画像','連結','imgjoin',null],['画像','カラーパレット','palette',null],['PDF','ページ番号','pdfpagenum','pdf'],['動画・音声','音量調整','voladj',null],['GIF','速度変更','gifspeed','gif'],['画像','枠・余白','border',null],['画像','自由回転','rotfree',null],['画像','反転','flip',null],['画像','部分カラー','partcolor',null],['音声','速度＋ピッチ','speedpitch',null],['PDF','画像抽出','pdfimages','pdf'],['動画','スクリーンショット','snapshot',null],['テキスト','バーコード','barcode',null],['テキスト','カレンダー','calendar',null],['テキスト','名刺','namecard',null],['画像','油絵・水彩風','oil',null],['画像','グリッチ','glitch',null],['動画','ブーメラン','boomerang',null],['音声','8Dオーディオ風','audio8d',null],['PDF','黒塗り','pdfredact','pdf'],['テキスト','グラフ作成','chart',null],['テキスト','ワードクラウド','wordcloud',null],['テキスト','パスワード強度','pwstrength',null],
 ];
 function loadUsage(){try{return JSON.parse(localStorage.getItem('cp-usage')||'{}')}catch(e){return{}}}
-/* ===== 変換履歴（localStorage 'cp-history'、最大50件。ファイル名は端末内のみ） ===== */
-function loadHistory(){try{const h=JSON.parse(localStorage.getItem('cp-history')||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
-function renderHistory(){
-  const h=loadHistory(),sec=$('#history');
-  if(!sec)return;
-  sec.style.display=h.length?'':'none';
-  $('#historyList').innerHTML=h.map(e=>{
-    const d=new Date(e.t);
-    const ts=isNaN(d)?'':d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    return `<div class="histRow"><time>${escHtml(ts)}</time><span class="pairName">${escHtml(e.pair||'')}</span><span class="fileName">${escHtml(e.name||'')}</span></div>`;
-  }).join('');
-}
-function recordHistory(job){
-  try{
-    const h=loadHistory();
-    h.unshift({t:Date.now(),pair:job.ext.toUpperCase()+' → '+(TARGET_LABEL[job.target]||job.target.toUpperCase()),name:job.file.name});
-    localStorage.setItem('cp-history',JSON.stringify(h.slice(0,50)));
-  }catch(e){}
-  renderHistory();
-}
 /* ===== 結果ファイル名カスタマイズ（接尾辞・連番。設定はlocalStorageに保存） ===== */
 let nameOpt={suffix:'',serial:false};
 try{nameOpt={...nameOpt,...JSON.parse(localStorage.getItem('cp-nameopt')||'{}')}}catch(e){}
@@ -810,7 +778,6 @@ function recordUsage(job){
     const page=pageForPair(job.ext,job.target);
     if(page&&window.cpRecordRecent)cpRecordRecent(page.replace(/\/$/,''),TARGET_LABEL[job.target]||(job.ext.toUpperCase()+' → '+job.target.toUpperCase()));
   }catch(e){}
-  recordHistory(job);
   renderPairs();
 }
 function renderPairs(){
@@ -848,7 +815,8 @@ function pageForPair(from,target){
   if(target==='pdf')return 'image-to-pdf/';
   return null;
 }
-renderPairs();renderHistory();
+try{localStorage.removeItem('cp-history')}catch(e){}
+renderPairs();
 /* ===== カテゴリ別ツール一覧 ===== */
 const TOOL_CATS=[
   ['video','動画',[
@@ -1193,7 +1161,6 @@ $('#nameSuffix').value=nameOpt.suffix||'';
 $('#nameSerial').checked=!!nameOpt.serial;
 $('#nameSuffix').addEventListener('input',e=>{nameOpt.suffix=e.target.value;saveNameOpt()});
 $('#nameSerial').addEventListener('change',e=>{nameOpt.serial=e.target.checked;saveNameOpt();render()});
-$('#historyClear').onclick=()=>{try{localStorage.removeItem('cp-history')}catch(e){}renderHistory();toast('変換履歴をクリアしました')};
 /* ショートカットキー: Ctrl/Cmd+O ファイル選択、Ctrl/Cmd+Enter 変換開始、? 一覧、Esc 閉じる */
 document.addEventListener('keydown',e=>{
   const modal=$('#kbdModal');
