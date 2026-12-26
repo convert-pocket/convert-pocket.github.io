@@ -756,6 +756,76 @@
     "kind": "special"
   },
   {
+    "slug": "video-audio-subtitle",
+    "path": "video-audio-subtitle/index.html",
+    "url": "https://convert-pocket.github.io/video-audio-subtitle/",
+    "title": "動画から音声＋字幕抽出（MP3・SRT ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "pdf-pages-zip",
+    "path": "pdf-pages-zip/index.html",
+    "url": "https://convert-pocket.github.io/pdf-pages-zip/",
+    "title": "PDF全ページ画像化ZIP（PNG・JPG一括）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-color-picker",
+    "path": "image-color-picker/index.html",
+    "url": "https://convert-pocket.github.io/image-color-picker/",
+    "title": "画像カラースポイト（クリックで色抽出・HEX一覧）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-bpm",
+    "path": "audio-bpm/index.html",
+    "url": "https://convert-pocket.github.io/audio-bpm/",
+    "title": "音声テンポ検出（BPM測定）",
+    "kind": "special"
+  },
+  {
+    "slug": "video-thumbnails",
+    "path": "video-thumbnails/index.html",
+    "url": "https://convert-pocket.github.io/video-thumbnails/",
+    "title": "動画サムネイル一括作成（複数時刻・ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-exif-viewer",
+    "path": "image-exif-viewer/index.html",
+    "url": "https://convert-pocket.github.io/image-exif-viewer/",
+    "title": "画像メタデータ表示（EXIFビューア）",
+    "kind": "special"
+  },
+  {
+    "slug": "text-to-speech",
+    "path": "text-to-speech/index.html",
+    "url": "https://convert-pocket.github.io/text-to-speech/",
+    "title": "テキスト読み上げ（音声合成・速度調整）",
+    "kind": "special"
+  },
+  {
+    "slug": "qr-batch",
+    "path": "qr-batch/index.html",
+    "url": "https://convert-pocket.github.io/qr-batch/",
+    "title": "QRコード一括作成（CSV・複数行からZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-rename-zip",
+    "path": "image-rename-zip/index.html",
+    "url": "https://convert-pocket.github.io/image-rename-zip/",
+    "title": "画像一括リネームZIP（連番・パターン指定）",
+    "kind": "special"
+  },
+  {
+    "slug": "markdown-editor",
+    "path": "markdown-editor/index.html",
+    "url": "https://convert-pocket.github.io/markdown-editor/",
+    "title": "Markdownエディタ（プレビュー・HTML変換）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

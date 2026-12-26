@@ -342,6 +342,36 @@ const PAGES=[
   {slug:'favicon-maker',kind:'special',tool:'favicon',cat:'tool',title:'ファビコン生成（ico・PNG一式ZIP）',h1:'ファビコン生成ツール',
    desc:'ロゴ画像1枚からfavicon.ico（16/32/48px入り）・PNG各サイズ・apple-touch-icon・site.webmanifestを一括生成してZIPダウンロード。HTMLタグも出力。アップロード不要、無料・登録不要。',
    lead:'ロゴやアイコンの画像を選ぶと、Webサイトに必要なファビコン一式（ico・PNG各サイズ・apple-touch-icon・manifest）をZIPにまとめて生成します。画像はサーバーに送られません。'},
+  {slug:'video-audio-subtitle',kind:'special',tool:'extra10',cat:'video',title:'動画から音声＋字幕抽出（MP3・SRT ZIP）',h1:'動画から音声＋字幕抽出ツール',
+   desc:'動画から音声をMP3で抽出し、字幕トラックがあればSRTも取り出してZIPにまとめます。アップロード不要、ブラウザ内処理、無料・登録不要。',
+   lead:'動画を選ぶだけで音声（MP3）と字幕（SRT、ある場合）をまとめて抽出できます。処理はブラウザの中で行われ、動画が送信されることはありません。'},
+  {slug:'pdf-pages-zip',kind:'special',tool:'extra10',cat:'pdf',title:'PDF全ページ画像化ZIP（PNG・JPG一括）',h1:'PDFページ画像一括ZIPツール',
+   desc:'PDFの全ページを連番PNG/JPG画像にしてZIPで一括ダウンロード。解像度も選べます。アップロード不要、無料・登録不要。',
+   lead:'PDFを選ぶと全ページを連番画像に変換してZIPにまとめます。資料の画像化や共有に便利です。'},
+  {slug:'image-color-picker',kind:'special',tool:'extra10',cat:'image',title:'画像カラースポイト（クリックで色抽出・HEX一覧）',h1:'画像カラースポイトツール',
+   desc:'画像をクリックするたびに色を抽出し、HEX・RGBの一覧を作成。クリックでコピーもできます。アップロード不要、無料・登録不要。',
+   lead:'画像の好きな場所をクリックして、色をどんどん集められます。デザインの色合わせや資料作成にどうぞ。'},
+  {slug:'audio-bpm',kind:'special',tool:'extra10',cat:'audio',title:'音声テンポ検出（BPM測定）',h1:'BPM検出ツール',
+   desc:'曲のファイルからテンポ（BPM）を自動推定。アップロード不要、ブラウザ内解析、無料・登録不要。',
+   lead:'音声・動画ファイルを選ぶと、音の周期からテンポ（BPM）を推定します。DJや動画編集のテンポ合わせに。'},
+  {slug:'video-thumbnails',kind:'special',tool:'extra10',cat:'video',title:'動画サムネイル一括作成（複数時刻・ZIP）',h1:'動画サムネイル一括作成ツール',
+   desc:'動画全体から均等な時刻のサムネイル画像を複数枚まとめて作成しZIPダウンロード。アップロード不要、無料・登録不要。',
+   lead:'動画を選ぶと、全体に均等な時刻のサムネイルを一括で切り出します。内容確認や章分けの素材に便利です。'},
+  {slug:'image-exif-viewer',kind:'special',tool:'extra10',cat:'image',title:'画像メタデータ表示（EXIFビューア）',h1:'EXIF・メタデータ表示ツール',
+   desc:'写真の撮影日時・カメラ・撮影設定・位置情報の有無などを表示。ファイルは変更されません。アップロード不要、無料・登録不要。',
+   lead:'写真を選ぶだけでEXIF情報を一覧表示します。共有前に位置情報が入っていないか確認するのにも使えます。'},
+  {slug:'text-to-speech',kind:'special',tool:'extra10',cat:'tool',title:'テキスト読み上げ（音声合成・速度調整）',h1:'テキスト読み上げツール',
+   desc:'入力した文章やTXTファイルをブラウザの音声合成で読み上げ。声・速度・高さを変更できます。無料・登録不要。',
+   lead:'文章を入力して「読み上げる」を押すだけ。原稿の聞き直しや読み上げ確認に使えます。'},
+  {slug:'qr-batch',kind:'special',tool:'extra10',cat:'tool',title:'QRコード一括作成（CSV・複数行からZIP）',h1:'QRコード一括作成ツール',
+   desc:'複数行のURL・テキストやCSVからQRコードPNGをまとめて作成しZIPダウンロード。最大100件。アップロード不要、無料・登録不要。',
+   lead:'1行に1件入力するだけで、QRコードをまとめて作成できます。商品ラベルや案内カードの量産に。'},
+  {slug:'image-rename-zip',kind:'special',tool:'extra10',cat:'image',title:'画像一括リネームZIP（連番・パターン指定）',h1:'画像一括リネームツール',
+   desc:'複数画像を連番などのパターンで一括リネームしてZIPダウンロード。画像の中身はそのまま。アップロード不要、無料・登録不要。',
+   lead:'写真をまとめて選んで、photo_001 のような連番名に一括変更できます。整理や提出前の名前統一に。'},
+  {slug:'markdown-editor',kind:'special',tool:'extra10',cat:'tool',title:'Markdownエディタ（プレビュー・HTML変換）',h1:'Markdownエディタ',
+   desc:'Markdownを入力しながらリアルタイムプレビューし、HTMLファイルとしてダウンロード。アップロード不要、無料・登録不要。',
+   lead:'Markdownを書くと右側にプレビューが表示されます。完成したらHTMLとして保存できます。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -726,7 +756,7 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 /* 推定出力サイズ（個別ページ共通・自動配線） */
 (function(){
-  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide'];
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor'];
   const slug=(location.pathname.replace(/\\/+$/,'').split('/').pop()||'');
   if(EST_SKIP.includes(slug))return;
   const EST_TARGETS=${JSON.stringify(Object.fromEntries(PAGES.map(p=>[p.slug,p.target||p.tool])))};
@@ -1092,6 +1122,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
 }
 
 function specialBody(p){
+  if(p.tool==='extra10')return '<div id="extraTool" data-slug="'+p.slug+'"></div>';
   const nb=specialBodyNew(p);if(nb)return nb;
   if(p.tool==='compressor')return `
   <div class="toolBox">
@@ -2975,6 +3006,7 @@ convert-pocket.github.io</textarea>
   return null;
 }
 function specialScript(p){
+  if(p.tool==='extra10')return '<script src="../assets/tools-extra.js"><\/script>';
   if(p.tool==='pair')return pairScript(p);
   if(p.tool==='compare')return `
 <script type="module">
