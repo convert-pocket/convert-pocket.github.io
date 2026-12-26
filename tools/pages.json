@@ -1195,5 +1195,40 @@
     "url": "https://convert-pocket.github.io/guide/video-compress-guide/",
     "title": "動画を圧縮して容量を小さくする方法【MP4を軽量化】",
     "kind": "guide"
+  },
+  {
+    "slug": "guide/png-jpg-webp-guide",
+    "path": "guide/png-jpg-webp-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/png-jpg-webp-guide/",
+    "title": "PNG・JPG・WebPの違いと変換方法【どれを選ぶ？】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/pdf-merge-guide",
+    "path": "guide/pdf-merge-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/pdf-merge-guide/",
+    "title": "PDFを結合して1つにまとめる方法【順番の並べ替えも】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/mp4-to-gif-guide",
+    "path": "guide/mp4-to-gif-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/mp4-to-gif-guide/",
+    "title": "MP4をGIFアニメーションに変換する方法【SNS・資料用】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/transcribe-guide",
+    "path": "guide/transcribe-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/transcribe-guide/",
+    "title": "音声・動画を文字起こしする方法【会議・講義のテキスト化】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/image-to-pdf-guide",
+    "path": "guide/image-to-pdf-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/image-to-pdf-guide/",
+    "title": "画像をPDFに変換する方法【写真・スキャンをまとめる】",
+    "kind": "guide"
   }
 ]
