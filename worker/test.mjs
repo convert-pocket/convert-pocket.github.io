@@ -1,0 +1,144 @@
+/* Worker単体テスト: node worker/test.mjs
+   SigV4署名・Firebase IDトークン検証・1時間期限・所有者チェックをモックで実測 */
+import { createHandler, sigV4Headers, makeKey, parseKey, parseListXml } from './src/index.js';
+
+let pass = 0, fail = 0;
+function ok(cond, label) {
+  if (cond) { pass++; console.log('PASS', label); }
+  else { fail++; console.log('FAIL', label); }
+}
+const b64url = buf => Buffer.from(buf).toString('base64url');
+
+/* --- 鍵ペアとIDトークン --- */
+const kp = await crypto.subtle.generateKey(
+  { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+  true, ['sign', 'verify']);
+const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+pubJwk.kid = 'test-kid'; pubJwk.alg = 'RS256'; pubJwk.use = 'sig';
+
+let NOW = Date.UTC(2026, 11, 26, 7, 0, 0);
+async function makeToken(uid, expOffsetSec = 3600) {
+  const header = b64url(JSON.stringify({ alg: 'RS256', kid: 'test-kid', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify({
+    iss: 'https://securetoken.google.com/possible-bolt-517211-v7',
+    aud: 'possible-bolt-517211-v7',
+    sub: uid, email: uid + '@example.com',
+    iat: Math.floor(NOW / 1000), exp: Math.floor(NOW / 1000) + expOffsetSec,
+  }));
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', kp.privateKey,
+    new TextEncoder().encode(header + '.' + payload));
+  return header + '.' + payload + '.' + b64url(sig);
+}
+
+/* --- S3 / JWKS モック --- */
+const store = new Map(); // key -> {body, type}
+let lastAuth = '';
+async function mockFetch(url, opts = {}) {
+  url = String(url);
+  if (url.includes('service_accounts/v1/jwk')) {
+    return new Response(JSON.stringify({ keys: [pubJwk] }), { status: 200 });
+  }
+  if (url.startsWith('https://s3.filebase.io/')) {
+    lastAuth = (opts.headers && opts.headers.Authorization) || '';
+    const u = new URL(url);
+    const path = decodeURIComponent(u.pathname).replace(/^\/convert-pocket\/?/, '');
+    const method = opts.method || 'GET';
+    if (method === 'PUT') {
+      store.set(path, { body: new Uint8Array(opts.body), type: opts.headers['content-type'] });
+      return new Response(null, { status: 200 });
+    }
+    if (method === 'DELETE') { store.delete(path); return new Response(null, { status: 204 }); }
+    if (method === 'GET' && u.searchParams.get('list-type') === '2') {
+      const prefix = u.searchParams.get('prefix') || '';
+      const items = [...store.entries()].filter(([k]) => k.startsWith(prefix))
+        .map(([k, v]) => `<Contents><Key>${k}</Key><Size>${v.body.length}</Size></Contents>`).join('');
+      return new Response(`<?xml version="1.0"?><ListBucketResult>${items}</ListBucketResult>`, { status: 200 });
+    }
+    if (method === 'GET') {
+      const hit = store.get(path);
+      if (!hit) return new Response('NoSuchKey', { status: 404 });
+      return new Response(hit.body, { status: 200, headers: { 'Content-Type': hit.type } });
+    }
+  }
+  return new Response('unexpected ' + url, { status: 500 });
+}
+
+const env = { FILEBASE_ACCESS_KEY: 'AKTEST', FILEBASE_SECRET_KEY: 'secret-test' };
+const handle = createHandler({ fetch: mockFetch, now: () => NOW });
+const ORIGIN = { Origin: 'https://convert-pocket.github.io' };
+async function call(method, path, { uid, body, headers } = {}) {
+  const h = { ...ORIGIN, ...(headers || {}) };
+  if (uid) h.Authorization = 'Bearer ' + await makeToken(uid);
+  return handle(new Request('https://worker.example' + path, { method, headers: h, body }), env);
+}
+
+/* --- SigV4 / キー単体 --- */
+const hdrs = await sigV4Headers({
+  method: 'PUT', path: '/convert-pocket/u/x/1-a-f.txt', query: '',
+  payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  accessKey: 'AKTEST', secretKey: 'secret-test', now: NOW, extraHeaders: { 'content-type': 'text/plain' },
+});
+ok(/^AWS4-HMAC-SHA256 Credential=AKTEST\/20261226\/us-east-1\/s3\/aws4_request, SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date, Signature=[0-9a-f]{64}$/.test(hdrs.Authorization), 'SigV4 Authorization形式');
+const key = makeKey('uid1', 'テスト ファイル.png', NOW, 'abc123');
+const meta = parseKey(key);
+ok(meta.uid === 'uid1' && meta.name === 'テスト ファイル.png' && meta.expiresAt === NOW + 3600000, 'キー生成/解析（期限+1時間・日本語名）');
+ok(parseListXml('<ListBucketResult><Contents><Key>a&amp;b</Key><Size>12</Size></Contents></ListBucketResult>')[0].key === 'a&b', '一覧XML解析');
+
+/* --- 認証なし / 期限切れトークン --- */
+let res = await call('GET', '/list');
+ok(res.status === 401, '未ログインは401');
+res = await handle(new Request('https://worker.example/list', {
+  headers: { ...ORIGIN, Authorization: 'Bearer ' + await makeToken('uid1', -10) },
+}), env);
+ok(res.status === 401, '期限切れIDトークンは401');
+
+/* --- アップロード（Googleログインのみ・ロボット認証なし） --- */
+res = await call('POST', '/upload', { uid: 'uid1', body: new Uint8Array([1, 2, 3]),
+  headers: { 'Content-Type': 'image/png', 'X-File-Name': 'out.png' } });
+const up = await res.json();
+ok(res.status === 200 && up.name === 'out.png' && up.size === 3 && up.expiresAt === NOW + 3600000, 'アップロード成功');
+ok(lastAuth.startsWith('AWS4-HMAC-SHA256 Credential=AKTEST/'), 'FilebaseへSigV4署名付きPUT');
+ok(store.size === 1, 'S3モックに1件保存');
+
+/* --- 一覧・ダウンロード・所有者チェック --- */
+res = await call('GET', '/list', { uid: 'uid1' });
+let list = await res.json();
+ok(list.files.length === 1 && list.files[0].name === 'out.png', '一覧に表示');
+res = await call('GET', '/list', { uid: 'uid2' });
+ok((await res.json()).files.length === 0, '他人の一覧には出ない');
+res = await call('GET', '/download?id=' + encodeURIComponent(up.id), { uid: 'uid2' });
+ok(res.status === 404, '他人のダウンロードは404');
+res = await call('GET', '/download?id=' + encodeURIComponent(up.id), { uid: 'uid1' });
+const dl = new Uint8Array(await res.arrayBuffer());
+ok(res.status === 200 && dl.length === 3 && dl[0] === 1, '本人はダウンロード可');
+
+/* --- 25MB上限 --- */
+res = await call('POST', '/upload', { uid: 'uid1', body: new Uint8Array(25 * 1024 * 1024 + 1),
+  headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': 'big.bin' } });
+ok(res.status === 413, '25MB超は413');
+
+/* --- 1時間経過で期限切れ削除 --- */
+NOW += 61 * 60 * 1000;
+res = await call('GET', '/download?id=' + encodeURIComponent(up.id), { uid: 'uid1' });
+ok(res.status === 410 && store.size === 0, '1時間後は410＋削除');
+res = await call('GET', '/list', { uid: 'uid1' });
+ok((await res.json()).files.length === 0, '期限切れは一覧から消える');
+
+/* --- 削除 / 全削除 --- */
+res = await call('POST', '/upload', { uid: 'uid1', body: new Uint8Array([9]),
+  headers: { 'Content-Type': 'text/plain', 'X-File-Name': encodeURIComponent('テスト.txt') } });
+const up2 = await res.json();
+res = await call('DELETE', '/file?id=' + encodeURIComponent(up2.id), { uid: 'uid1' });
+ok(up2.name === 'テスト.txt', '日本語ファイル名（URLエンコード）復元');
+ok(res.status === 200 && store.size === 0, '個別削除');
+await call('POST', '/upload', { uid: 'uid1', body: new Uint8Array([9]),
+  headers: { 'Content-Type': 'text/plain', 'X-File-Name': 'b.txt' } });
+res = await call('DELETE', '/all', { uid: 'uid1' });
+ok(res.status === 200 && store.size === 0, '全削除');
+
+/* --- CORS --- */
+res = await handle(new Request('https://worker.example/list', { method: 'OPTIONS', headers: ORIGIN }), env);
+ok(res.status === 204 && res.headers.get('Access-Control-Allow-Origin') === 'https://convert-pocket.github.io', 'CORSプリフライト');
+
+console.log(`\n${pass} PASS / ${fail} FAIL`);
+process.exit(fail ? 1 : 0);

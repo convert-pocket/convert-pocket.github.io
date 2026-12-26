@@ -1,6 +1,6 @@
 # 変換ポケット「サーバー保存（1時間）」Worker
 # シークレットはここに書かず `wrangler secret put` で登録する:
-#   FILEBASE_ACCESS_KEY / FILEBASE_SECRET_KEY / TURNSTILE_SECRET
+#   FILEBASE_ACCESS_KEY / FILEBASE_SECRET_KEY
 name = "convert-pocket-server-save"
 main = "src/index.js"
 compatibility_date = "2026-12-01"

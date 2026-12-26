@@ -7,7 +7,7 @@ Filebase（S3互換、バケット `convert-pocket`）に1時間だけ保存す�
 ## 前提
 
 - Filebase アカウント有効化済み、バケット `convert-pocket` 作成済み、アクセスキー取得済み
-- Cloudflare アカウント（Turnstile と同じアカウントでよい。Workers 無料枠はカード不要）
+- Cloudflare アカウント（Workers 無料枠はカード不要）
 - Firebase プロジェクト `possible-bolt-517211-v7` で Google ログイン有効化済み
   - Firebase コンソール → Authentication → 設定 → 承認済みドメインに
     `convert-pocket.github.io` を追加すること（未追加だとログインが弾かれる）
@@ -19,7 +19,6 @@ cd worker
 npx wrangler login
 npx wrangler secret put FILEBASE_ACCESS_KEY   # Filebase の Access Key
 npx wrangler secret put FILEBASE_SECRET_KEY   # Filebase の Secret Key
-npx wrangler secret put TURNSTILE_SECRET      # Turnstile ウィジェットのシークレットキー
 npx wrangler deploy
 ```
 
@@ -37,7 +36,7 @@ Settings → Variables and Secrets に上記3つを Secret として登録する
 
 | メソッド | パス | 説明 |
 |---|---|---|
-| POST | `/upload` | 本文=ファイル。ヘッダ `X-File-Name` / `Content-Type` / `X-Turnstile-Token`（Workerがsiteverifyで検証）。25MBまで |
+| POST | `/upload` | 本文=ファイル。ヘッダ `X-File-Name` / `Content-Type`。25MBまで |
 | GET | `/list` | 自分の保存ファイル一覧（期限切れは削除して除外） |
 | GET | `/download?id=<キー>` | 本人のみ。期限切れは410＋削除 |
 | DELETE | `/file?id=<キー>` | 本人のみ削除 |
@@ -49,5 +48,5 @@ Settings → Variables and Secrets に上記3つを Secret として登録する
 ## テスト
 
 ```sh
-node worker/test.mjs   # SigV4・IDトークン検証・Turnstile・期限・所有者チェック（モック）
+node worker/test.mjs   # SigV4・IDトークン検証・期限・所有者チェック（モック）
 ```

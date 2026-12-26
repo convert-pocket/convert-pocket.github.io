@@ -1,9 +1,9 @@
 /* 変換ポケット「サーバー保存（1時間）」Cloudflare Worker
    - Googleログイン（Firebase Auth）したユーザーの変換ファイルを Filebase (S3互換) に保存
    - 保存から1時間で期限切れ（キーに期限時刻を含め、取得/一覧時に期限チェック＋削除）
-   - シークレットは Worker 環境変数のみ: FILEBASE_ACCESS_KEY / FILEBASE_SECRET_KEY / TURNSTILE_SECRET
+   - シークレットは Worker 環境変数のみ: FILEBASE_ACCESS_KEY / FILEBASE_SECRET_KEY
      （コードにもサイト側にもキー類を置かない）
-   - アップロード前には Turnstile トークンをサーバー側で検証する（siteverify） */
+   - Googleログイン（Firebase IDトークン検証）必須のため、ロボット認証は行わない */
 
 const FIREBASE_PROJECT_ID = 'possible-bolt-517211-v7';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -52,7 +52,7 @@ function corsHeaders(request) {
   return {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Turnstile-Token, X-File-Name',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-File-Name',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -109,20 +109,6 @@ export async function verifyIdToken(token, fetchFn, now) {
   if (!payload.exp || payload.exp <= nowSec) throw new Error('expired-token');
   if (!payload.sub) throw new Error('no-sub');
   return { uid: payload.sub, email: payload.email || '', name: payload.name || '' };
-}
-
-/* ---------- Turnstile サーバー検証 ---------- */
-export async function verifyTurnstile(secret, token, ip, fetchFn) {
-  if (!secret) return true; // 未設定時は検証を省略（デプロイ時に必ず設定すること）
-  if (!token) return false;
-  const body = new URLSearchParams({ secret, response: token });
-  if (ip) body.set('remoteip', ip);
-  const res = await fetchFn('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST', body,
-  });
-  if (!res.ok) return false;
-  const data = await res.json().catch(() => ({}));
-  return data.success === true;
 }
 
 /* ---------- Filebase S3 SigV4 ---------- */
@@ -225,11 +211,6 @@ export function createHandler(deps = {}) {
       }
 
       if (url.pathname === '/upload' && request.method === 'POST') {
-        const tsToken = request.headers.get('X-Turnstile-Token') || '';
-        const ip = request.headers.get('CF-Connecting-IP') || '';
-        if (!(await verifyTurnstile(env.TURNSTILE_SECRET, tsToken, ip, fetchFn))) {
-          return jsonResponse(403, { error: 'ロボット認証に失敗しました' }, cors);
-        }
         const body = new Uint8Array(await request.arrayBuffer());
         if (!body.length) return jsonResponse(400, { error: 'ファイルが空です' }, cors);
         if (body.length > MAX_FILE_BYTES) {
@@ -240,7 +221,9 @@ export function createHandler(deps = {}) {
         if (existing.length >= MAX_FILES || total + body.length > MAX_TOTAL_BYTES) {
           return jsonResponse(409, { error: '保存上限（20件・合計100MB）に達しています。不要なファイルを削除してください' }, cors);
         }
-        const name = sanitizeName(request.headers.get('X-File-Name') || 'converted');
+        let rawName = request.headers.get('X-File-Name') || 'converted';
+        try { rawName = decodeURIComponent(rawName); } catch {}
+        const name = sanitizeName(rawName);
         const type = request.headers.get('Content-Type') || 'application/octet-stream';
         const key = makeKey(user.uid, name, now, randomId());
         const res = await s3(env, fetchFn, now, 'PUT', key, { body, contentType: type });
