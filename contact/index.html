@@ -44,20 +44,8 @@ h1{font-size:28px;margin-bottom:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 4px 24px rgba(15,23,42,.06)}
 .card h2{font-size:17px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .card h2 svg{width:20px;height:20px;stroke:var(--blue);flex:none}
-.checkRow{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;user-select:none}
-.checkRow input{width:22px;height:22px;accent-color:var(--blue);cursor:pointer;flex:none}
-.checkRow.done{border-color:var(--ok);background:rgba(22,163,74,.06)}
-.qRow{margin-top:18px}
-.qRow label{display:block;font-weight:600;margin-bottom:8px}
-.qFlex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.qText{font-size:20px;font-weight:800;letter-spacing:.02em}
-#answer{width:110px;padding:10px 12px;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-#answer:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
-#answer.wrong{border-color:var(--err)}
-#answer.right{border-color:var(--ok)}
-.refreshBtn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
-.refreshBtn svg{width:16px;height:16px;stroke:currentColor}
-.refreshBtn:hover{border-color:var(--blue);color:var(--blue)}
+.tsWrap{min-height:65px;display:flex;align-items:center}
+.tsWrap .cf-turnstile{max-width:100%}
 .msg{min-height:1.7em;margin-top:10px;font-size:14px}
 .msg.err{color:var(--err)}
 .msg.ok{color:var(--ok);font-weight:700}
@@ -93,32 +81,19 @@ html[data-theme="dark"] footer{background:#020617}
 </header>
 <main>
   <h1>お問い合わせ</h1>
-  <p class="lead">不具合の報告や機能のリクエストは、お問い合わせフォームからどうぞ。迷惑投稿防止のため、簡単な確認にご協力ください。</p>
+  <p class="lead">不具合の報告や機能のリクエストは、お問い合わせフォームからどうぞ。迷惑投稿防止のため、ロボットでないことの確認にご協力ください。</p>
   <div class="card">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>ロボットでないことの確認</h2>
-    <label class="checkRow" id="checkRow">
-      <input type="checkbox" id="notRobot">
-      <span>私はロボットではありません</span>
-    </label>
-    <div class="qRow">
-      <label for="answer">次の計算の答えを入力してください</label>
-      <div class="qFlex">
-        <span class="qText" id="question" aria-live="polite"></span>
-        <span class="qText">=</span>
-        <input type="text" id="answer" inputmode="numeric" autocomplete="off" aria-label="計算の答え">
-        <button type="button" class="refreshBtn" id="refreshQ" aria-label="別の問題にする">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          別の問題
-        </button>
-      </div>
-      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="tsWrap">
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAHCJtxAaGYZoloI-" data-theme="auto" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-timeout-callback="onTurnstileError"></div>
     </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <input type="text" class="hp" id="hpField" tabindex="-1" autocomplete="off" aria-hidden="true">
     <a class="goBtn disabled" id="goBtn" href="#" aria-disabled="true">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 7-10 6L2 7"/></svg>
       お問い合わせフォームを開く
     </a>
-    <p class="note">この確認はブラウザの中だけで行われ、答えがサーバーに送信されることはありません。フォームはGoogleフォームで開きます。</p>
+    <p class="note">認証にはCloudflare Turnstileを使用しています。確認が完了すると、下のボタンからGoogleフォームを開けます。</p>
   </div>
 </main>
 <footer>
@@ -132,85 +107,55 @@ html[data-theme="dark"] footer{background:#020617}
 </footer>
 <script>
 (function(){
-  var check=document.getElementById('notRobot');
-  var checkRow=document.getElementById('checkRow');
-  var qEl=document.getElementById('question');
-  var ansEl=document.getElementById('answer');
   var msg=document.getElementById('msg');
   var go=document.getElementById('goBtn');
   var hp=document.getElementById('hpField');
-  var expected=null;
+  var token='';
   var passed=false;
-
-  function newQuestion(){
-    var ops=['+','-','×'];
-    var op=ops[Math.floor(Math.random()*ops.length)];
-    var a,b;
-    if(op==='×'){ a=2+Math.floor(Math.random()*8); b=2+Math.floor(Math.random()*8); expected=a*b; }
-    else if(op==='-'){ a=5+Math.floor(Math.random()*20); b=1+Math.floor(Math.random()*a); expected=a-b; }
-    else { a=3+Math.floor(Math.random()*27); b=3+Math.floor(Math.random()*27); expected=a+b; }
-    qEl.textContent=a+' '+op+' '+b;
-    ansEl.value='';
-    ansEl.className='';
-    update(false);
-  }
+  var gaSent=false;
 
   function formUrl(){
     var p=['https://docs.google.com/forms/d/e/','1FAIpQLScDDalkvH1FcDZu2DPi-yfGaNbGIiXeo7kZzIWjIIwwQTMnCg','/viewform'];
     return p.join('');
   }
-
-  function update(showError){
-    var raw=ansEl.value.trim();
-    var num=raw==='' ? NaN : Number(raw);
-    var answerOk=(num===expected);
-    if(raw!=='' && !isNaN(num)){
-      ansEl.className=answerOk ? 'right' : 'wrong';
-    } else {
-      ansEl.className='';
-    }
-    checkRow.classList.toggle('done',check.checked);
-    passed=check.checked && answerOk && hp.value==='';
+  function setState(ok,text,cls){
+    passed=!!ok && hp.value==='';
     if(passed){
-      go.href=formUrl();
-      go.target='_blank';
-      go.rel='noopener';
-      go.classList.remove('disabled');
-      go.removeAttribute('aria-disabled');
-      msg.textContent='確認できました。下のボタンからフォームを開けます。';
-      msg.className='msg ok';
-      try{ if(window.gtag) gtag('event','contact_gate_pass'); }catch(e){}
+      go.href=formUrl(); go.target='_blank'; go.rel='noopener';
+      go.classList.remove('disabled'); go.removeAttribute('aria-disabled');
+      if(!gaSent){ gaSent=true; try{ if(window.gtag) gtag('event','contact_gate_pass'); }catch(e){} }
     } else {
-      go.href='#';
-      go.removeAttribute('target');
-      go.classList.add('disabled');
-      go.setAttribute('aria-disabled','true');
-      if(showError && raw!=='' && !answerOk){
-        msg.textContent='答えが違います。もう一度計算してみてください。';
-        msg.className='msg err';
-      } else if(!check.checked && answerOk){
-        msg.textContent='「私はロボットではありません」にチェックを入れてください。';
-        msg.className='msg err';
-      } else {
-        msg.textContent='';
-        msg.className='msg';
-      }
+      go.href='#'; go.removeAttribute('target');
+      go.classList.add('disabled'); go.setAttribute('aria-disabled','true');
     }
+    msg.textContent=text||'';
+    msg.className='msg'+(cls?' '+cls:'');
   }
-
-  check.addEventListener('change',function(){ update(false); });
-  ansEl.addEventListener('input',function(){ update(true); });
-  document.getElementById('refreshQ').addEventListener('click',function(){
-    newQuestion();
-    ansEl.focus();
-  });
+  window.onTurnstileSuccess=function(t){
+    token=t||'';
+    if(token){ setState(true,'確認できました。下のボタンからフォームを開けます。','ok'); }
+    else { setState(false,'認証を確認できませんでした。もう一度お試しください。','err'); }
+  };
+  window.onTurnstileExpired=function(){
+    token=''; gaSent=false;
+    setState(false,'認証の有効期限が切れました。もう一度確認してください。','err');
+  };
+  window.onTurnstileError=function(){
+    token=''; gaSent=false;
+    setState(false,'認証でエラーが発生しました。通信環境を確認して、ページを再読み込みしてください。','err');
+  };
   go.addEventListener('click',function(e){
-    if(!passed){ e.preventDefault(); update(true); }
+    if(!passed || !token){ e.preventDefault(); }
   });
-
-  newQuestion();
+  // Turnstileスクリプトが読み込めない場合の案内
+  setTimeout(function(){
+    if(!window.turnstile && !token){
+      setState(false,'認証を読み込めませんでした。通信環境や広告ブロッカーの設定を確認して、ページを再読み込みしてください。','err');
+    }
+  },12000);
 })();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="../assets/cp-ui.js"></script>
 <script src="../assets/i18n.js"></script>
 </body>
