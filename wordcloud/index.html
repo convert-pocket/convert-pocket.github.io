@@ -344,7 +344,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
   <section>
     <h2>よくある質問</h2>
     <p class="lead"></p>
-    <details><summary>日本語の文章でも使えますか？</summary><p>はい。漢字・カタカナ・英単語のまとまりを言葉として数えます。ひらがなの助詞などは除外されるため、名詞中心のクラウドになります。</p></details>
+    <details><summary>日本語の文章でも使えますか？</summary><p>はい。漢字・カタカナ・ひらがな・英単語のまとまりを言葉として数えます。助詞や「です・ます」などの語尾は除外されるため、名詞・形容詞中心のクラウドになります。</p></details>
     <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラムで行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
   </section>
@@ -409,6 +409,11 @@ function appendDriveBtn(row,r){if(!window.CPCloudSave||!CPCloudSave.makeCloudMen
 function setProgress(p){const b=$('#bar');if(b){b.style.display='block';$('#barFill').style.width=Math.round(Math.min(1,p)*100)+'%'}}
 function hideProgress(){const b=$('#bar');if(b){b.style.display='none';$('#barFill').style.width='0'}}
 function setStatus(m){const s=$('#status');if(s)s.textContent=m}
+/* 変換失敗の理由をステータスに残す（トーストは消えてしまうため、完了表示にも理由を付ける） */
+let cpErrs=[];
+function cpResetErrs(){cpErrs=[]}
+function cpRecordErr(e,fallback){const m=(e&&e.message)||fallback||'変換に失敗しました';cpErrs.push(m);setStatus('エラー: '+m);toast(m);return m}
+function cpDoneStatus(m){setStatus(m+(cpErrs.length?' 失敗 '+cpErrs.length+' 件の理由: '+[...new Set(cpErrs)].join(' / '):''))}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました')}catch(e){toast('コピーに失敗しました')}}
 function wireDrop(dropEl,inputEl,onFiles){
   dropEl.onclick=e=>{if(e.target.tagName!=='INPUT')inputEl.click()};
@@ -423,10 +428,10 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 /* 推定出力サイズ（個別ページ共通・自動配線） */
 (function(){
-  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide'];
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor'];
   const slug=(location.pathname.replace(/\/+$/,'').split('/').pop()||'');
   if(EST_SKIP.includes(slug))return;
-  const EST_TARGETS={"video-compressor":"compressor","video-to-frames":"frames","pdf-merge":"merge","qr-code":"qr","background-removal":"bgremove","ocr":"ocr","noise-removal":"denoise","image-compressor":"compress","video-trimmer":"vtrim","audio-trimmer":"atrim","image-blur":"blur","pdf-extract":"pdfextract","video-rotate":"vrotate","audio-merge":"amerge","image-resize":"iresize","image-crop":"icrop","video-speed":"vspeed","pdf-compress":"pdfcompress","images-to-gif":"imggif","pdf-rotate":"pdfrotate","zip-creator":"zipmake","audio-to-video":"audiovideo","image-text":"imgtext","image-filter":"imgfilter","image-watermark":"watermark","image-round":"imground","svg-to-png":"svgtopng","audio-normalize":"normalize","audio-fade":"fade","audio-pitch":"pitch","video-crop":"vcrop","pdf-to-text":"pdftext","gif-compressor":"gifcompress","image-upscale":"upscale","audio-reverse":"areverse","video-loop":"vloop","pdf-watermark":"pdfwm","image-mosaic":"mosaic","audio-split":"asplit","pdf-sign":"pdfsign","image-compare":"compare","exif-remover":"exif","id-photo":"idphoto","face-mosaic":"facemosaic","transcribe":"transcribe","qr-reader":"qrreader","pdf-pages":"pdfpages","image-join":"imgjoin","color-palette":"palette","pdf-pagenum":"pdfpagenum","video-volume":"voladj","gif-speed":"gifspeed","image-border":"border","image-adjust":"imgadjust","image-split":"imgsplit","image-collage":"collage","image-vignette":"vignette","thumbnail-maker":"thumbnail","audio-silence":"silence","audio-waveform":"waveform","video-subtitle":"subtitle","video-reverse":"vreverse","pdf-split":"pdfsplit","pdf-metadata":"pdfmeta","image-rotate-free":"rotfree","image-flip":"flip","image-grayscale-part":"partcolor","image-tone":"tone","video-snapshot":"snapshot","audio-speed-pitch":"speedpitch","audio-channel":"channel","pdf-images":"pdfimages","pdf-blank":"pdfblank","barcode-maker":"barcode","calendar-maker":"calendar","name-card":"namecard","image-sharpen":"sharpen","image-duotone":"duotone","image-pixel":"pixel","image-ascii":"ascii","video-gif-quality":"gifhq","audio-eq":"audioeq","audio-reverb":"reverb","video-fade":"videofade","pdf-booklet":"pdfbooklet","pdf-crop":"pdfcrop","text-tools":"texttools","image-blur-face":"blurrect","image-annotate":"annotate","image-sns-size":"snssize","video-rotate-meta":"vmeta","audio-loop":"aloop","audio-spectrogram":"spectro","pdf-compare":"pdfcompare","pdf-attach":"pdfattach","invoice-maker":"invoice","resume-maker":"resume","lottery":"lottery","timer-tools":"timer","image-oil":"oil","image-glitch":"glitch","video-boomerang":"boomerang","audio-8d":"audio8d","pdf-redact":"pdfredact","chart-maker":"chart","wordcloud":"wordcloud","password-strength":"pwstrength","favicon-maker":"favicon","png-to-jpg":"jpg","jpg-to-png":"png","heic-to-jpg":"jpg","png-to-webp":"webp","jpg-to-webp":"webp","webp-to-png":"png","webp-to-jpg":"jpg","image-to-pdf":"pdf","html-to-pdf":"pdf","pdf-to-png":"png","pdf-to-jpg":"jpg","mp4-to-mp3":"mp3","mp4-to-gif":"gif","mov-to-mp4":"mp4","webm-to-mp4":"mp4","mp4-to-webm":"webm","mov-to-mp3":"mp3","avi-to-mp4":"mp4","gif-to-mp4":"mp4","mp3-to-wav":"wav","wav-to-mp3":"mp3","m4a-to-mp3":"mp3","flac-to-mp3":"mp3","mp3-to-m4a":"m4a"};
+  const EST_TARGETS={"video-compressor":"compressor","video-to-frames":"frames","pdf-merge":"merge","qr-code":"qr","background-removal":"bgremove","ocr":"ocr","noise-removal":"denoise","image-compressor":"compress","video-trimmer":"vtrim","audio-trimmer":"atrim","image-blur":"blur","pdf-extract":"pdfextract","video-rotate":"vrotate","audio-merge":"amerge","image-resize":"iresize","image-crop":"icrop","video-speed":"vspeed","pdf-compress":"pdfcompress","images-to-gif":"imggif","pdf-rotate":"pdfrotate","zip-creator":"zipmake","audio-to-video":"audiovideo","image-text":"imgtext","image-filter":"imgfilter","image-watermark":"watermark","image-round":"imground","svg-to-png":"svgtopng","audio-normalize":"normalize","audio-fade":"fade","audio-pitch":"pitch","video-crop":"vcrop","pdf-to-text":"pdftext","gif-compressor":"gifcompress","image-upscale":"upscale","audio-reverse":"areverse","video-loop":"vloop","pdf-watermark":"pdfwm","image-mosaic":"mosaic","audio-split":"asplit","pdf-sign":"pdfsign","image-compare":"compare","exif-remover":"exif","id-photo":"idphoto","face-mosaic":"facemosaic","transcribe":"transcribe","qr-reader":"qrreader","pdf-pages":"pdfpages","image-join":"imgjoin","color-palette":"palette","pdf-pagenum":"pdfpagenum","video-volume":"voladj","gif-speed":"gifspeed","image-border":"border","image-adjust":"imgadjust","image-split":"imgsplit","image-collage":"collage","image-vignette":"vignette","thumbnail-maker":"thumbnail","audio-silence":"silence","audio-waveform":"waveform","video-subtitle":"subtitle","video-reverse":"vreverse","pdf-split":"pdfsplit","pdf-metadata":"pdfmeta","image-rotate-free":"rotfree","image-flip":"flip","image-grayscale-part":"partcolor","image-tone":"tone","video-snapshot":"snapshot","audio-speed-pitch":"speedpitch","audio-channel":"channel","pdf-images":"pdfimages","pdf-blank":"pdfblank","barcode-maker":"barcode","calendar-maker":"calendar","name-card":"namecard","image-sharpen":"sharpen","image-duotone":"duotone","image-pixel":"pixel","image-ascii":"ascii","video-gif-quality":"gifhq","audio-eq":"audioeq","audio-reverb":"reverb","video-fade":"videofade","pdf-booklet":"pdfbooklet","pdf-crop":"pdfcrop","text-tools":"texttools","image-blur-face":"blurrect","image-annotate":"annotate","image-sns-size":"snssize","video-rotate-meta":"vmeta","audio-loop":"aloop","audio-spectrogram":"spectro","pdf-compare":"pdfcompare","pdf-attach":"pdfattach","invoice-maker":"invoice","resume-maker":"resume","lottery":"lottery","timer-tools":"timer","image-oil":"oil","image-glitch":"glitch","video-boomerang":"boomerang","audio-8d":"audio8d","pdf-redact":"pdfredact","chart-maker":"chart","wordcloud":"wordcloud","password-strength":"pwstrength","favicon-maker":"favicon","video-audio-subtitle":"extra10","pdf-pages-zip":"extra10","image-color-picker":"extra10","audio-bpm":"extra10","video-thumbnails":"extra10","image-exif-viewer":"extra10","text-to-speech":"extra10","qr-batch":"extra10","image-rename-zip":"extra10","markdown-editor":"extra10","png-to-jpg":"jpg","jpg-to-png":"png","heic-to-jpg":"jpg","png-to-webp":"webp","jpg-to-webp":"webp","webp-to-png":"png","webp-to-jpg":"jpg","image-to-pdf":"pdf","html-to-pdf":"pdf","pdf-to-png":"png","pdf-to-jpg":"jpg","mp4-to-mp3":"mp3","mp4-to-gif":"gif","mov-to-mp4":"mp4","webm-to-mp4":"mp4","mp4-to-webm":"webm","mov-to-mp3":"mp3","avi-to-mp4":"mp4","gif-to-mp4":"mp4","mp3-to-wav":"wav","wav-to-mp3":"mp3","m4a-to-mp3":"mp3","flac-to-mp3":"mp3","mp3-to-m4a":"m4a"};
   const OVERRIDE={compressor:'v720',imgcompress:'compress',frames:'thumb',merge:'merge',pdfextract:'pdfpages',audiovideo:'mp4',exif:'noexif',subtitle:'subtitle',snapshot:'thumb',imgjoin:'png',spectrogram:'waveform',blurrect:'mosaic',annotate:'png',snssize:'jpg',vmeta:'vmeta',aloop:'mp3',pdfattach:'pdfmeta',pdfcompare:'pdfmeta'};
   let target=OVERRIDE[slug]||EST_TARGETS[slug];
   if(!target)return;
@@ -522,13 +527,33 @@ const THEMES={
   colorful:['#2563eb','#dc2626','#16a34a','#d97706','#9333ea','#0891b2','#db2777'],
   warm:['#dc2626','#ea580c','#d97706','#b45309','#db2777','#991b1b','#f59e0b'],
 };
-const STOP=new Set(['こと','もの','ため','よう','これ','それ','あれ','ここ','そこ','とき','さん','たち','など','です','ます','する','ある','いる','なる','れる','られる','という','について','として','から','まで','より','ほど','くらい','the','and','for','with','that','this','from','are','was','were','have','has','will','you','your','not','but','all','can','had','her','one','our','out','day','get','use','man','new','now','way','who','did','its','let','put','say','she','too','any']);
+const STOP=new Set(['こと','もの','ため','よう','これ','それ','あれ','ここ','そこ','とき','さん','たち','など','です','ます','する','ある','いる','なる','れる','られる','という','について','として','から','まで','より','ほど','くらい','the','and','for','with','that','this','from','are','was','were','have','has','will','you','your','not','but','all','can','had','her','one','our','out','day','get','use','man','new','now','way','who','did','its','let','put','say','she','too','any','わたし','わたくし','あなた','みんな','みなさん','かれ','かのじょ','それら','これら','あれら','あそこ','どこ','いつ','だれ','なに','なん','どう','なぜ','どれ','どちら','どの','こんな','そんな','あんな','どんな','こう','そう','ああ','どうして','そして','しかし','また','すべて','ところ','ほう','わけ','はず','つもり','あいだ','まえ','あと','うえ']);
 function countWords(text){
   const freq=new Map();
-  const tokens=text.toLowerCase().match(/[a-z][a-z0-9'-]{2,}|[\u4e00-\u9fff]{2,}|[\u30a0-\u30ff\u31f0-\u31ff]{2,}/g)||[];
-  for(const t of tokens){
-    if(STOP.has(t))continue;
+  const add=t=>{
+    t=t.replace(/(です|ます|でした|ました|でしょう|だろう|ください|ございます|している|していた|して|した|する|されている|された|される|ている|ていた|たい|たく|ない|なかった|れる|られる|せる|させる|かった|くない|くて|ながら|たり|たら|なら|ので|のに|けど|けれど|から|まで|より|だけ|しか|ほど|くらい|ぐらい|について|として|たち)+$/,'');
+    if((t.length<2&&!/^[一-鿿々]$/.test(t))||STOP.has(t))return;
     freq.set(t,(freq.get(t)||0)+1);
+  };
+  const tokens=text.toLowerCase().match(/[a-z][a-z0-9'-]{2,}|[ァ-ヶー]{2,}|[一-鿿々]+[ぁ-んー]*|[ぁ-んー]+/g)||[];
+  for(const tok of tokens){
+    if(/^[ぁ-んー]+$/.test(tok)){
+      // ひらがな列は助詞で区切って言葉を拾う（例: ねこはかわいい→ねこ／かわいい、はなはきれい→はな／きれい）
+      let cur='';
+      const flush=()=>{if(cur)add(cur);cur=''};
+      for(let i=0;i<tok.length;i++){
+        const multi=['について','として','から','まで','より','だけ','しか','でも','のに','ので','けど','ながら','こと','もの','ため','よう','とき'].find(q=>tok.startsWith(q,i));
+        if(multi&&cur.length>=2&&i+multi.length<tok.length){flush();i+=multi.length-1;continue}
+        if('はがをにへともでやかねよわ'.includes(tok[i])&&cur.length>=2&&i<tok.length-1){flush();continue}
+        cur+=tok[i];
+      }
+      flush();
+    }else if(/^[一-鿿々]/.test(tok)){
+      // 漢字＋送り仮名。助詞が続く場合は漢字部分だけを言葉にする（例: 学校は→学校、食べました→食べ）
+      const m=tok.match(/^([一-鿿々]+)([ぁ-んー]*)$/);
+      if(m&&m[2]&&'はがをにへともでやかねよわ'.includes(m[2][0]))add(m[1]);
+      else add(tok);
+    }else add(tok);
   }
   return [...freq.entries()].sort((a,b)=>b[1]-a[1]);
 }
