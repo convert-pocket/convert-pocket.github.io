@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="変換ポケット">
+<title>CSVソート・重複行削除（列指定で並べ替え） - 無料・アップロード不要 | 変換ポケット</title>
+<meta name="description" content="CSVを指定した列で昇順・降順に並べ替え、重複行も削除できます。数値・文字列の自動判定。アップロード不要、無料・登録不要。">
+<link rel="canonical" href="https://convert-pocket.github.io/csv-sort/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="変換ポケット">
+<meta property="og:title" content="CSVソート・重複行削除（列指定で並べ替え） - 変換ポケット">
+<meta property="og:description" content="CSVを指定した列で昇順・降順に並べ替え、重複行も削除できます。数値・文字列の自動判定。アップロード不要、無料・登録不要。">
+<meta property="og:url" content="https://convert-pocket.github.io/csv-sort/">
+<meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="変換ポケット - アップロード不要の無料ファイル変換">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<link rel="icon" href="../favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" href="../favicon-192.png?v=3" sizes="192x192">
+<link rel="apple-touch-icon" href="../favicon-192.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット CSVソート・重複行削除（列指定で並べ替え）","url":"https://convert-pocket.github.io/csv-sort/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"CSVを指定した列で昇順・降順に並べ替え、重複行も削除できます。数値・文字列の自動判定。アップロード不要、無料・登録不要。"}</script>
+<style>
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:24px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap;flex:none}
+.logo svg{width:34px;height:34px}
+.nav nav{display:flex;gap:18px;font-size:14px;font-weight:600}
+.nav nav a{color:var(--ink)}
+.nav .sp{flex:1}
+.badge-free{background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+.hero{max-width:1100px;margin:auto;padding:44px 20px 8px;text-align:center}
+.hero h1{font-size:34px;line-height:1.35}
+.hero h1 .hl{color:var(--blue)}
+.hero p{color:var(--sub);max-width:680px;margin:14px auto 0}
+.trust{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.trust span{display:inline-flex;align-items:center;gap:5px}
+.trust svg{width:16px;height:16px;color:var(--ok)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+.toolBox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:26px;box-shadow:0 8px 30px rgba(15,23,42,.05)}
+.drop{border:2.5px dashed #93c5fd;border-radius:18px;padding:44px 24px;text-align:center;cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--blue);background:#eff6ff}
+.drop svg{width:54px;height:54px;color:var(--blue)}
+.drop h2{font-size:21px;margin:10px 0 4px}
+.drop p{color:var(--sub);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 28px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover:not(:disabled){background:var(--blue2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px;color:#fff;flex:none}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.ghost svg{color:var(--blue)}
+.drop .btn{margin-top:18px}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:20px}
+.ctl .field{display:flex;flex-direction:column;gap:6px}
+.ctl label{font-weight:700;font-size:13.5px;color:var(--sub)}
+.ctl input{padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:#fff;width:130px}
+.ctl select{padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:#fff}
+.status{color:var(--sub);font-size:14px;margin-top:16px;min-height:1.6em}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .2s}
+.fileList{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.fileRow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:13px;padding:12px 16px;flex-wrap:wrap}
+.fileRow .name{font-weight:700;word-break:break-all}
+.fileRow .sub{color:var(--sub);font-size:13px}
+.fileRow .sp{flex:1}
+.iconbtn{background:none;border:0;cursor:pointer;color:var(--sub);padding:6px;border-radius:8px}
+.iconbtn:hover{background:var(--bg);color:var(--blue)}
+.iconbtn svg{width:18px;height:18px;display:block}
+.results{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.checker{background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px}
+.resultThumb{width:72px;height:72px;object-fit:contain;border:1px solid var(--line);border-radius:10px;flex:none}
+.ctl input[type=range]{width:150px;padding:0;border:0}
+.ctl .checkField{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:var(--sub);padding-bottom:11px}
+.ctl .checkField input{width:auto}
+.qrPreview canvas.checker{background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px}
+.cmpDrops{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.cmpDrops{grid-template-columns:1fr}}
+.cmpStage{position:relative;margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px;touch-action:none;user-select:none}
+.cmpStage img{display:block;width:100%;height:auto;pointer-events:none}
+.cmpStage .cmpAfter{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.cmpLine{position:absolute;top:0;bottom:0;width:3px;background:var(--blue);transform:translateX(-50%);pointer-events:none}
+.cmpHandle{position:absolute;top:50%;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+.cmpHandle svg{width:20px;height:20px}
+.cmpTag{position:absolute;top:10px;background:rgba(15,23,42,.72);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;pointer-events:none}
+html[data-theme="dark"] .cmpStage{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/16px 16px}
+html[data-theme="dark"] .checker,html[data-theme="dark"] .qrPreview canvas.checker{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/16px 16px}
+
+.exifInfo{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.exifCard{border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:var(--card)}
+.exifCard h3{font-size:14.5px;word-break:break-all}
+.exifCard table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.exifCard th{text-align:left;color:var(--sub);font-weight:700;padding:4px 10px 4px 0;white-space:nowrap;vertical-align:top;width:130px}
+.exifCard td{padding:4px 0;word-break:break-all}
+.gpsYes{color:var(--err);font-weight:800}
+.gpsNo{color:var(--ok);font-weight:800}
+.idStageWrap{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}
+.idStage{position:relative;width:min(360px,100%);margin:auto;background:#e2e8f0;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;flex:none}
+.idStage:active{cursor:grabbing}
+.idStage canvas{display:block;width:100%;height:auto}
+.idGuide{position:absolute;inset:0;pointer-events:none}
+.idGuide svg{width:100%;height:100%;display:block}
+.idCtl{flex:1;min-width:240px;display:flex;flex-direction:column;gap:14px}
+.idCtl .field{display:flex;flex-direction:column;gap:6px}
+.idCtl input[type=range]{width:100%}
+section{padding:48px 0 4px}
+.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}.adSlot ins{display:block;margin:0 auto}
+section h2{font-size:25px;text-align:center}
+section .lead{text-align:center;color:var(--sub);margin:8px auto 26px;max-width:640px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-align:center}
+.step .n{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center}
+.step p{color:var(--sub);font-size:14px}
+.relGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:9px;transition:.15s}
+.rel:hover{border-color:var(--blue);box-shadow:0 6px 20px rgba(37,99,235,.12);transform:translateY(-2px)}
+.rel svg{width:16px;height:16px;color:var(--sub);flex:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--sub);font-size:14px;margin-top:8px}
+footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;font-size:13.5px}
+.footGrid{max-width:1100px;margin:auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;text-align:left}
+@media(max-width:800px){.footGrid{grid-template-columns:1fr 1fr}}
+.footBrand .logo{color:#fff;margin-bottom:12px}
+.footBrand p{line-height:1.8;margin-bottom:10px}
+.footBrand a{color:#93c5fd}
+.footCol h4{color:#fff;font-size:14px;margin-bottom:14px}
+.footCol a{display:block;color:#cbd5e1;margin-bottom:9px}
+.footCol a:hover{color:#fff;text-decoration:underline}
+.footBottom{max-width:1100px;margin:36px auto 0;padding-top:20px;border-top:1px solid #1e293b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#94a3b8}
+#cookieBar{position:fixed;left:16px;right:16px;bottom:16px;max-width:720px;margin:0 auto;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px 18px;display:none;align-items:center;gap:14px;box-shadow:0 12px 32px rgba(15,23,42,.35);z-index:50;font-size:13.5px;line-height:1.6}
+#cookieBar.show{display:flex}#cookieBar a{color:#93c5fd}
+#cookieBar button{flex:none;background:#2563eb;color:#fff;border:0;border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;transition:.25s;z-index:99;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+.qrBox{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.qrForm{flex:1;min-width:260px}
+.qrForm label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
+.qrForm textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;resize:vertical;min-height:84px}
+.qrPreview{width:232px;text-align:center}
+.qrPreview canvas{width:232px;height:232px;max-width:100%;border:1px solid var(--line);border-radius:14px;background:#fff}
+.qrTabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.qrTabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;color:var(--sub);font-family:inherit;font-size:14px}
+.qrTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.qrPane label{margin-top:12px}
+.qrPane label:first-child{margin-top:0}
+.qrPane input,.qrPane select{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;background:#fff}
+.qrCustom{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.qrCustom .field{display:flex;flex-direction:column;gap:6px}
+.qrCustom label{font-weight:700;font-size:13px;color:var(--sub)}
+.qrCustom input[type=color]{width:52px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:3px;cursor:pointer}
+.qrCustom select,.qrCustom input[type=file]{padding:9px 11px;border:1.5px solid var(--line);border-radius:11px;font-size:14px;font-weight:700;font-family:inherit;background:#fff}
+.framesGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.frameItem{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.frameItem img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0f172a}
+.frameItem .fi{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.frameItem button{background:none;border:0;cursor:pointer;color:var(--blue);padding:4px;border-radius:7px}
+.frameItem button svg{width:17px;height:17px;display:block}
+.ghLink{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;font-weight:700;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.ghLink:hover{border-color:var(--blue);color:var(--blue)}
+.ghLink svg{width:18px;height:18px}
+.footCol a .ghIco{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
+
+/* ===== すべてのツール メガメニュー ===== */
+.allTools{position:relative;flex:none}
+.allTools>button{display:inline-flex;align-items:center;gap:5px;background:none;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:8px 4px}
+.allTools>button svg{width:15px;height:15px;color:var(--sub);transition:.2s}
+.allTools:hover>button,.allTools.open>button{color:var(--blue)}
+.allTools:hover>button svg,.allTools.open>button svg{transform:rotate(180deg);color:var(--blue)}
+.allTools::after{content:'';position:absolute;left:-10px;right:-10px;top:100%;height:16px}
+.mega{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-27%,8px);width:min(940px,94vw);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.16);padding:24px 26px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 22px;opacity:0;visibility:hidden;pointer-events:none;transition:.18s;z-index:60;text-align:left;max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.allTools:hover .mega,.allTools:focus-within .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-27%,0)}
+.allTools.suppressed .mega{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.allTools.open .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-27%,0)}
+.mega h4{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.08em;margin:2px 0 8px;padding:0 8px}
+.mega a{display:block;padding:6px 8px;border-radius:8px;color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.45}
+.mega a:hover{background:#eff6ff;color:var(--blue2)}
+.mega a small{display:block;color:var(--sub);font-size:11.5px;font-weight:500}
+.megaFoot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}.megaFoot a{color:var(--blue2);font-weight:800}
+.navTabs{display:flex;gap:14px;flex:none}
+.navTabs .mega{width:min(720px,94vw);grid-template-columns:repeat(3,1fr);transform:translate(-50%,8px)}
+.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translate(-50%,0)}
+@media(max-width:760px){.nav nav,.badge-free{display:none}.nav{gap:8px;padding:10px 12px;flex-wrap:wrap}.navTabs{order:5;width:100%}.logo{font-size:16px;gap:6px}.logo svg{width:26px;height:26px}.navTabs{gap:4px}.cpInstallBtn{display:none!important}.navTabs .allTools>button{font-size:13px;padding:8px 2px}.navTabs .mega{transform:translateY(8px)}.navTabs .allTools.open .mega{transform:translateY(0)}}
+@media(max-width:760px){.mega{position:fixed;left:10px;right:10px;top:62px;width:auto;transform:translateY(8px);grid-template-columns:1fr 1fr;max-height:78vh;overflow:auto;padding:18px}
+.allTools.open .mega{transform:translateY(0)}
+.badge-free{display:none}#langToggle{padding:4px 9px!important;font-size:12px!important}.pair .fmt{white-space:normal}.nav{gap:14px}}
+@media(max-width:640px){.logo{font-size:14.5px;gap:5px}.logo svg{width:24px;height:24px}.nav{gap:7px;padding:10px 10px}.allTools>button{font-size:13px;padding:6px 8px;white-space:nowrap}.badge-free{display:none}.nav nav{display:none}.ghLink span{display:none}.hero h1{font-size:27px}.qrPreview{margin:0 auto}}
+
+
+.pageGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.pageCard{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);text-align:center}
+.pageCard img{max-width:100%;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;transition:transform .2s}
+.pageLabel{font-size:12.5px;font-weight:700;color:var(--sub);margin:8px 0 6px}
+.pageBtns{display:flex;justify-content:center;gap:4px}
+.pageBtns button{background:none;border:1px solid var(--line);cursor:pointer;color:var(--sub);padding:6px;border-radius:8px}
+.pageBtns button:hover:not(:disabled){color:var(--blue);border-color:var(--blue)}
+.pageBtns button:disabled{opacity:.35;cursor:not-allowed}
+.pageBtns svg{width:16px;height:16px;display:block}
+.swatchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.swatch{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.swatchChip{display:block;width:100%;height:64px;border:0;cursor:pointer;padding:0}
+.swatchInfo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px}
+.swatchInfo button{background:none;border:0;cursor:pointer;color:var(--ink);font-weight:700;font-size:13.5px;font-family:inherit;padding:0;text-align:left}
+.swatchInfo button:hover{color:var(--blue)}
+.swatchInfo span{color:var(--sub);font-size:12px;font-weight:600}
+
+/* ===== ダークモード ===== */
+html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
+html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .mega,html[data-theme="dark"] .ghLink,html[data-theme="dark"] .moreBtn,html[data-theme="dark"] .jobsBar .applyBtn,html[data-theme="dark"] .selTabs button,html[data-theme="dark"] .catTabs button,html[data-theme="dark"] .devTabs button,html[data-theme="dark"] .qrTabs button{background:var(--card)}
+html[data-theme="dark"] .drop{border-color:#1d4ed8}
+html[data-theme="dark"] .drop.over,html[data-theme="dark"] .framesDrop.over{background:#13233f}
+html[data-theme="dark"] .mega a:hover,html[data-theme="dark"] .jobsBar .applyBtn:hover,html[data-theme="dark"] .moreBtn:hover{background:#16263f}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--card);color:var(--ink)}
+html[data-theme="dark"] .job select,html[data-theme="dark"] .job .params input{background:#0f1c33;border-color:#1e3a5f}
+html[data-theme="dark"] .pair .fmt,html[data-theme="dark"] .job .fmtBadge{background:#16263f;color:#93c5fd}
+html[data-theme="dark"] .pair .usecount{background:#451a03;color:#fcd34d}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,#0f1e38,#0b1220 70%)}
+html[data-theme="dark"] .trust span{background:var(--card)}
+html[data-theme="dark"] .actions{background:rgba(17,28,48,.95)}
+html[data-theme="dark"] .frameItem,html[data-theme="dark"] .mdPreview,html[data-theme="dark"] .regexOut{background:var(--card)}
+html[data-theme="dark"] .mdPreview code{background:#1e293b}
+html[data-theme="dark"] .regexHit{background:#854d0e;color:#fef9c3}
+html[data-theme="dark"] .imgB64Preview{background:repeating-conic-gradient(#1e293b 0% 25%,#111c30 0% 50%) 0 0/20px 20px}
+html[data-theme="dark"] .toast{background:#e2e8f0;color:#0f172a}
+html[data-theme="dark"] footer{background:#020617}
+</style>
+<!-- Google Analytics (GA4): 変換ペア名のみイベント送信。ファイル名・内容は送らない -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-7HM4JFVTT8');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
+<style id="cp-header-fix">
+/* ヘッダー1行化＋アイコン統一（2026-12-25） */
+html,body{overflow-x:clip}
+.nav{max-width:1320px!important;gap:16px!important;padding:10px 16px!important;flex-wrap:nowrap}
+.nav .logo,.navTabs,.nav nav,.badge-free,#langToggle,.cpInstallBtn{flex:none;white-space:nowrap}
+.nav nav{display:flex;gap:16px;align-items:center}
+.nav nav a{white-space:nowrap}
+.allTools>button{white-space:nowrap}
+.badge-free{white-space:nowrap}
+.logo img{width:34px;height:34px;object-fit:contain;display:block;flex:none}
+@media(max-width:1400px){.nav{gap:10px!important}.nav nav{gap:12px}}
+@media(max-width:1240px){.badge-free{display:none!important}}
+@media(max-width:1080px){.nav nav{display:none!important}}
+@media(max-width:760px){.nav{flex-wrap:wrap;gap:8px!important;padding:10px 12px!important}.logo img{width:26px;height:26px}.cpInstallBtn{display:inline-flex!important}.cpInstallBtn span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
+  <div class="navTabs"><div class="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">変換する<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画・音声</h4><a href="../mp4-to-mp3/">MP4 → MP3</a><a href="../mov-to-mp4/">MOV → MP4</a><a href="../webm-to-mp4/">WebM → MP4</a><a href="../mp4-to-webm/">MP4 → WebM</a><a href="../mp4-to-gif/">MP4 → GIF</a><a href="../gif-to-mp4/">GIF → MP4</a><a href="../wav-to-mp3/">WAV → MP3</a><a href="../m4a-to-mp3/">M4A → MP3</a><a href="../mp3-to-wav/">MP3 → WAV</a><a href="../noise-removal/">音声ノイズ除去</a></div><div><h4>画像</h4><a href="../heic-to-jpg/">HEIC → JPG</a><a href="../png-to-jpg/">PNG → JPG</a><a href="../jpg-to-png/">JPG → PNG</a><a href="../webp-to-png/">WebP → PNG</a><a href="../webp-to-jpg/">WebP → JPG</a><a href="../svg-to-png/">SVG → PNG</a><a href="../image-to-pdf/">画像 → PDF</a><a href="../background-removal/">背景透過</a><a href="../ocr/">OCR（文字起こし）</a></div><div><h4>PDF・文書・その他</h4><a href="../pdf-to-jpg/">PDF → JPG</a><a href="../pdf-to-png/">PDF → PNG</a><a href="../pdf-to-text/">PDF→テキスト</a><a href="../pdf-merge/">PDF結合</a><a href="../pdf-split/">PDF分割</a><a href="../zip-creator/">ZIP作成</a><a href="../formats/">対応形式一覧</a></div><div class="megaFoot"><a href="../tools/">すべてのツール一覧</a><a href="../formats/">対応形式一覧</a></div></div></div><div class="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">圧縮<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>動画・音声</h4><a href="../video-compressor/">動画圧縮</a><a href="../gif-compressor/">GIF圧縮</a><a href="../audio-trimmer/">音声トリミング</a><a href="../audio-silence/">無音カット</a></div><div><h4>画像・PDF</h4><a href="../image-compressor/">画像圧縮（可逆/不可逆）</a><a href="../pdf-compress/">PDF圧縮</a><a href="../image-resize/">画像リサイズ</a></div><div><h4>アーカイブ</h4><a href="../zip-creator/">ZIP作成</a><a href="../formats/">対応形式一覧</a></div><div class="megaFoot"><a href="../tools/">すべてのツール一覧</a></div></div></div><div class="allTools" onmouseleave="this.classList.remove('suppressed')"><button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement,o=p.classList.toggle('open');p.classList.toggle('suppressed',!o);this.setAttribute('aria-expanded',o)">ツール<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" role="menu"><div><h4>便利ツール</h4><a href="../qr-code/">QRコード作成</a><a href="../qr-reader/">QR・バーコード読み取り</a><a href="../transcribe/">文字起こし（音声・動画）</a><a href="../id-photo/">証明写真メーカー</a><a href="../face-mosaic/">自動顔モザイク</a><a href="../exif-remover/">EXIF・位置情報削除</a></div><div><h4>作成</h4><a href="../invoice-maker/">請求書メーカー</a><a href="../resume-maker/">履歴書メーカー</a><a href="../favicon-maker/">ファビコン生成</a><a href="../barcode-maker/">バーコード作成</a><a href="../text-tools/">テキスト整形</a></div><div><h4>その他</h4><a href="../dev-tools/">開発者向けツール</a><a href="../guide/">使い方ガイド</a><a href="../formats/">対応形式一覧</a><a href="../password-strength/">パスワード強度チェック</a></div><div class="megaFoot"><a href="../tools/">すべてのツール一覧</a><a href="../dev-tools/">開発者向けツール</a></div></div></div></div>
+  <nav><a href="../">トップ</a></nav>
+  <div class="sp"></div><span class="badge-free">登録不要・無料</span>
+</div></header>
+<script>
+document.addEventListener('click',function(e){document.querySelectorAll('.allTools').forEach(function(p){if(!p.contains(e.target)){p.classList.remove('open');var b=p.querySelector('button');if(b)b.setAttribute('aria-expanded','false')}})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.allTools').forEach(function(p){p.classList.remove('open')})}});
+</script>
+
+
+<div class="hero">
+  <h1>CSVソート・重複行削除ツール</h1>
+  <p>CSVを選んで並べ替えの列を指定するだけ。重複行の削除も同時に行えます。</p>
+  <div class="trust">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>アップロードなし</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>回数・容量制限なし</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>登録不要</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>法人・商用利用OK</span>
+  </div>
+</div>
+
+<div class="wrap">
+<div id="extraTool" data-slug="csv-sort"></div>
+
+  <section>
+    <h2>使い方</h2>
+    <p class="lead">3ステップで完了します。</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>ファイルを選ぶ</h3><p>上のエリアにドラッグ＆ドロップするか、「ファイルを選択」から選びます。</p></div>
+      <div class="step"><div class="n">2</div><h3>実行する</h3><p>ボタンを押すとブラウザの中で処理が始まります。動画・音声は初回だけエンジンの読み込みに少し時間がかかります。</p></div>
+      <div class="step"><div class="n">3</div><h3>ダウンロード</h3><p>完了したら結果をダウンロードできます。ファイルがサーバーに送られることはありません。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>関連ツール・変換</h2>
+    <p class="lead">こちらも無料・アップロード不要で使えます。</p>
+    <div class="relGrid">
+      <a class="rel" href="../qr-code/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>QRコード作成</a>
+      <a class="rel" href="../zip-creator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>ZIP作成（ファイルをまとめる）</a>
+      <a class="rel" href="../qr-reader/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>QR・バーコード読み取り</a>
+      <a class="rel" href="../barcode-maker/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>バーコード作成（JAN・EAN・CODE128）</a>
+      <a class="rel" href="../calendar-maker/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>カレンダー画像作成（年月指定・祝日表示）</a>
+      <a class="rel" href="../name-card/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>名刺メーカー（テンプレート・印刷シート）</a>
+      <a class="rel" href="../text-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>テキスト整形（重複行削除・ソート・全角半角変換）</a>
+      <a class="rel" href="../invoice-maker/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>請求書メーカー（明細・消費税計算・PDF出力）</a>
+      <a class="rel" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>変換ポケット トップ（全変換）</a>
+    </div>
+  </section>
+
+  <div class="adSlot" data-ad-slot="tool"></div>
+
+  <section>
+    <h2>よくある質問</h2>
+    <p class="lead"></p>
+    <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラムで行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
+    <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
+    <details><summary>他の形式の変換もできますか？</summary><p>トップページの変換ポケットでは、画像・音声・動画・PDFのさまざまな変換に対応しています。</p></details>
+  </section>
+</div>
+
+<footer>
+  <div class="footGrid">
+    <div class="footBrand">
+      <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
+      <p>画像・音声・動画・PDFの変換から背景透過、ノイズ除去まで。すべての処理はブラウザ内で完結するため、アップロード不要でプライバシーも万全です。回数制限なし、登録不要、法人・商用利用OK。</p>
+      <p>サポートへのお問い合わせ: <a href="../contact/">お問い合わせフォーム</a></p>
+    </div>
+    <div class="footCol">
+      <h4>プロダクト</h4>
+      <a href="../video-compressor/">動画圧縮</a>
+      <a href="../mp4-to-mp3/">動画をMP3に変換</a>
+      <a href="../background-removal/">背景透過</a>
+      <a href="../ocr/">OCR（文字起こし）</a>
+      <a href="../image-compressor/">画像圧縮</a>
+      <a href="../pdf-merge/">PDF結合</a>
+      <a href="../qr-code/">QRコード作成</a>
+      <a href="../dev-tools/">開発者向けツール</a>
+      <a href="../tools/">すべてのツールを見る</a>
+    </div>
+    <div class="footCol">
+      <h4>人気の変換</h4>
+      <a href="../heic-to-jpg/">HEICをJPGに変換</a>
+      <a href="../png-to-jpg/">PNGをJPGに変換</a>
+      <a href="../jpg-to-png/">JPGをPNGに変換</a>
+      <a href="../image-to-pdf/">画像をPDFに変換</a>
+      <a href="../pdf-to-png/">PDFをPNGに変換</a>
+      <a href="../mov-to-mp4/">MOVをMP4に変換</a>
+      <a href="../image-compressor/">画像圧縮</a>
+    </div>
+    <div class="footCol">
+      <h4>私たちについて</h4>
+      <a href="../terms.html">利用規約</a>
+      <a href="../privacy.html">プライバシーポリシー</a>
+      <a href="../licenses.html">オープンソースライセンス</a>
+      <a href="../contact/">お問い合わせ</a>
+    </div>
+  </div>
+  <div class="footBottom"><span>© 2026 変換ポケット</span><a href="https://github.com/convert-pocket/convert-pocket.github.io" target="_blank" rel="noopener" style="color:#cbd5e1;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><span>バージョン: v1.1.0</span></div>
+</footer>
+<div id="cookieBar" role="region" aria-label="Cookieに関するお知らせ">
+  <span>当サイトはアクセス解析（Google Analytics）のためCookieを使用します。変換ファイルの内容が送信されることはありません。詳しくは<a href="../privacy.html">プライバシーポリシー</a>をご覧ください。</span>
+  <button id="cookieOk" type="button">OK</button>
+</div>
+<script>
+(function(){try{if(!localStorage.getItem('cp-cookie-ok')){var b=document.getElementById('cookieBar');b.classList.add('show');document.getElementById('cookieOk').addEventListener('click',function(){try{localStorage.setItem('cp-cookie-ok','1')}catch(e){}b.classList.remove('show')});}}catch(e){}})();
+</script>
+<div class="toast" id="toast"></div>
+<script src="../assets/tools-extra.js"></script>
+<script src="../assets/cloud-save-config.js"></script>
+<script src="../assets/cloud-save.js"></script>
+<script src="../assets/cp-ui.js"></script>
+<script src="../assets/i18n.js"></script>
+</body>
+</html>

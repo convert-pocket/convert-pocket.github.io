@@ -1,6 +1,6 @@
 /* 変換ポケット「サーバー保存（1時間）」
-   - Googleログイン（Firebase Auth）したユーザーが、変換ファイルをサーバー（Cloudflare Worker経由でFilebase）に1時間保存できる
-   - キー類はサイトに置かない。保存前にはTurnstile認証（トークンはWorkerがサーバー検証）
+   - Googleログイン（Firebase Auth）したユーザーが、ファイルをサーバー（Cloudflare Worker経由でFilebase）に1時間保存できる（変換結果・任意ファイル・各ツールページの出力）
+   - キー類はサイトに置かない。Googleログイン必須のためロボット認証は行わない
    - GAへは固定文字列のイベント名だけを送る（ファイル名・内容・メールアドレスは送らない） */
 (function(){
   'use strict';
@@ -62,7 +62,7 @@
   },true);
 
   /* ===== Firebase Auth（遅延読み込み） ===== */
-  var authPromise=null,currentUser=null;
+  var authPromise=null,currentUser=null,pendingSave=null;
   function loadScript(src){
     return new Promise(function(resolve,reject){
       var s=document.createElement('script');s.src=src;s.async=true;
@@ -77,7 +77,10 @@
       .then(function(){
         if(!window.firebase.apps.length)window.firebase.initializeApp(cfg.firebase);
         var auth=window.firebase.auth();
-        auth.onAuthStateChanged(function(u){currentUser=u;renderAuth();if(u)refreshList();});
+        auth.onAuthStateChanged(function(u){
+          currentUser=u;renderAuth();if(u)refreshList();
+          if(u&&pendingSave){var ps=pendingSave;pendingSave=null;saveToServer(ps.blob,ps.name);}
+        });
         return auth;
       });
     return authPromise;
@@ -99,65 +102,6 @@
     return currentUser.getIdToken();
   }
 
-  /* ===== Turnstile（保存ごとに新しいトークンを取得し、Workerが検証） ===== */
-  var tsPromise=null;
-  function loadTurnstile(){
-    if(window.turnstile&&window.turnstile.render)return Promise.resolve();
-    if(!tsPromise){
-      tsPromise=new Promise(function(resolve,reject){
-        var s=document.createElement('script');
-        s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        s.async=true;s.defer=true;
-        var timer=setTimeout(function(){tsPromise=null;reject(new Error('timeout'));},15000);
-        s.onload=function(){clearTimeout(timer);resolve();};
-        s.onerror=function(){clearTimeout(timer);tsPromise=null;reject(new Error('load'));};
-        document.head.appendChild(s);
-      });
-    }
-    return tsPromise;
-  }
-  function turnstileToken(){
-    return loadTurnstile().then(function(){
-      return new Promise(function(resolve,reject){
-        var overlay=document.createElement('div');
-        overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:18px';
-        overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="ロボットでないことの確認" style="background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 44px rgba(15,23,42,.3)">'+
-          '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--blue,#2563eb)" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'+
-          '<p style="font-weight:800;margin:10px 0 4px">ロボットでないことの確認</p>'+
-          '<p style="color:var(--sub,#64748b);font-size:13.5px;line-height:1.7;margin:0 0 14px">サーバー保存の前に確認をお願いします。<br>認証にはCloudflare Turnstileを使用しています。</p>'+
-          '<div class="cpSrvTs" style="display:flex;justify-content:center;min-height:65px"></div>'+
-          '<p class="cpSrvTsErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></p>'+
-          '<button type="button" class="cpSrvCancel" style="border:1px solid var(--line,#e2e8f0);background:transparent;color:inherit;border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:700">キャンセル</button></div>';
-        document.body.appendChild(overlay);
-        var widgetId=null,done=false;
-        function finish(fn,val){
-          if(done)return;done=true;
-          if(widgetId!==null&&window.turnstile&&window.turnstile.remove){try{window.turnstile.remove(widgetId);}catch(e){}}
-          overlay.remove();fn(val);
-        }
-        overlay.querySelector('.cpSrvCancel').addEventListener('click',function(){
-          ga('server_save_turnstile_cancel');
-          finish(reject,new Error('cancelled'));
-        });
-        overlay.addEventListener('click',function(e){if(e.target===overlay)finish(reject,new Error('cancelled'));});
-        var dark=document.documentElement.getAttribute('data-theme')==='dark'||
-          (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-        widgetId=window.turnstile.render(overlay.querySelector('.cpSrvTs'),{
-          sitekey:cfg.turnstileSiteKey,
-          theme:dark?'dark':'light',
-          callback:function(token){ga('server_save_turnstile_pass');finish(resolve,token);},
-          'error-callback':function(){
-            overlay.querySelector('.cpSrvTsErr').textContent='認証でエラーが発生しました。もう一度お試しください。';
-            ga('server_save_turnstile_error');
-          },
-          'expired-callback':function(){
-            overlay.querySelector('.cpSrvTsErr').textContent='認証の有効期限が切れました。もう一度確認してください。';
-          }
-        });
-      });
-    });
-  }
-
   /* ===== Worker API ===== */
   function api(path,opts){
     opts=opts||{};
@@ -175,27 +119,76 @@
   }
   function saveToServer(blob,name){
     if(!workerUrl){toast('サーバー保存は準備中です');return Promise.resolve(false);}
-    if(!currentUser){toast('サーバー保存にはGoogleログインが必要です');login();return Promise.resolve(false);}
+    if(!currentUser){
+      pendingSave={blob:blob,name:name};
+      toast('サーバー保存にはGoogleログインが必要です。ログイン後に自動で保存します');
+      login();return Promise.resolve(false);
+    }
     if(blob.size>MAX){toast('25MBを超えるファイルはサーバー保存できません');ga('server_save_skip_large');return Promise.resolve(false);}
-    return turnstileToken().then(function(ts){
-      return api('/upload',{
+    return api('/upload',{
         method:'POST',
-        headers:{'Content-Type':blob.type||'application/octet-stream','X-File-Name':name,'X-Turnstile-Token':ts},
+        headers:{'Content-Type':blob.type||'application/octet-stream','X-File-Name':encodeURIComponent(name)},
         body:blob
-      });
-    }).then(function(res){return res.json();}).then(function(){
+      }).then(function(res){return res.json();}).then(function(){
       ga('server_save_upload');
       toast('「'+name+'」をサーバーに1時間保存しました');
       refreshList();
       return true;
     }).catch(function(e){
-      if(e&&e.message==='cancelled'){toast('保存をキャンセルしました');return false;}
       toast((e&&e.message)||'サーバー保存に失敗しました');
       ga('server_save_error');
       return false;
     });
   }
   window.cpServerSave=function(blob,name){return saveToServer(blob,name);};
+  /* ダウンロードボタンの横に置く「サーバーに保存（1時間）」ボタン。
+     ダウンロードしなくても保存できる。未ログインならその場でログインへ誘導する。 */
+  function makeServerSaveButton(getter){
+    injectStyle();
+    var b=document.createElement('button');
+    b.type='button';b.className='cpSrvBtn cpSrvInline';
+    b.innerHTML=CLOUD+'サーバーに保存（1時間）';
+    b.addEventListener('click',function(){
+      var item=null;
+      try{item=typeof getter==='function'?getter():getter;}catch(e){}
+      if(!item||!item.blob){toast('保存できるファイルがまだありません');return;}
+      saveToServer(item.blob,item.name||'converted');
+    });
+    return b;
+  }
+  window.cpServerSaveButton=makeServerSaveButton;
+  /* DOM上の a[download]（blob:/data:）の横にも自動でボタンを出す */
+  function decorateAnchors(rootEl){
+    var scope=rootEl&&rootEl.querySelectorAll?rootEl:document;
+    scope.querySelectorAll('a[download]').forEach(function(a){
+      if(a.dataset.cpSrvDecorated||a.dataset.cpStoreSkip)return;
+      var href=a.getAttribute('href')||'';
+      if(!/^(blob:|data:)/.test(href))return;
+      if(a.closest('#cpServerSave,#cpServerSaveMini'))return;
+      a.dataset.cpSrvDecorated='1';
+      var btn=makeServerSaveButton(function(){
+        return fetch(a.href).then(function(r){return r.blob();})
+          .then(function(blob){return {blob:blob,name:a.getAttribute('download')||'converted'};});
+      });
+      // getterがPromiseの場合は解決してから保存する
+      btn.onclick=function(){
+        fetch(a.href).then(function(r){return r.blob();})
+          .then(function(blob){saveToServer(blob,a.getAttribute('download')||'converted');})
+          .catch(function(){toast('ファイルを読み取れませんでした');});
+      };
+      btn.style.marginLeft='8px';
+      if(a.parentNode)a.parentNode.insertBefore(btn,a.nextSibling);
+    });
+  }
+  function watchAnchors(){
+    decorateAnchors(document);
+    if(!window.MutationObserver)return;
+    var pending=false;
+    new MutationObserver(function(){
+      if(pending)return;pending=true;
+      setTimeout(function(){pending=false;decorateAnchors(document);},300);
+    }).observe(document.body,{childList:true,subtree:true});
+  }
 
   function refreshList(){
     if(!workerUrl||!currentUser){renderList([]);return Promise.resolve();}
@@ -241,6 +234,15 @@
       '.cpSrvEmpty{padding:18px 4px;text-align:center;color:var(--sub,#64748b);line-height:1.7;border-top:1px solid var(--line,#e2e8f0)}'+
       '.cpSrvFoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}'+
       '.cpSrvUsage{font-size:13px;color:var(--sub,#64748b)}'+
+      '.cpSrvDrop{border:2px dashed var(--line,#e2e8f0);border-radius:14px;padding:20px 16px;text-align:center;color:var(--sub,#64748b);cursor:pointer;transition:.15s;margin-bottom:6px}'+
+      '.cpSrvDrop:hover,.cpSrvDrop.over{border-color:var(--blue,#2563eb);color:var(--blue,#2563eb);background:rgba(37,99,235,.04)}'+
+      '.cpSrvDrop svg{width:26px;height:26px}'+
+      '.cpSrvDrop b{display:block;color:var(--ink,#0f172a);margin:6px 0 2px}'+
+      '.cpSrvMini{max-width:1100px;margin:26px auto 0;padding:0 20px}'+
+      '.cpSrvMiniBox{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}'+
+      '.cpSrvMiniHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}'+
+      '.cpSrvMiniHead h2{font-size:17px;margin:0}'+
+      '.cpSrvMiniHead .cpSrvWho{flex:1}'+
       '@media(max-width:640px){.cpSrvRow{flex-wrap:wrap}.cpSrvMeta{flex-basis:calc(100% - 48px)}}';
     document.head.appendChild(st);
   }
@@ -252,9 +254,11 @@
     box.id='cpServerSave';box.className='cpSrv';
     box.innerHTML=
       '<h2>サーバー保存（1時間）</h2>'+
-      '<p class="lead">Googleログインすると、変換ファイルをサーバーに1時間だけ保存して、別の端末からもダウンロードできます（1ファイル25MBまで・20件・合計100MBまで）。1時間を過ぎると自動で削除されます。</p>'+
+      '<p class="lead">Googleログインすると、ファイルをサーバーに1時間だけ保存して、別の端末からもダウンロードできます（1ファイル25MBまで・20件・合計100MBまで）。1時間を過ぎると自動で削除されます。</p>'+
       '<div class="cpSrvBox">'+
         '<div class="cpSrvAuth" id="cpSrvAuth"></div>'+
+        '<div class="cpSrvDrop" id="cpSrvDrop" role="button" tabindex="0" aria-label="保存するファイルを選択">'+CLOUD+'<b>ファイルをここにドロップして1時間保存</b><span>変換結果でなくてもOK。クリックしてファイル選択もできます（複数可・1ファイル25MBまで）</span>'+
+        '<input type="file" id="cpSrvFile" multiple hidden></div>'+
         '<div id="cpSrvLast"></div>'+
         '<div id="cpSrvList"></div>'+
       '</div>'+
@@ -271,10 +275,56 @@
         ga('server_save_clear');toast('すべて削除しました');refreshList();
       }).catch(function(e){toast(e.message||'削除に失敗しました');});
     });
+    wireDrop(box);
+    return box;
+  }
+  function saveFiles(files){
+    var list=[].slice.call(files||[]);
+    if(!list.length)return;
+    if(!currentUser){saveToServer(list[0],list[0].name);return;}
+    (function next(i){
+      if(i>=list.length)return;
+      saveToServer(list[i],list[i].name).then(function(){next(i+1);});
+    })(0);
+  }
+  function wireDrop(box){
+    var drop=box.querySelector('#cpSrvDrop'),inp=box.querySelector('#cpSrvFile');
+    if(!drop||!inp||drop._cpSrvWired)return;
+    drop._cpSrvWired=true;
+    drop.addEventListener('click',function(e){if(e.target!==inp)inp.click();});
+    drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
+    inp.addEventListener('change',function(){saveFiles(inp.files);inp.value='';});
+    ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+    ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+    drop.addEventListener('drop',function(e){saveFiles(e.dataTransfer&&e.dataTransfer.files);});
+  }
+  function isExcludedPage(){
+    return /(^|\/)(privacy|terms|licenses)(\.html)?\/?$/.test(location.pathname)||
+      /\/(contact|guide|formats|tools)(\/|$)/.test(location.pathname);
+  }
+  function ensureMini(){
+    var box=document.getElementById('cpServerSaveMini');
+    if(box)return box;
+    injectStyle();
+    box=document.createElement('section');
+    box.id='cpServerSaveMini';box.className='cpSrvMini';
+    box.innerHTML='<div class="cpSrvMiniBox">'+
+      '<div class="cpSrvMiniHead"><h2>サーバーに保存（1時間）</h2><span class="cpSrvWho" id="cpSrvMiniWho"></span>'+
+      '<span id="cpSrvMiniAuth"></span></div>'+
+      '<p class="cpSrvWho" style="margin:8px 0 0">このツールの出力をダウンロードすると、ここからサーバーに1時間保存して別の端末からもダウンロードできます（1ファイル25MBまで）。ファイルを選んで直接保存することもできます。</p>'+
+      '<div class="cpSrvDrop" id="cpSrvDrop" role="button" tabindex="0" aria-label="保存するファイルを選択" style="margin-top:12px">'+CLOUD+'<b>ファイルをここにドロップして1時間保存</b><span>クリックしてファイル選択もできます（複数可）</span>'+
+      '<input type="file" id="cpSrvFile" multiple hidden></div>'+
+      '<div id="cpSrvLast"></div></div>';
+    var toolBox=document.querySelector('.toolBox,.qrBox,.framesBox,main');
+    var footer=document.querySelector('footer');
+    if(toolBox&&toolBox.parentNode&&toolBox.tagName!=='MAIN')toolBox.parentNode.insertBefore(box,toolBox.nextSibling);
+    else if(footer&&footer.parentNode)footer.parentNode.insertBefore(box,footer);
+    else document.body.appendChild(box);
+    wireDrop(box);
     return box;
   }
   function renderAuth(){
-    if(!isTop())return;
+    if(!isTop()){if(!isExcludedPage()){renderMiniAuth();renderLast();}return;}
     var box=ensureSection();
     var el=box.querySelector('#cpSrvAuth');
     if(!workerUrl){
@@ -292,9 +342,22 @@
     }
     renderLast();
   }
+  function renderMiniAuth(){
+    var box=ensureMini();
+    var who=box.querySelector('#cpSrvMiniWho'),auth=box.querySelector('#cpSrvMiniAuth');
+    if(!workerUrl){who.textContent='サーバー保存は準備中です';auth.innerHTML='';return;}
+    if(currentUser){
+      who.textContent=(currentUser.displayName||currentUser.email||'ログイン中')+' でログイン中';
+      auth.innerHTML='<button type="button" class="cpSrvBtn" id="cpSrvMiniLogout">ログアウト</button>';
+      auth.querySelector('#cpSrvMiniLogout').addEventListener('click',logout);
+    }else{
+      who.textContent='Googleログインすると使えます';
+      auth.innerHTML='<button type="button" class="cpSrvBtn primary" id="cpSrvMiniLogin">Googleでログイン</button>';
+      auth.querySelector('#cpSrvMiniLogin').addEventListener('click',login);
+    }
+  }
   function renderLast(){
-    if(!isTop())return;
-    var box=document.getElementById('cpServerSave');
+    var box=document.getElementById(isTop()?'cpServerSave':'cpServerSaveMini');
     if(!box)return;
     var el=box.querySelector('#cpSrvLast');
     if(!lastFile){el.innerHTML='';return;}
@@ -321,7 +384,7 @@
     clearBtn.style.display=files.length?'':'none';
     if(!files.length){
       list.innerHTML='<div class="cpSrvEmpty">'+(currentUser?
-        'サーバーに保存済みのファイルはありません。<br>変換結果をダウンロードすると、ここから1時間保存できます。':
+        'サーバーに保存済みのファイルはありません。<br>上の枠にファイルをドロップするか、変換結果をダウンロードすると1時間保存できます。':
         'Googleログインすると、保存済みファイルがここに表示されます。')+'</div>';
       return;
     }
@@ -358,14 +421,26 @@
   }
 
   function init(){
-    if(!isTop())return;
-    ensureSection();
-    renderAuth();
-    renderList([]);
+    if(isTop()){
+      ensureSection();
+      renderAuth();
+      renderList([]);
+    }else if(!isExcludedPage()){
+      ensureMini();
+      renderAuth();
+    }
+    watchAnchors();
     if(workerUrl){
-      // ログイン状態を復元して一覧を出す（未ログインでもエラーにはしない）
-      ensureAuth().catch(function(){});
-      setInterval(function(){if(currentUser)refreshList();},60000);
+      // ログイン状態を復元する（トップ・ツールページ共通。未ログインでもエラーにはしない）
+      // 過去にログインした形跡がある場合のみFirebase SDKを読み込む（未使用ページを重くしない）
+      var hasAuth=false;
+      try{
+        for(var i=0;i<localStorage.length;i++){
+          if(/^firebase:authUser:/.test(localStorage.key(i)||'')){hasAuth=true;break;}
+        }
+      }catch(e){}
+      if(isTop()||hasAuth)ensureAuth().catch(function(){});
+      if(isTop())setInterval(function(){if(currentUser)refreshList();},60000);
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);

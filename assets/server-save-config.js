@@ -1,7 +1,7 @@
 // サーバー保存（1時間）の設定
 // workerUrl: Cloudflare Worker をデプロイしたら、そのURL（例: https://convert-pocket-server-save.<アカウント>.workers.dev）を入れる。
 // 空の間は「準備中」表示になり、保存ボタンは無効。
-// ここに入れるのは公開してよい識別子だけ。Filebase/Turnstile のシークレットは Worker 側の環境変数のみ。
+// ここに入れるのは公開してよい識別子だけ。Filebaseのシークレットは Worker 側の環境変数のみ。
 window.CP_SERVER_SAVE_CONFIG = {
   workerUrl: 'https://convert-pocket-save.convert-pocket.workers.dev',
   firebase: {
