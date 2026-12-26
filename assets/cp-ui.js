@@ -288,14 +288,6 @@
     }catch(e){}
   }
 
-  /* ===== 保存済みファイル（24時間）: 共通モジュールを読み込む ===== */
-  function loadStore(){
-    if(document.querySelector('script[src*="cp-store.js"]'))return;
-    var s=document.createElement('script');
-    s.src=rootUrl+'assets/cp-store.js';
-    document.body.appendChild(s);
-  }
-
   function loadServerSave(){
     if(document.querySelector('script[src*="server-save.js"]'))return;
     var c=document.createElement('script');
@@ -309,7 +301,6 @@
   }
 
   function init(){
-    loadStore();
     loadServerSave();
     polishDom();
     initThemeToggle();
