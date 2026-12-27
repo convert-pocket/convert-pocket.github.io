@@ -1186,6 +1186,7 @@ document.addEventListener('keydown',e=>{
 $('#kbdClose').onclick=()=>$('#kbdModal').classList.remove('show');
 $('#kbdModal').addEventListener('click',e=>{if(e.target.id==='kbdModal')e.target.classList.remove('show')});
 
+window.cpAddFiles=function(files){addFiles(files)};
 function addFiles(files){
   let added=0;
   for(const file of files){
@@ -3447,6 +3448,7 @@ render();
 <script src="assets/ext-convert.js"></script>
 <script src="assets/cloud-save-config.js"></script>
 <script src="assets/cloud-save.js"></script>
+<script src="assets/cloud-open.js"></script>
 <script src="assets/cp-ui.js"></script>
 <script src="assets/i18n.js"></script>
 </body>
