@@ -78,6 +78,20 @@
     '@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}';
   document.head.appendChild(polish);
 
+  /* ヘッダードロップダウンはみ出し修正（2026-12-26）: cp-header-fixと同内容。再生成されないページ用 */
+  var megaFix=document.createElement('style');
+  megaFix.textContent='/* ドロップダウンはみ出し修正（2026-12-26）: ボタン基準だと左端の「変換する」が画面外に出るため、ヘッダー基準で中央配置し画面内に収める */'+
+    '.navTabs .allTools{position:relative}'+
+    '.navTabs .allTools::after{left:-420px;right:-160px;top:100%;height:30px;pointer-events:none}'+
+    '.navTabs .allTools:hover::after,.navTabs .allTools.open::after{pointer-events:auto}'+
+    '.navTabs .mega{position:fixed;left:50%;right:auto;top:67px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 84px);overflow-y:auto;grid-template-columns:repeat(3,minmax(0,1fr));transform:translate(-50%,8px)}'+
+    '.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translate(-50%,0)}'+
+    '.navTabs .mega a{overflow-wrap:anywhere}'+
+    '@media(max-width:760px){.navTabs .allTools{position:static}.navTabs .allTools::after{display:none}.navTabs .mega{position:absolute;left:10px;right:10px;width:auto;top:calc(100% + 6px);max-height:calc(100dvh - 116px);grid-template-columns:repeat(2,minmax(0,1fr));transform:translateY(8px)}.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translateY(0)}}'+
+    '';
+  document.head.appendChild(megaFix);
+
+
   /* ===== アクセシビリティ・軽量化の補完 ===== */
   function polishDom(){
     // スキップリンク（本文へ）
