@@ -175,7 +175,7 @@
     if (!(gCfg.clientId && gCfg.pickerApiKey) && !dCfg.appKey) return;
     var row = document.createElement('div');
     row.id = 'cpCloudOpen';
-    row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px';
+    row.className = 'cpSources';
     if (gCfg.clientId && gCfg.pickerApiKey) {
       var b1 = document.createElement('button');
       b1.type = 'button'; b1.className = 'btn ghost'; b1.id = 'cpOpenDrive';
@@ -190,7 +190,7 @@
       b2.onclick = openDropboxChooser;
       row.appendChild(b2);
     }
-    drop.insertAdjacentElement('afterend', row);
+    drop.appendChild(row);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 

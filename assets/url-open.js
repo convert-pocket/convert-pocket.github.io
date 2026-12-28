@@ -183,7 +183,7 @@
     if (!drop || document.getElementById('cpUrlOpen')) return;
     var row = document.createElement('div');
     row.id = 'cpUrlOpen';
-    row.style.cssText = 'display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:12px';
+    row.className = 'cpUrlRow';
     input = document.createElement('input');
     input.type = 'url'; input.id = 'cpUrlInput';
     input.placeholder = 'ファイルのURLを貼り付け（例: https://example.com/photo.png）';
@@ -205,9 +205,15 @@
     note.setAttribute('role', 'status');
     note.style.cssText = 'display:none;max-width:720px;margin:10px auto 0;text-align:center;' +
       'color:var(--sub,#5b6b82);font-size:13px;line-height:1.7';
-    var anchor = document.getElementById('cpCloudOpen') || drop;
-    anchor.insertAdjacentElement('afterend', note);
-    anchor.insertAdjacentElement('afterend', row);
+    var sources = document.getElementById('cpCloudOpen');
+    if (!sources) { sources = document.createElement('div'); sources.id = 'cpCloudOpen'; sources.className = 'cpSources'; drop.appendChild(sources); }
+    var urlBtn = document.createElement('button');
+    urlBtn.type = 'button'; urlBtn.className = 'btn ghost'; urlBtn.id = 'cpOpenUrl';
+    urlBtn.innerHTML = svgLink() + 'URLから';
+    urlBtn.onclick = function () { input.focus(); input.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    sources.appendChild(urlBtn);
+    drop.appendChild(row);
+    drop.appendChild(note);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
