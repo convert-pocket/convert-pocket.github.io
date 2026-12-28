@@ -5,8 +5,12 @@
 window.CP_CLOUD_SAVE_CONFIG = {
   google: {
     clientId: "100286845875-nub8d2anuph3o4mi7ok39sal4umftsto.apps.googleusercontent.com",
-    // アプリが作成したファイルのみにアクセスする最小スコープ
+    // アプリが作成したファイル／Pickerで選んだファイルのみにアクセスする最小スコープ
     scope: "https://www.googleapis.com/auth/drive.file",
+    // Google Picker用APIキー（公開用・ドメイン制限済み。秘密キーではない）
+    pickerApiKey: "AIzaSyCM4qzCws8wSYc-YmN_ivhBaLMk8Kn26v8",
+    // Picker用appId（OAuthクライアントID先頭のプロジェクト番号）
+    appId: "100286845875",
   },
   dropbox: {
     appKey: "r8cu7t3i0j1t6sr",

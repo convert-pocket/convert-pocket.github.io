@@ -1,8 +1,10 @@
 /* クラウドから開く（Google Drive / Dropbox）
-   - Google Drive: GISトークンクライアントで drive.readonly スコープを取得し、
-     Drive API v3 の files.list で一覧表示 → 選択ファイルを alt=media で取得してジョブに追加
+   - Google Drive: GISトークンクライアントで drive.file スコープのみ取得し、
+     Google公式Picker（gapi picker）でユーザーが選んだファイルだけを
+     alt=media / export で取得してジョブに追加（全ファイル閲覧権限は使わない）
    - Dropbox: Chooser（dropins.js、App keyのみ）で選択 → 直接リンクから取得してジョブに追加
-   - 既存 cloud-save-config.js の clientId / appKey を再利用（キー新規追加なし）
+   - 既存 cloud-save-config.js の clientId / appKey を再利用。
+     Picker用APIキーは公開用・ドメイン制限済みのもののみ config に置く
    - アクセストークンはメモリ内のみ。GAには固定文字列イベントのみ */
 (function () {
   'use strict';
@@ -10,10 +12,11 @@
   var gCfg = cfg.google || {};
   var dCfg = cfg.dropbox || {};
   var GIS_SRC = 'https://accounts.google.com/gsi/client';
+  var GAPI_SRC = 'https://apis.google.com/js/api.js';
   var DROPINS_SRC = 'https://www.dropbox.com/static/api/2/dropins.js';
-  var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
+  var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
-  var gisPromise = null, dropinsPromise = null;
+  var gisPromise = null, pickerPromise = null, dropinsPromise = null;
   var driveToken = null, driveTokenExp = 0;
 
   function toast(msg) {
@@ -63,16 +66,6 @@
       });
     });
   }
-  function driveList(token, query) {
-    var q = "trashed=false and mimeType!='application/vnd.google-apps.folder'";
-    if (query) q += " and name contains '" + query.replace(/'/g, "\\'") + "'";
-    var url = 'https://www.googleapis.com/drive/v3/files?pageSize=50&orderBy=modifiedTime desc'
-      + '&fields=files(id,name,mimeType,size,modifiedTime)&q=' + encodeURIComponent(q);
-    return fetch(url, { headers: { Authorization: 'Bearer ' + token } }).then(function (r) {
-      if (!r.ok) throw new Error('list-' + r.status);
-      return r.json();
-    }).then(function (j) { return j.files || []; });
-  }
   function driveDownload(token, f) {
     var isGoogleDoc = /^application\/vnd\.google-apps\./.test(f.mimeType || '');
     var url, name = f.name;
@@ -91,72 +84,58 @@
       return r.blob();
     }).then(function (blob) { return { name: name, blob: blob }; });
   }
-  function fmtSize(n) {
-    n = Number(n || 0); if (!n) return '';
-    if (n < 1024) return n + ' B';
-    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
-    return (n / 1048576).toFixed(1) + ' MB';
-  }
-  function openDrivePicker() {
-    if (!gCfg.clientId) { toast('Google Drive連携が設定されていません'); return; }
-    ga('cloud_open_drive');
-    toast('Google Driveに接続しています…');
-    driveAuth().then(function (token) { return driveList(token, '').then(function (files) { showDriveModal(token, files); }); })
-      .catch(function (e) {
-        ga('cloud_open_drive_error');
-        toast(e && e.message === 'auth-denied' || e && e.message === 'auth-error'
-          ? 'Google Driveへのアクセスが許可されませんでした'
-          : 'Google Driveのファイル一覧を取得できませんでした。時間をおいて再度お試しください');
-      });
-  }
-  function showDriveModal(token, files) {
-    var old = document.getElementById('cpDriveModal'); if (old) old.remove();
-    var m = document.createElement('div');
-    m.id = 'cpDriveModal';
-    m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Google Driveからファイルを選ぶ');
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-    m.innerHTML = '<div style="background:var(--card,#fff);color:var(--text,#111);border-radius:14px;max-width:560px;width:100%;max-height:80dvh;display:flex;flex-direction:column;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
-      + '<h3 style="margin:0 0 10px;font-size:17px">Google Driveから選ぶ</h3>'
-      + '<input type="search" id="cpDriveSearch" placeholder="ファイル名で検索" style="padding:10px;border:1px solid var(--border,#ccc);border-radius:8px;margin-bottom:10px;font-size:16px">'
-      + '<div id="cpDriveList" style="overflow-y:auto;flex:1"></div>'
-      + '<button type="button" id="cpDriveClose" class="btn ghost" style="margin-top:12px">閉じる</button></div>';
-    document.body.appendChild(m);
-    var listEl = m.querySelector('#cpDriveList');
-    function render(list) {
-      listEl.innerHTML = '';
-      if (!list.length) { listEl.innerHTML = '<p style="color:var(--sub,#666)">ファイルが見つかりませんでした</p>'; return; }
-      list.forEach(function (f) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.style.cssText = 'display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid var(--border,#eee);background:none;cursor:pointer;color:inherit;font-size:14px';
-        var nm = document.createElement('span'); nm.textContent = f.name;
-        nm.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-        var sz = document.createElement('span'); sz.textContent = fmtSize(f.size);
-        sz.style.cssText = 'color:var(--sub,#888);flex:none';
-        b.appendChild(nm); b.appendChild(sz);
-        b.onclick = function () {
-          b.disabled = true; nm.textContent = '取得中… ' + f.name;
-          driveDownload(token, f).then(function (r) {
-            if (addBlob(r.name, r.blob)) { ga('cloud_open_drive_added'); toast('「' + r.name + '」を追加しました'); m.remove(); }
-            else toast('ファイルを追加できませんでした');
-          }).catch(function () {
-            ga('cloud_open_drive_error'); b.disabled = false; nm.textContent = f.name;
-            toast('ファイルを取得できませんでした（Googleドキュメント形式などは取得できない場合があります）');
-          });
-        };
-        listEl.appendChild(b);
+  function loadPicker() {
+    if (window.google && google.picker) return Promise.resolve();
+    if (!pickerPromise) {
+      pickerPromise = loadScript(GAPI_SRC).then(function () {
+        return new Promise(function (resolve, reject) {
+          if (!window.gapi || !gapi.load) { reject(new Error('gapi-unavailable')); return; }
+          gapi.load('picker', { callback: resolve, onerror: function () { reject(new Error('picker-load-failed')); } });
+        });
       });
     }
-    render(files);
-    var timer = null;
-    m.querySelector('#cpDriveSearch').addEventListener('input', function (e) {
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        driveList(token, e.target.value.trim()).then(render).catch(function () { toast('検索に失敗しました'); });
-      }, 400);
+    return pickerPromise;
+  }
+  function openDrivePicker() {
+    if (!gCfg.clientId || !gCfg.pickerApiKey) { toast('Google Drive連携が設定されていません'); return; }
+    ga('cloud_open_drive');
+    toast('Google Driveに接続しています…');
+    Promise.all([driveAuth(), loadPicker()]).then(function (r) {
+      var token = r[0];
+      if (!window.google || !google.picker) throw new Error('picker-unavailable');
+      var view = new google.picker.DocsView(google.picker.ViewId.DOCS)
+        .setIncludeFolders(true)
+        .setSelectFolderEnabled(false);
+      var picker = new google.picker.PickerBuilder()
+        .addView(view)
+        .setOAuthToken(token)
+        .setDeveloperKey(gCfg.pickerApiKey)
+        .setAppId(gCfg.appId || String(gCfg.clientId).split('-')[0])
+        .setLocale('ja')
+        .setTitle('Google Driveから選ぶ')
+        .setCallback(function (data) {
+          if (!data || data.action !== google.picker.Action.PICKED) return;
+          var docs = data.docs || (data[google.picker.Response.DOCUMENTS] || []);
+          docs.forEach(function (d) {
+            var f = { id: d.id, name: d.name, mimeType: d.mimeType };
+            toast('「' + f.name + '」を取得しています…');
+            driveDownload(token, f).then(function (res) {
+              if (addBlob(res.name, res.blob)) { ga('cloud_open_drive_added'); toast('「' + res.name + '」を追加しました'); }
+              else toast('ファイルを追加できませんでした');
+            }).catch(function () {
+              ga('cloud_open_drive_error');
+              toast('ファイルを取得できませんでした（Googleドキュメント形式などは取得できない場合があります）');
+            });
+          });
+        })
+        .build();
+      picker.setVisible(true);
+    }).catch(function (e) {
+      ga('cloud_open_drive_error');
+      toast(e && (e.message === 'auth-denied' || e.message === 'auth-error')
+        ? 'Google Driveへのアクセスが許可されませんでした'
+        : 'Google Driveのファイル選択を開けませんでした。時間をおいて再度お試しください');
     });
-    m.querySelector('#cpDriveClose').onclick = function () { m.remove(); };
-    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
   }
 
   /* ---------- Dropbox ---------- */
@@ -193,11 +172,11 @@
   function init() {
     var drop = document.getElementById('drop');
     if (!drop || document.getElementById('cpCloudOpen')) return;
-    if (!gCfg.clientId && !dCfg.appKey) return;
+    if (!(gCfg.clientId && gCfg.pickerApiKey) && !dCfg.appKey) return;
     var row = document.createElement('div');
     row.id = 'cpCloudOpen';
     row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px';
-    if (gCfg.clientId) {
+    if (gCfg.clientId && gCfg.pickerApiKey) {
       var b1 = document.createElement('button');
       b1.type = 'button'; b1.className = 'btn ghost'; b1.id = 'cpOpenDrive';
       b1.innerHTML = svgDrive() + 'Driveから選ぶ';
