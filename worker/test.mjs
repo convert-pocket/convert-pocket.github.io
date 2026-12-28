@@ -1,6 +1,6 @@
 /* Worker単体テスト: node worker/test.mjs
    SigV4署名・Firebase IDトークン検証・1時間期限・所有者チェックをモックで実測 */
-import { createHandler, sigV4Headers, makeKey, parseKey, parseListXml } from './src/index.js';
+import { createHandler, sigV4Headers, makeKey, parseKey, parseListXml, validateFetchUrl, fetchFileName } from './src/index.js';
 
 let pass = 0, fail = 0;
 function ok(cond, label) {
@@ -60,6 +60,19 @@ async function mockFetch(url, opts = {}) {
       return new Response(hit.body, { status: 200, headers: { 'Content-Type': hit.type } });
     }
   }
+  if (url === 'https://example.com/photo.png') {
+    return new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { 'Content-Type': 'image/png' } });
+  }
+  if (url === 'https://example.com/redir') {
+    return new Response(null, { status: 302, headers: { Location: 'http://127.0.0.1/admin' } });
+  }
+  if (url === 'https://example.com/redir-ok') {
+    return new Response(null, { status: 302, headers: { Location: 'https://example.com/photo.png' } });
+  }
+  if (url === 'https://example.com/big.bin') {
+    return new Response(new Uint8Array(10), { status: 200, headers: { 'Content-Length': String(26 * 1024 * 1024) } });
+  }
+  if (url === 'https://example.com/missing.png') return new Response('nf', { status: 404 });
   return new Response('unexpected ' + url, { status: 500 });
 }
 
@@ -139,6 +152,31 @@ ok(res.status === 200 && store.size === 0, '全削除');
 /* --- CORS --- */
 res = await handle(new Request('https://worker.example/list', { method: 'OPTIONS', headers: ORIGIN }), env);
 ok(res.status === 204 && res.headers.get('Access-Control-Allow-Origin') === 'https://convert-pocket.github.io', 'CORSプリフライト');
+
+/* --- URL取り込みプロキシ /fetch --- */
+const fetchCall = (uid, url) => call('POST', '/fetch', { uid, body: JSON.stringify({ url }),
+  headers: { 'Content-Type': 'application/json' } });
+res = await fetchCall(null, 'https://example.com/photo.png');
+ok(res.status === 401, '/fetch 未ログインは401');
+res = await fetchCall('uid1', 'https://example.com/photo.png');
+const fetched = new Uint8Array(await res.arrayBuffer());
+ok(res.status === 200 && fetched.length === 4 && decodeURIComponent(res.headers.get('X-File-Name')) === 'photo.png', '/fetch 取得成功＋ファイル名');
+res = await fetchCall('uid1', 'https://example.com/redir-ok');
+ok(res.status === 200, '/fetch 正当なリダイレクト追従');
+for (const bad of ['http://127.0.0.1/admin', 'http://10.0.0.5/', 'http://192.168.1.1/', 'http://169.254.169.254/latest/meta-data/',
+                   'http://[::1]/', 'http://localhost:8000/', 'https://foo.local/', 'https://metadata/', 'ftp://example.com/x',
+                   'https://example.com:8080/x', 'https://user:pass@example.com/x']) {
+  res = await fetchCall('uid1', bad);
+  ok(res.status === 400, '/fetch 拒否: ' + bad);
+}
+res = await fetchCall('uid1', 'https://example.com/redir');
+ok(res.status === 400, '/fetch 内部へのリダイレクト拒否');
+res = await fetchCall('uid1', 'https://example.com/big.bin');
+ok(res.status === 413, '/fetch 25MB超は413');
+res = await fetchCall('uid1', 'https://example.com/missing.png');
+ok(res.status === 502 && (await res.json()).error.includes('HTTP 404'), '/fetch 404は日本語案内');
+ok(fetchFileName('https://x.example/a/', "attachment; filename*=UTF-8''%E3%83%86%E3%82%B9%E3%83%88.pdf", 'application/pdf') === 'テスト.pdf', 'Content-Disposition日本語名');
+try { validateFetchUrl('https://8.8.8.8/x.png'); ok(true, '公開IPは許可'); } catch { ok(false, '公開IPは許可'); }
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

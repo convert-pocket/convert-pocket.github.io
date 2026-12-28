@@ -53,6 +53,7 @@ function corsHeaders(request) {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-File-Name',
+    'Access-Control-Expose-Headers': 'X-File-Name, Content-Disposition',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -191,6 +192,169 @@ async function listUserFiles(env, fetchFn, now, uid) {
   return alive.sort((a, b) => b.expiresAt - a.expiresAt);
 }
 
+/* ---------- URL取り込みプロキシ（/fetch）SSRF対策 ----------
+   - Googleログイン必須（ハンドラ冒頭の認証を通過したもののみ）
+   - http/https・標準ポート（80/443）のみ、認証情報付きURL不可
+   - プライベート/ループバック/リンクローカル/予約IP・内部ホスト名を拒否
+   - リダイレクトは手動で最大4回、各遷移先も同じ検証を通す
+   - 25MB上限（Content-Length事前チェック＋ストリーム計測）、20秒タイムアウト
+   ※ ホスト名のDNS解決先までは固定できないため、IPリテラル・内部名の遮断と
+      ログイン必須・サイズ/時間上限で被害範囲を抑える */
+const FETCH_MAX_BYTES = 25 * 1024 * 1024;
+const FETCH_TIMEOUT_MS = 20000;
+const FETCH_MAX_REDIRECTS = 4;
+
+function isPrivateIPv4(ip) {
+  const p = ip.split('.').map(Number);
+  if (p.length !== 4 || p.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = p;
+  return a === 0 || a === 10 || a === 127 ||                 // 自分自身/プライベート/ループバック
+    (a === 169 && b === 254) ||                              // リンクローカル（クラウドメタデータ含む）
+    (a === 172 && b >= 16 && b <= 31) ||                     // プライベート
+    (a === 192 && b === 168) ||                              // プライベート
+    (a === 100 && b >= 64 && b <= 127) ||                    // CGNAT
+    (a === 198 && (b === 18 || b === 19)) ||                 // ベンチマーク用
+    (a === 192 && b === 0) || (a === 198 && b === 51) || (a === 203 && b === 0) || // 文書用TEST-NET等
+    a >= 224;                                                // マルチキャスト/予約
+}
+function isPrivateIPv6(host) {
+  const h = host.toLowerCase().replace(/^\[|\]$/g, '');
+  if (h === '::1' || h === '::') return true;
+  if (/^fe[89ab]/.test(h)) return true;                      // fe80::/10 リンクローカル
+  if (/^f[cd]/.test(h)) return true;                         // fc00::/7 ユニークローカル
+  if (/^ff/.test(h)) return true;                            // マルチキャスト
+  if (h.startsWith('2001:db8')) return true;                 // 文書用
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(h);    // IPv4射影
+  if (mapped) return isPrivateIPv4(mapped[1]);
+  return false;
+}
+export function validateFetchUrl(raw, selfHost) {
+  let u;
+  try { u = new URL(String(raw || '')); } catch { throw new Error('bad-url'); }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('bad-scheme');
+  if (u.username || u.password) throw new Error('bad-url');
+  if (u.port && u.port !== '80' && u.port !== '443') throw new Error('bad-port');
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  if (!host) throw new Error('bad-url');
+  if (selfHost && host === String(selfHost).toLowerCase()) throw new Error('blocked-host');
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
+      host.endsWith('.internal') || host.endsWith('.home.arpa') || host.endsWith('.lan') ||
+      host.endsWith('.intranet') || host.endsWith('.corp')) throw new Error('blocked-host');
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+    if (isPrivateIPv4(host)) throw new Error('blocked-host');
+  } else if (host.includes(':')) {
+    if (isPrivateIPv6(host)) throw new Error('blocked-host');
+  } else if (!host.includes('.')) {
+    throw new Error('blocked-host'); // ドットのない単一ラベルは内部名の可能性
+  }
+  return u;
+}
+const EXT_BY_TYPE = {
+  'image/png': '.png', 'image/jpeg': '.jpg', 'image/gif': '.gif', 'image/webp': '.webp',
+  'image/svg+xml': '.svg', 'application/pdf': '.pdf', 'audio/mpeg': '.mp3', 'audio/wav': '.wav',
+  'audio/ogg': '.ogg', 'video/mp4': '.mp4', 'video/webm': '.webm', 'application/zip': '.zip',
+  'text/plain': '.txt', 'text/csv': '.csv', 'application/json': '.json',
+};
+export function fetchFileName(finalUrl, disposition, contentType) {
+  const cd = String(disposition || '');
+  let m = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd);
+  if (m) { try { return sanitizeName(decodeURIComponent(m[1].trim().replace(/^"|"$/g, ''))); } catch {} }
+  m = /filename\s*=\s*"([^"]+)"/i.exec(cd) || /filename\s*=\s*([^;]+)/i.exec(cd);
+  if (m) return sanitizeName(m[1].trim());
+  try {
+    const base = decodeURIComponent(new URL(finalUrl).pathname.split('/').filter(Boolean).pop() || '');
+    if (base && /\.[A-Za-z0-9]{1,10}$/.test(base)) return sanitizeName(base);
+    if (base) return sanitizeName(base + (EXT_BY_TYPE[String(contentType || '').split(';')[0].trim()] || ''));
+  } catch {}
+  return 'download' + (EXT_BY_TYPE[String(contentType || '').split(';')[0].trim()] || '.bin');
+}
+async function handleFetchProxy(request, fetchFn, cors) {
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse(400, { error: 'URLを指定してください' }, cors); }
+  const selfHost = new URL(request.url).hostname;
+  let target;
+  try { target = validateFetchUrl(body && body.url, selfHost); }
+  catch (e) {
+    const msg = e.message === 'blocked-host'
+      ? 'このURL先は安全のため取得できません（内部ネットワーク等のアドレスです）'
+      : e.message === 'bad-port'
+        ? '標準ポート（80/443）のURLだけ取得できます'
+        : 'http:// または https:// で始まる正しいURLを入力してください';
+    return jsonResponse(400, { error: msg }, cors);
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    let res = null;
+    for (let hop = 0; hop <= FETCH_MAX_REDIRECTS; hop++) {
+      res = await fetchFn(target.href, {
+        method: 'GET', redirect: 'manual', signal: ctrl.signal,
+        headers: {
+          'User-Agent': 'ConvertPocket/1.0 (+https://convert-pocket.github.io/)',
+          'Accept': '*/*',
+        },
+      });
+      if (res.status >= 300 && res.status < 400 && res.headers.get('Location')) {
+        if (hop === FETCH_MAX_REDIRECTS) return jsonResponse(502, { error: 'リダイレクトが多すぎて取得できませんでした' }, cors);
+        try { target = validateFetchUrl(new URL(res.headers.get('Location'), target).href, selfHost); }
+        catch { return jsonResponse(400, { error: 'リダイレクト先が安全でないため取得を中止しました' }, cors); }
+        continue;
+      }
+      break;
+    }
+    if (!res.ok) {
+      return jsonResponse(502, { error: `URL先から取得できませんでした（HTTP ${res.status}）。URLが正しいか、ログインが必要なページでないか確認してください` }, cors);
+    }
+    const declared = Number(res.headers.get('Content-Length') || 0);
+    if (declared > FETCH_MAX_BYTES) {
+      return jsonResponse(413, { error: '25MBを超えるファイルはURLから取り込めません。ダウンロードしてからファイル選択で追加してください' }, cors);
+    }
+    const chunks = [];
+    let total = 0;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > FETCH_MAX_BYTES) {
+          try { await reader.cancel(); } catch {}
+          return jsonResponse(413, { error: '25MBを超えるファイルはURLから取り込めません。ダウンロードしてからファイル選択で追加してください' }, cors);
+        }
+        chunks.push(value);
+      }
+    } else {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.length > FETCH_MAX_BYTES) {
+        return jsonResponse(413, { error: '25MBを超えるファイルはURLから取り込めません。ダウンロードしてからファイル選択で追加してください' }, cors);
+      }
+      chunks.push(buf); total = buf.length;
+    }
+    if (!total) return jsonResponse(502, { error: 'URL先のファイルが空でした' }, cors);
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) { out.set(c, off); off += c.length; }
+    const type = res.headers.get('Content-Type') || 'application/octet-stream';
+    const name = fetchFileName(target.href, res.headers.get('Content-Disposition'), type);
+    return new Response(out, {
+      status: 200,
+      headers: {
+        ...cors,
+        'Content-Type': type,
+        'X-File-Name': encodeURIComponent(name),
+        'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(name)}`,
+      },
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      return jsonResponse(504, { error: 'URL先の応答が遅く、時間切れになりました。時間をおいて再度お試しください' }, cors);
+    }
+    return jsonResponse(502, { error: 'URL先に接続できませんでした。URLが正しいか確認してください' }, cors);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ---------- ハンドラ ---------- */
 export function createHandler(deps = {}) {
   const fetchFn = deps.fetch || ((...a) => fetch(...a));
@@ -208,6 +372,10 @@ export function createHandler(deps = {}) {
         user = await verifyIdToken(token, fetchFn, now);
       } catch {
         return jsonResponse(401, { error: 'ログインが必要です' }, cors);
+      }
+
+      if (url.pathname === '/fetch' && request.method === 'POST') {
+        return handleFetchProxy(request, fetchFn, cors);
       }
 
       if (url.pathname === '/upload' && request.method === 'POST') {

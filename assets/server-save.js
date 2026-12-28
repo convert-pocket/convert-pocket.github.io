@@ -165,6 +165,24 @@
     });
   }
   window.cpServerSave=function(blob,name){return saveToServer(blob,name);};
+  /* URL取り込み（url-open.js）用: ログイン中ならIDトークン、未ログインならnull。
+     ログイン形跡がある場合は状態復元を待ってから判定する */
+  window.cpServerIdToken=function(){
+    if(currentUser)return currentUser.getIdToken().catch(function(){return null;});
+    if(authResolved)return Promise.resolve(null);
+    if(!hasAuthHint()&&!authPromise)return Promise.resolve(null);
+    return ensureAuth().then(function(){
+      return new Promise(function(resolve){
+        var tries=0;
+        (function check(){
+          if(currentUser){currentUser.getIdToken().then(resolve,function(){resolve(null);});return;}
+          if(authResolved||++tries>20){resolve(null);return;}
+          setTimeout(check,150);
+        })();
+      });
+    }).catch(function(){return null;});
+  };
+  window.cpServerLogin=function(){login();};
   /* 変換・作成完了時の自動保存。ログイン中のみ。ログイン状態の復元待ちなら解決後に判定する */
   function autoSave(blob,name){
     if(!workerUrl||!blob)return;
