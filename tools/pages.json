@@ -1230,5 +1230,40 @@
     "url": "https://convert-pocket.github.io/guide/image-to-pdf-guide/",
     "title": "画像をPDFに変換する方法【写真・スキャンをまとめる】",
     "kind": "guide"
+  },
+  {
+    "slug": "guide/ocr-guide",
+    "path": "guide/ocr-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/ocr-guide/",
+    "title": "画像の文字をテキスト化する方法【OCRのやり方】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/pdf-to-image-guide",
+    "path": "guide/pdf-to-image-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/pdf-to-image-guide/",
+    "title": "PDFをJPG・PNG画像に変換する方法【ページを画像化】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/zip-guide",
+    "path": "guide/zip-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/zip-guide/",
+    "title": "ZIPファイルの作り方と解凍方法【複数ファイルをまとめる】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/id-photo-guide",
+    "path": "guide/id-photo-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/id-photo-guide/",
+    "title": "証明写真を自宅で作る方法【履歴書・パスポート対応】",
+    "kind": "guide"
+  },
+  {
+    "slug": "guide/invoice-guide",
+    "path": "guide/invoice-guide/index.html",
+    "url": "https://convert-pocket.github.io/guide/invoice-guide/",
+    "title": "請求書の作り方【明細・消費税・インボイス対応】",
+    "kind": "guide"
   }
 ]
