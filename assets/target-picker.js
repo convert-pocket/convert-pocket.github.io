@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var IMG_FMT = 'png jpg jpeg webp gif bmp ico tiff tif'.split(' ');
+  var IMG_FMT = 'png jpg jpeg webp gif bmp ico tiff tif svg'.split(' ');
   var AUD_FMT = 'mp3 wav ogg m4a flac aac opus aiff aif wma'.split(' ');
   var VID_FMT = 'mp4 webm mov mkv avi'.split(' ');
   var DOC_FMT = 'txt html csv json xlsx ttf woff woff2'.split(' ');

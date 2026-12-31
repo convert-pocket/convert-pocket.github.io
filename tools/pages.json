@@ -1085,6 +1085,20 @@
     "kind": "pair"
   },
   {
+    "slug": "jpg-to-svg",
+    "path": "jpg-to-svg/index.html",
+    "url": "https://convert-pocket.github.io/jpg-to-svg/",
+    "title": "JPGをSVGに変換",
+    "kind": "pair"
+  },
+  {
+    "slug": "svg-to-jpg",
+    "path": "svg-to-jpg/index.html",
+    "url": "https://convert-pocket.github.io/svg-to-jpg/",
+    "title": "SVGをJPGに変換",
+    "kind": "pair"
+  },
+  {
     "slug": "image-to-pdf",
     "path": "image-to-pdf/index.html",
     "url": "https://convert-pocket.github.io/image-to-pdf/",

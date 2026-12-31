@@ -469,6 +469,8 @@ const PAGES=[
   {slug:'jpg-to-webp',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'webp',title:'JPGをWebPに変換',h1:'JPG → WebP 変換'},
   {slug:'webp-to-png',kind:'pair',cat:'image',from:['webp'],target:'png',title:'WebPをPNGに変換',h1:'WebP → PNG 変換'},
   {slug:'webp-to-jpg',kind:'pair',cat:'image',from:['webp'],target:'jpg',title:'WebPをJPGに変換',h1:'WebP → JPG 変換'},
+  {slug:'svg-to-jpg',kind:'pair',cat:'image',from:['svg'],target:'jpg',title:'SVGをJPGに変換',h1:'SVG → JPG 変換',desc:'SVGファイルをJPG画像に変換。xmlns無し・viewBoxのみのSVGにも対応し、透過部分は白背景になります。アップロード不要、ブラウザ内処理、無料・登録不要。',lead:'SVGをJPG画像に変換します。サイズ指定のないSVGや小さいアイコンSVGも、きれいに描画してから変換します。透過部分は白背景になります。'},
+  {slug:'jpg-to-svg',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'svg',title:'JPGをSVGに変換',h1:'JPG → SVG 変換',desc:'JPG画像をSVGファイルに変換。元のJPGをそのまま埋め込むため画質は落ちません（ベクター化ではありません）。アップロード不要、ブラウザ内処理、無料・登録不要。',lead:'JPGをSVGファイルに変換します。元のJPG画像をSVGの中に埋め込む方式のため画質はそのままですが、拡大しても粗くならないベクター化ではありません。'},
   {slug:'image-to-pdf',kind:'pair',cat:'image',from:['png','jpg','jpeg','webp','heic','heif','bmp'],target:'pdf',title:'画像をPDFに変換',h1:'画像 → PDF 変換'},
   {slug:'html-to-pdf',kind:'pair',cat:'pdf',from:['html','htm'],target:'pdf',title:'HTMLをPDFに変換',h1:'HTML → PDF 変換',desc:'HTMLファイルをPDFに変換。外部リソースとスクリプトは無効化して安全にレンダリングします。アップロード不要、ブラウザ内処理、無料・登録不要。',lead:'HTMLファイルをドロップするだけでPDFに変換できます。スクリプトや外部読み込みは無効化されるため、レイアウトはファイル内のCSSの範囲で再現されます。'},
   {slug:'pdf-to-png',kind:'pair',cat:'pdf',from:['pdf'],target:'png',title:'PDFをPNGに変換',h1:'PDF → PNG 変換'},
@@ -530,6 +532,8 @@ function faqs(p){
   if(p.slug==='image-watermark')base.unshift(['透かしを全体に敷けますか？','はい。配置で「繰り返し」を選ぶと、斜めに繰り返し配置されます。透明度も調整できます。']);
   if(p.slug==='image-round')base.unshift(['背景は透明になりますか？','はい。切り取られた部分は透明な透過PNGで出力されます。円形は中央を正方形に切り抜いてから円形にします。']);
   if(p.slug==='svg-to-png')base.unshift(['出力サイズは指定できますか？','幅をpxで指定できます。高さは元の縦横比に合わせて自動計算されます。']);
+  if(p.slug==='svg-to-jpg')base.unshift(['透過部分はどうなりますか？','JPGは透過に対応していないため、透過部分は白背景になります。透過を保ちたい場合はSVG→PNG変換をお使いください。'],['サイズ指定のないSVGでも変換できますか？','はい。viewBoxだけのSVGや小さいアイコンSVGも、縦横比を保って描画してからJPGに変換します。']);
+  if(p.slug==='jpg-to-svg')base.unshift(['ベクター化（トレース）されますか？','いいえ。元のJPG画像をSVGファイルの中に埋め込む方式です。画質は落ちませんが、拡大すると元のJPGと同じように粗くなります。']);
   if(p.slug==='audio-normalize')base.unshift(['ノイズ除去や音量アップとの違いは？','正規化は全体の音量バランス（ラウドネス）を基準値に揃える処理です。単に大きくする音量アップや、環境音を消すノイズ除去とは目的が違います。']);
   if(p.slug==='audio-fade')base.unshift(['フェードの秒数はどう指定しますか？','冒頭のフェードインと末尾のフェードアウトを、それぞれ秒数で指定します。片方だけ0秒にすることもできます。']);
   if(p.slug==='audio-pitch')base.unshift(['再生時間は変わりますか？','変わりません。ピッチだけを高く・低く変更します。']);
@@ -7392,7 +7396,7 @@ ${faq}
 ${script}
 <script src="../assets/cloud-save-config.js"></script>
 <script src="../assets/cloud-save.js"></script>
-<script src="../assets/cp-ui.js?v=20261231n"></script>
+<script src="../assets/cp-ui.js?v=20261231p"></script>
 <script src="../assets/i18n.js"></script>
 </body>
 </html>
@@ -7733,7 +7737,7 @@ ${others}
 ${guideFooter(prefix)}
 <script src="${prefix}assets/cloud-save-config.js"><\/script>
 <script src="${prefix}assets/cloud-save.js"><\/script>
-<script src="${prefix}assets/cp-ui.js?v=20261231n"><\/script>
+<script src="${prefix}assets/cp-ui.js?v=20261231p"><\/script>
 <script src="${prefix}assets/i18n.js"><\/script>
 </body>
 </html>
@@ -7756,7 +7760,7 @@ ${cards}
 ${guideFooter(prefix)}
 <script src="${prefix}assets/cloud-save-config.js"><\/script>
 <script src="${prefix}assets/cloud-save.js"><\/script>
-<script src="${prefix}assets/cp-ui.js?v=20261231n"><\/script>
+<script src="${prefix}assets/cp-ui.js?v=20261231p"><\/script>
 <script src="${prefix}assets/i18n.js"><\/script>
 </body>
 </html>

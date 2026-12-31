@@ -544,7 +544,7 @@ const baseOf=name=>name.replace(/\.[^.]+$/,'');
 
 /* ===== 対応形式 ===== */
 const IMG_IN=['png','jpg','jpeg','webp','gif','bmp','heic','heif','svg','avif','tiff','tif','tga','ppm','pgm','pbm','ico','jfif','dds','pcx','cur','wbmp'];
-const IMG_OUT=['png','jpg','webp','gif','bmp','ico','tiff','pdf'];
+const IMG_OUT=['png','jpg','webp','gif','bmp','ico','tiff','svg','pdf'];
 const AUD_IN=['mp3','wav','ogg','m4a','flac','aac','opus','wma','aiff','aif','amr','ac3','mp2','au','voc','spx','gsm','3ga','caf','mka','wv','dts','ra'];
 const AUD_OUT=['mp3','wav','ogg','m4a','flac','aac','opus','aiff','wma'];
 const VID_IN=['mp4','webm','mov','mkv','avi','m4v','3gp','wmv','flv','mpeg','mpg','mts','m2ts','ts','vob','asf','f4v','ogv','rm','rmvb','3g2','3gpp','m1v','mpv','mod','divx','qt','mxf'];
@@ -586,7 +586,7 @@ function targetsFor(ext){
   if(c==='font')return['ttf','woff','woff2'].filter(t=>t!==ext); // OTFは入力のみ（書き出し未対応のため変換先に出さない）
   return[];
 }
-const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（位置情報）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）',imgtext:'文字入れ（PNG）',imgfilter:'フィルター（PNG）',watermark:'透かし（PNG）',imground:'角丸・円形（透過PNG）',svgtopng:'PNG（幅指定）',normalize:'音量正規化（MP3）',fade:'フェード（MP3）',pitch:'ピッチ変更（MP3）',vcrop:'動画切り抜き（MP4）',pdftext:'テキスト抽出（TXT）',gifcompress:'GIF圧縮',upscale:'画像拡大（PNG）',areverse:'逆再生（MP3）',vloop:'動画ループ（MP4）',pdfwm:'透かし文字（PDF）',mosaic:'モザイク・ぼかし（PNG）',asplit:'音声分割（MP3複数）',facemosaic:'自動顔モザイク（PNG）',transcribe:'文字起こし（TXT・字幕SRT）',voladj:'音量調整（%指定）',gifspeed:'GIF速度変更',border:'枠・余白追加（PNG）',pdfpagenum:'ページ番号追加（PDF）',imgadjust:'色調補正（PNG）',imgsplit:'画像分割（連番PNG）',collage:'コラージュ作成（PNG）',vignette:'ビネット・ぼかし背景（PNG）',thumbnail:'サムネイル作成（PNG）',silence:'無音カット（MP3）',waveform:'波形画像生成（PNG）',vreverse:'動画逆再生（MP4）',pdfsplit:'PDF分割（1ページずつ）',pdfmeta:'メタデータ削除・編集（PDF）',sharpen:'シャープ・鮮明化（PNG）',duotone:'デュオトーン（PNG）',pixel:'ドット絵化（PNG）',ascii:'アスキーアート（TXT・PNG）',gifhq:'GIF高画質変換',audioeq:'イコライザー（MP3）',reverb:'リバーブ・エコー（MP3）',videofade:'フェードイン/アウト（MP4）',pdfbooklet:'小冊子面付け（PDF）',pdfcrop:'余白カット（PDF）',rotfree:'自由回転（PNG）',flip:'反転（PNG）',partcolor:'部分カラー（PNG）',tone:'ガンマ調整（PNG）',speedpitch:'速度＋ピッチ変更（MP3）',channel:'モノラル⇔ステレオ（MP3）',pdfimages:'PDF内画像抽出',pdfblank:'白紙追加・空白削除（PDF）',oil:'油絵・水彩風（PNG）',glitch:'グリッチ加工（PNG）',boomerang:'ブーメラン動画（往復・MP4）',audio8d:'8Dオーディオ風（MP3）',pdfredact:'黒塗り（範囲指定は専用ページ）',chart:'グラフ作成',wordcloud:'ワードクラウド',pwstrength:'パスワード強度チェック',txt:'テキスト（TXT）',html:'HTML',csv:'CSV',json:'JSON',xlsx:'Excel（XLSX）',ttf:'TTFフォント',woff:'WOFFフォント',woff2:'WOFF2フォント',wma:'WMA',tiff:'TIFF',targz:'TAR.GZ作成（まとめる）'};
+const TARGET_LABEL={extract:'展開する',denoise:'ノイズ除去（音声→MP3）',bgremove:'背景透過（PNG）',ocr:'文字起こし OCR（TXT）',compress:'圧縮（可逆/不可逆）',resize:'リサイズ（横1280px）',mono:'モノクロ（PNG）',volume:'音量アップ（MP3）',speed:'速度1.5倍（MP3）',mute:'音声を消す（MP4）',rotate:'右に90°回転（PNG）',noexif:'EXIF削除（位置情報）',v720:'動画圧縮 720p（MP4）',thumb:'サムネイル抽出（PNG）',merge:'PDF結合（1つにまとめる）',vtrim:'動画トリミング（MP4）',atrim:'音声トリミング（MP3）',blur:'ぼかし（PNG）',pdfpages:'ページ抽出（PDF）',vrotate:'動画回転90°（MP4）',amerge:'音声結合（1つにまとめる）',iresize:'リサイズ（幅指定）',icrop:'切り抜き（中央・PNG）',vspeed:'動画速度変更（MP4）',pdfcompress:'PDF圧縮',imggif:'GIFアニメーション作成',pdfrotate:'PDF回転',zipmake:'ZIP作成（まとめる）',imgtext:'文字入れ（PNG）',imgfilter:'フィルター（PNG）',watermark:'透かし（PNG）',imground:'角丸・円形（透過PNG）',svgtopng:'PNG（幅指定）',svg:'SVG（画像を埋め込み）',normalize:'音量正規化（MP3）',fade:'フェード（MP3）',pitch:'ピッチ変更（MP3）',vcrop:'動画切り抜き（MP4）',pdftext:'テキスト抽出（TXT）',gifcompress:'GIF圧縮',upscale:'画像拡大（PNG）',areverse:'逆再生（MP3）',vloop:'動画ループ（MP4）',pdfwm:'透かし文字（PDF）',mosaic:'モザイク・ぼかし（PNG）',asplit:'音声分割（MP3複数）',facemosaic:'自動顔モザイク（PNG）',transcribe:'文字起こし（TXT・字幕SRT）',voladj:'音量調整（%指定）',gifspeed:'GIF速度変更',border:'枠・余白追加（PNG）',pdfpagenum:'ページ番号追加（PDF）',imgadjust:'色調補正（PNG）',imgsplit:'画像分割（連番PNG）',collage:'コラージュ作成（PNG）',vignette:'ビネット・ぼかし背景（PNG）',thumbnail:'サムネイル作成（PNG）',silence:'無音カット（MP3）',waveform:'波形画像生成（PNG）',vreverse:'動画逆再生（MP4）',pdfsplit:'PDF分割（1ページずつ）',pdfmeta:'メタデータ削除・編集（PDF）',sharpen:'シャープ・鮮明化（PNG）',duotone:'デュオトーン（PNG）',pixel:'ドット絵化（PNG）',ascii:'アスキーアート（TXT・PNG）',gifhq:'GIF高画質変換',audioeq:'イコライザー（MP3）',reverb:'リバーブ・エコー（MP3）',videofade:'フェードイン/アウト（MP4）',pdfbooklet:'小冊子面付け（PDF）',pdfcrop:'余白カット（PDF）',rotfree:'自由回転（PNG）',flip:'反転（PNG）',partcolor:'部分カラー（PNG）',tone:'ガンマ調整（PNG）',speedpitch:'速度＋ピッチ変更（MP3）',channel:'モノラル⇔ステレオ（MP3）',pdfimages:'PDF内画像抽出',pdfblank:'白紙追加・空白削除（PDF）',oil:'油絵・水彩風（PNG）',glitch:'グリッチ加工（PNG）',boomerang:'ブーメラン動画（往復・MP4）',audio8d:'8Dオーディオ風（MP3）',pdfredact:'黒塗り（範囲指定は専用ページ）',chart:'グラフ作成',wordcloud:'ワードクラウド',pwstrength:'パスワード強度チェック',txt:'テキスト（TXT）',html:'HTML',csv:'CSV',json:'JSON',xlsx:'Excel（XLSX）',ttf:'TTFフォント',woff:'WOFFフォント',woff2:'WOFF2フォント',wma:'WMA',tiff:'TIFF',targz:'TAR.GZ作成（まとめる）'};
 /* ===== 推定出力サイズ =====
    入力ファイルのメタデータ（尺・寸法・ページ数）と変換先・パラメータから
    出力サイズを概算する。あくまで目安（表示は「推定 ~○○」）。 */
@@ -723,7 +723,7 @@ function estimateOutputSizeSync(file,target,opts,meta){
     return size*1.0;
   }
   // 画像出力: 寸法×形式係数×複雑さ（入力のbytes/pxから推定）
-  const imgTargets=['png','jpg','webp','bmp','ico','pdf','bgremove','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','upscale','mosaic','facemosaic','border','imgadjust','imgsplit','collage','vignette','thumbnail','sharpen','duotone','pixel','rotfree','flip','partcolor','tone','oil','glitch','svgtopng'];
+  const imgTargets=['png','jpg','webp','bmp','ico','pdf','bgremove','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','upscale','mosaic','facemosaic','border','imgadjust','imgsplit','collage','vignette','thumbnail','sharpen','duotone','pixel','rotfree','flip','partcolor','tone','oil','glitch','svgtopng','svg'];
   if(imgTargets.includes(target)){
     let w=meta.width||0,h=meta.height||0;
     if(!w||!h)return size*({jpg:0.35,webp:0.28,png:1.6,bmp:4,ico:0.05,pdf:0.5,compress:0.45,bgremove:1.4,upscale:3.2,resize:0.6}[target]||1.1);
@@ -937,6 +937,8 @@ const TOOL_CATS=[
     ['画像に透かし','image-watermark/','透明度・配置・繰り返し指定'],
     ['画像の角丸・円形切り抜き','image-round/','透過PNGでアイコン作成に'],
     ['SVGをPNGに変換','svg-to-png/','幅指定でPNGにラスタライズ'],
+    ['SVGをJPGに変換','svg-to-jpg/','SVGをJPG画像に'],
+    ['JPGをSVGに変換','jpg-to-svg/','JPGをSVGファイルに（画像埋め込み）'],
     ['GIF圧縮','gif-compressor/','fps・幅削減で軽量化、削減率表示'],
     ['画像拡大','image-upscale/','2倍・3倍に拡大（補間＋シャープ風、AI超解像ではありません）'],
     ['画像モザイク','image-mosaic/','全体モザイク・強いぼかしで顔や個人情報を隠す'],
@@ -1096,6 +1098,8 @@ const SEARCH_ITEMS=[
   ['画像に透かし','image-watermark/','画像 透かし ウォーターマーク watermark 転載防止 透明度'],
   ['画像の角丸・円形切り抜き','image-round/','画像 角丸 円形 切り抜き 透過 png アイコン'],
   ['SVGをPNGに変換','svg-to-png/','svg png 変換 ラスタライズ ロゴ アイコン'],
+  ['SVGをJPGに変換','svg-to-jpg/','svg jpg jpeg 変換 ラスタライズ ロゴ アイコン'],
+  ['JPGをSVGに変換','jpg-to-svg/','jpg jpeg svg 変換 画像埋め込み'],
   ['音量正規化','audio-normalize/','音量 正規化 ラウドネス loudnorm 統一 mp3'],
   ['音声フェード','audio-fade/','音声 フェードイン フェードアウト fade mp3'],
   ['音声ピッチ変更','audio-pitch/','音声 ピッチ 声 高さ 変更 pitch mp3'],
@@ -1916,6 +1920,50 @@ async function optimisePngLossless(blob){
     return blob;
   }
 }
+async function loadSvgBitmap(file){
+  // SVGは書き出し元によって xmlns が無い / width・height が % や無指定 /
+  // viewBox だけ、という形が多く、そのまま <img> に渡すと読めなかったり
+  // 300x150 の既定サイズでぼやけたりする。テキストとして整えてから読む。
+  let text;
+  try{text=await file.text()}catch(e){throw new Error('SVGを読み取れませんでした')}
+  text=text.replace(/^\uFEFF/,'');
+  const m=text.match(/<svg\b([^>]*)>/i);
+  if(!m)throw new Error('SVGを読み取れませんでした（<svg>タグがありません）');
+  const attrs=m[1];
+  const attr=n=>{const a=attrs.match(new RegExp('\\b'+n+'\\s*=\\s*["\']([^"\']*)["\']','i'));return a?a[1].trim():''};
+  const len=v=>{
+    const mm=String(v||'').match(/^([0-9]*\.?[0-9]+)\s*(px|pt|pc|mm|cm|in|em|rem)?$/i);
+    if(!mm)return 0;
+    const f={px:1,pt:96/72,pc:16,mm:96/25.4,cm:96/2.54,in:96,em:16,rem:16}[(mm[2]||'px').toLowerCase()]||1;
+    return parseFloat(mm[1])*f;
+  };
+  const vb=attr('viewBox').split(/[\s,]+/).map(Number);
+  const vbW=vb.length===4&&vb[2]>0?vb[2]:0, vbH=vb.length===4&&vb[3]>0?vb[3]:0;
+  let w=len(attr('width')), h=len(attr('height'));
+  if(!w&&vbW)w=vbW;
+  if(!h&&vbH)h=vbH;
+  if(w&&!h&&vbW&&vbH)h=w*vbH/vbW;
+  if(h&&!w&&vbW&&vbH)w=h*vbW/vbH;
+  if(!w||!h){w=w||800;h=h||600}
+  // 小さいアイコンSVGはそのままだと数十pxのJPGになってしまうため512pxまで拡大、
+  // 巨大なものはメモリ保護のため4096pxに抑える（縦横比は維持）
+  const longest=Math.max(w,h);
+  if(longest<512){const k=512/longest;w*=k;h*=k}
+  else if(longest>4096){const k=4096/longest;w*=k;h*=k}
+  w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));
+  let head='<svg'+attrs;
+  if(!/\bxmlns\s*=/i.test(attrs))head+=' xmlns="http://www.w3.org/2000/svg"';
+  head=head.replace(/\s(width|height)\s*=\s*["'][^"']*["']/gi,'');
+  head+=` width="${w}" height="${h}">`;
+  const fixed=text.slice(0,m.index)+head+text.slice(m.index+m[0].length);
+  const url=URL.createObjectURL(new Blob([fixed],{type:'image/svg+xml;charset=utf-8'}));
+  try{
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('SVGを読み取れませんでした'));img.src=url});
+    img.width=w;img.height=h;
+    return img;
+  }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
 async function loadBitmap(file){
   if(window.CPExt&&CPExt.IMAGE_EXTS.includes(extOf(file.name)))return CPExt.decodeImage(file);
   if(['heic','heif'].includes(extOf(file.name))){
@@ -1924,15 +1972,7 @@ async function loadBitmap(file){
     catch(e){throw new Error('HEIC画像を読み取れませんでした。ファイルが壊れているか、対応していないHEIC形式の可能性があります')}
     return createImageBitmap(Array.isArray(out)?out[0]:out);
   }
-  if(extOf(file.name)==='svg'){
-    const url=URL.createObjectURL(file);
-    try{
-      const img=new Image();
-      await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('SVGを読み取れませんでした'));img.src=url});
-      if(!img.naturalWidth||!img.naturalHeight){img.width=800;img.height=600}
-      return img;
-    }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
-  }
+  if(extOf(file.name)==='svg')return loadSvgBitmap(file);
   return createImageBitmap(file);
 }
 /* シャープ風フィルタ: アンシャープマスク相当の畳み込みで輪郭を少し強調する */
@@ -2082,6 +2122,27 @@ function cpEncodeGifBlob(c){
 }
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
+  if(job.target==='svg'){
+    // ラスタ画像をSVGに埋め込む（ベクター化ではないため拡大すると粗くなる）。
+    // JPG入力でサイズ変更がなければ元のJPGをそのまま埋め込み、画質を落とさない。
+    const maxW0=Math.max(0,Math.round(Number(job.maxWidth)||0));
+    let w=bmp.width,h=bmp.height;
+    if(maxW0&&w>maxW0){h=Math.max(1,Math.round(h*maxW0/w));w=maxW0}
+    let dataUrl;
+    if(['jpg','jpeg'].includes(job.ext)&&w===bmp.width){
+      const buf=new Uint8Array(await job.file.arrayBuffer());
+      let bin='';for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
+      dataUrl='data:image/jpeg;base64,'+btoa(bin);
+    }else{
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ctx=c.getContext('2d');
+      if(['jpg','jpeg'].includes(job.ext)){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)}
+      ctx.drawImage(bmp,0,0,w,h);
+      dataUrl=c.toDataURL(['jpg','jpeg'].includes(job.ext)?'image/jpeg':'image/png',0.92);
+    }
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="${dataUrl}"/></svg>`;
+    return[{blob:new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name:baseOf(job.file.name)+'.svg'}];
+  }
   if(job.target==='border'){
     // 枠・余白追加: frame=周囲に均等余白 / square=Instagram用に正方形キャンバス中央配置
     const color=/^#[0-9a-f]{6}$/i.test(job.borderColor||'')?job.borderColor:'#ffffff';
@@ -3587,8 +3648,8 @@ render();
 <script src="assets/cloud-save.js"></script>
 <script src="assets/cloud-open.js?v=20261231c"></script>
 <script src="assets/url-open.js?v=20261231c"></script>
-<script src="assets/target-picker.js?v=20261231a"></script>
-<script src="assets/cp-ui.js?v=20261231o"></script>
+<script src="assets/target-picker.js?v=20261231b"></script>
+<script src="assets/cp-ui.js?v=20261231p"></script>
 <script src="assets/i18n.js"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@
   var IMG_EXT = 'png jpg jpeg webp gif bmp ico tiff tif heic heif avif svg'.split(' ');
   var AUD_EXT = 'mp3 wav ogg m4a flac aac opus wma aiff aif amr ac3'.split(' ');
   var VID_EXT = 'mp4 webm mov mkv avi m4v 3gp wmv flv mpeg mpg ts mts'.split(' ');
-  var IMG_OUT = ['png', 'jpg', 'webp', 'gif', 'bmp', 'ico', 'tiff'];
+  var IMG_OUT = ['png', 'jpg', 'webp', 'gif', 'bmp', 'ico', 'tiff', 'svg'];
   var AUD_OUT = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'aiff', 'wma'];
   var VID_OUT = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif', 'mp3', 'wav', 'm4a'];
   var POPULAR = ['mp3', 'jpg', 'png', 'mp4', 'webp', 'gif'];
@@ -311,7 +311,7 @@
   // MP4/MOV/M4A は「目次」(moov) がファイル末尾にあると流しながら読めない。
   // 先頭の箱(box)をたどって、映像データ(mdat)より前に moov があるか調べる。
   function needsTempFile(j) {
-    if (j.target === 'ico') return Promise.resolve(true);
+    if (j.target === 'ico' || j.target === 'svg') return Promise.resolve(true);
     if (['mp4', 'mov', 'm4v', 'm4a', '3gp'].indexOf(j.ext) < 0 || j.file.size < 4 * 1024 * 1024)
       return Promise.resolve(false);
     var offset = 0, hops = 0;
@@ -346,6 +346,66 @@
       el.src = url;
     });
   }
+
+  // サーバーの ffmpeg は SVG を読み取れない（librsvg 無し）ため、
+  // SVG入力はブラウザでPNGに描画してから送る。xmlns無し・viewBoxのみ・
+  // width/heightが%のSVGも整えて読む（トップ変換と同じ対策）。
+  function prepareSendFile(j) {
+    j._sendFile = null;
+    if (j.ext !== 'svg' || j.target === 'svg') return Promise.resolve();
+    j.status = 'working'; j.stage = 'SVGを描画中…'; render();
+    return j.file.text().then(function (text) {
+      text = text.replace(/^\uFEFF/, '');
+      var m = text.match(/<svg\b([^>]*)>/i);
+      if (!m) throw new Error('SVGを読み取れませんでした（<svg>タグがありません）');
+      var attrs = m[1];
+      function attr(n) {
+        var a = attrs.match(new RegExp('\\b' + n + '\\s*=\\s*["\']([^"\']*)["\']', 'i'));
+        return a ? a[1].trim() : '';
+      }
+      function len(v) {
+        var mm = String(v || '').match(/^([0-9]*\.?[0-9]+)\s*(px|pt|pc|mm|cm|in|em|rem)?$/i);
+        if (!mm) return 0;
+        var f = { px: 1, pt: 96 / 72, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96, em: 16, rem: 16 }[(mm[2] || 'px').toLowerCase()] || 1;
+        return parseFloat(mm[1]) * f;
+      }
+      var vb = attr('viewBox').split(/[\s,]+/).map(Number);
+      var vbW = vb.length === 4 && vb[2] > 0 ? vb[2] : 0, vbH = vb.length === 4 && vb[3] > 0 ? vb[3] : 0;
+      var w = len(attr('width')), h = len(attr('height'));
+      if (!w && vbW) w = vbW;
+      if (!h && vbH) h = vbH;
+      if (w && !h && vbW && vbH) h = w * vbH / vbW;
+      if (h && !w && vbW && vbH) w = h * vbW / vbH;
+      if (!w || !h) { w = w || 800; h = h || 600; }
+      var longest = Math.max(w, h);
+      var want = Math.max(512, j.maxWidth || 0);
+      if (longest < want) { var k = want / longest; w *= k; h *= k; }
+      else if (longest > 4096) { var k2 = 4096 / longest; w *= k2; h *= k2; }
+      w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+      var head = '<svg' + attrs;
+      if (!/\bxmlns\s*=/i.test(attrs)) head += ' xmlns="http://www.w3.org/2000/svg"';
+      head = head.replace(/\s(width|height)\s*=\s*["'][^"']*["']/gi, '');
+      head += ' width="' + w + '" height="' + h + '">';
+      var fixed = text.slice(0, m.index) + head + text.slice(m.index + m[0].length);
+      var url = URL.createObjectURL(new Blob([fixed], { type: 'image/svg+xml;charset=utf-8' }));
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (blob) {
+            if (!blob) { reject(new Error('SVGを読み取れませんでした')); return; }
+            var stem = j.file.name.replace(/\.[^.]*$/, '') || 'converted';
+            j._sendFile = new File([blob], stem + '.png', { type: 'image/png' });
+            resolve();
+          }, 'image/png');
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('SVGを読み取れませんでした')); };
+        img.src = url;
+      });
+    });
+  }
   function convertJob(j) {
     j._busyRetry = 0;
     return probeDuration(j).then(function (dur) {
@@ -356,8 +416,12 @@
         render();
         return;
       }
-      return needsTempFile(j).then(function (temp) {
-        return temp ? convertJobTemp(j) : convertJobStream(j);
+      return prepareSendFile(j).then(function () {
+        return needsTempFile(j).then(function (temp) {
+          return temp ? convertJobTemp(j) : convertJobStream(j);
+        });
+      }).catch(function (e) {
+        j.status = 'error'; j.error = e.message || '変換に失敗しました'; render();
       });
     });
   }
@@ -371,7 +435,7 @@
       if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud-stream->' + j.target });
       var xhr = new XMLHttpRequest();
       xhr.open('POST', API + '/stream?' + jobParams(j));
-      xhr.setRequestHeader('X-Filename', encodeURIComponent(j.file.name));
+      xhr.setRequestHeader('X-Filename', encodeURIComponent((j._sendFile || j.file).name));
       xhr.responseType = 'blob';
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
@@ -423,7 +487,7 @@
         };
         reader.readAsText(xhr.response);
       };
-      xhr.send(j.file);
+      xhr.send(j._sendFile || j.file);
     });
   }
   // 一時ファイル方式（フォールバック）: 変換・ダウンロード後にすぐ削除される
@@ -436,7 +500,7 @@
       if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud->' + j.target });
       var xhr = new XMLHttpRequest();
       xhr.open('POST', API + '/jobs?' + jobParams(j));
-      xhr.setRequestHeader('X-Filename', encodeURIComponent(j.file.name));
+      xhr.setRequestHeader('X-Filename', encodeURIComponent((j._sendFile || j.file).name));
       if (isFallback) xhr.setRequestHeader('X-CP-Fallback', '1');
       xhr.responseType = 'json';
       xhr.upload.onprogress = function (e) {
@@ -459,7 +523,7 @@
         j.pct.up = 100; j.stage = '変換待ち…'; render();
         poll(r.id, j, resolve);
       };
-      xhr.send(j.file);
+      xhr.send(j._sendFile || j.file);
     });
   }
   function poll(id, j, resolve) {

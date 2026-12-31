@@ -3,7 +3,7 @@
    - ページ遷移は network-first（更新をすぐ反映し、オフライン時はキャッシュのトップを表示）
    - CDN（ffmpeg.wasm等）のクロスオリジン取得はキャッシュしない
      そのためオフラインで使えるのはページ表示と、エンジン不要の軽い処理が中心 */
-const CACHE='cp-cache-v53';
+const CACHE='cp-cache-v54';
 const PRECACHE=[
   './',
   './index.html',
@@ -13,9 +13,9 @@ const PRECACHE=[
   './assets/icon-maskable-512.png',
   './favicon.ico?v=3',
   './favicon-192.png?v=3',
-  './assets/cp-ui.js?v=20261231o',
-  './assets/target-picker.js?v=20261231a',
-  './assets/cloud-convert.js?v=20261231f',
+  './assets/cp-ui.js?v=20261231p',
+  './assets/target-picker.js?v=20261231b',
+  './assets/cloud-convert.js?v=20261231g',
   './cloud/',
   './profile/',
   './assets/i18n.js',

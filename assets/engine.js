@@ -398,6 +398,50 @@ async function loadExtModule(){
   if(!window.CPExt)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=new URL('./ext-convert.js',import.meta.url).href;sc.onload=res;sc.onerror=()=>rej(new Error('変換モジュールの読み込みに失敗しました'));document.head.appendChild(sc)});
   return window.CPExt;
 }
+async function loadSvgBitmap(file){
+  // SVGは書き出し元によって xmlns が無い / width・height が % や無指定 /
+  // viewBox だけ、という形が多く、そのまま <img> に渡すと読めなかったり
+  // 300x150 の既定サイズでぼやけたりする。テキストとして整えてから読む。
+  let text;
+  try{text=await file.text()}catch(e){throw new Error('SVGを読み取れませんでした')}
+  text=text.replace(/^\uFEFF/,'');
+  const m=text.match(/<svg\b([^>]*)>/i);
+  if(!m)throw new Error('SVGを読み取れませんでした（<svg>タグがありません）');
+  const attrs=m[1];
+  const attr=n=>{const a=attrs.match(new RegExp('\\b'+n+'\\s*=\\s*["\']([^"\']*)["\']','i'));return a?a[1].trim():''};
+  const len=v=>{
+    const mm=String(v||'').match(/^([0-9]*\.?[0-9]+)\s*(px|pt|pc|mm|cm|in|em|rem)?$/i);
+    if(!mm)return 0;
+    const f={px:1,pt:96/72,pc:16,mm:96/25.4,cm:96/2.54,in:96,em:16,rem:16}[(mm[2]||'px').toLowerCase()]||1;
+    return parseFloat(mm[1])*f;
+  };
+  const vb=attr('viewBox').split(/[\s,]+/).map(Number);
+  const vbW=vb.length===4&&vb[2]>0?vb[2]:0, vbH=vb.length===4&&vb[3]>0?vb[3]:0;
+  let w=len(attr('width')), h=len(attr('height'));
+  if(!w&&vbW)w=vbW;
+  if(!h&&vbH)h=vbH;
+  if(w&&!h&&vbW&&vbH)h=w*vbH/vbW;
+  if(h&&!w&&vbW&&vbH)w=h*vbW/vbH;
+  if(!w||!h){w=w||800;h=h||600}
+  // 小さいアイコンSVGはそのままだと数十pxのJPGになってしまうため512pxまで拡大、
+  // 巨大なものはメモリ保護のため4096pxに抑える（縦横比は維持）
+  const longest=Math.max(w,h);
+  if(longest<512){const k=512/longest;w*=k;h*=k}
+  else if(longest>4096){const k=4096/longest;w*=k;h*=k}
+  w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));
+  let head='<svg'+attrs;
+  if(!/\bxmlns\s*=/i.test(attrs))head+=' xmlns="http://www.w3.org/2000/svg"';
+  head=head.replace(/\s(width|height)\s*=\s*["'][^"']*["']/gi,'');
+  head+=` width="${w}" height="${h}">`;
+  const fixed=text.slice(0,m.index)+head+text.slice(m.index+m[0].length);
+  const url=URL.createObjectURL(new Blob([fixed],{type:'image/svg+xml;charset=utf-8'}));
+  try{
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('SVGを読み取れませんでした'));img.src=url});
+    img.width=w;img.height=h;
+    return img;
+  }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
 async function loadBitmap(file){
   if(['tiff','tif','tga','ppm','pgm','pbm','ico','cur','dds','pcx','wbmp'].includes(extOf(file.name))){
     const ext=await loadExtModule();
@@ -409,16 +453,7 @@ async function loadBitmap(file){
     catch(e){throw new Error('HEIC画像を読み取れませんでした。ファイルが壊れているか、対応していないHEIC形式の可能性があります')}
     return createImageBitmap(Array.isArray(out)?out[0]:out);
   }
-  if(extOf(file.name)==='svg'){
-    // サイズ指定のないSVGはcreateImageBitmapで失敗することがあるためimg経由で読む
-    const url=URL.createObjectURL(file);
-    try{
-      const img=new Image();
-      await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('SVGを読み取れませんでした'));img.src=url});
-      if(!img.naturalWidth||!img.naturalHeight){img.width=800;img.height=600}
-      return img;
-    }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
-  }
+  if(extOf(file.name)==='svg')return loadSvgBitmap(file);
   return createImageBitmap(file);
 }
 /* シャープ風フィルタ: アンシャープマスク相当の畳み込みで輪郭を少し強調する */
@@ -568,6 +603,27 @@ function cpEncodeGifBlob(c){
 }
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
+  if(job.target==='svg'){
+    // ラスタ画像をSVGに埋め込む（ベクター化ではないため拡大すると粗くなる）。
+    // JPG入力でサイズ変更がなければ元のJPGをそのまま埋め込み、画質を落とさない。
+    const maxW0=Math.max(0,Math.round(Number(job.maxWidth)||0));
+    let w=bmp.width,h=bmp.height;
+    if(maxW0&&w>maxW0){h=Math.max(1,Math.round(h*maxW0/w));w=maxW0}
+    let dataUrl;
+    if(['jpg','jpeg'].includes(job.ext)&&w===bmp.width){
+      const buf=new Uint8Array(await job.file.arrayBuffer());
+      let bin='';for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
+      dataUrl='data:image/jpeg;base64,'+btoa(bin);
+    }else{
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ctx=c.getContext('2d');
+      if(['jpg','jpeg'].includes(job.ext)){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)}
+      ctx.drawImage(bmp,0,0,w,h);
+      dataUrl=c.toDataURL(['jpg','jpeg'].includes(job.ext)?'image/jpeg':'image/png',0.92);
+    }
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="${dataUrl}"/></svg>`;
+    return[{blob:new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name:baseOf(job.file.name)+'.svg'}];
+  }
   if(job.target==='border'){
     // 枠・余白追加: frame=周囲に均等余白 / square=Instagram用に正方形キャンバス中央配置
     const color=/^#[0-9a-f]{6}$/i.test(job.borderColor||'')?job.borderColor:'#ffffff';
@@ -2145,7 +2201,7 @@ function estimateOutputSizeSync(file,target,opts,meta){
     return size*1.0;
   }
   // 画像出力: 寸法×形式係数×複雑さ（入力のbytes/pxから推定）
-  const imgTargets=['png','jpg','webp','bmp','ico','pdf','bgremove','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','upscale','mosaic','facemosaic','border','imgadjust','imgsplit','collage','vignette','thumbnail','sharpen','duotone','pixel','rotfree','flip','partcolor','tone','oil','glitch','svgtopng'];
+  const imgTargets=['png','jpg','webp','bmp','ico','pdf','bgremove','compress','resize','iresize','icrop','mono','rotate','noexif','blur','imgtext','imgfilter','watermark','imground','upscale','mosaic','facemosaic','border','imgadjust','imgsplit','collage','vignette','thumbnail','sharpen','duotone','pixel','rotfree','flip','partcolor','tone','oil','glitch','svgtopng','svg'];
   if(imgTargets.includes(target)){
     let w=meta.width||0,h=meta.height||0;
     if(!w||!h)return size*({jpg:0.35,webp:0.28,png:1.6,bmp:4,ico:0.05,pdf:0.5,compress:0.45,bgremove:1.4,upscale:3.2,resize:0.6}[target]||1.1);
