@@ -88,9 +88,10 @@
     '.navTabs .allTools{position:relative}'+
     '.navTabs .allTools::after{left:-420px;right:-160px;top:100%;height:30px;pointer-events:none}'+
     '.navTabs .allTools:hover::after,.navTabs .allTools.open::after{pointer-events:auto}'+
-    '.navTabs .mega{position:fixed;left:50%;right:auto;top:67px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 84px);overflow-y:auto;grid-template-columns:repeat(3,minmax(0,1fr));transform:translate(-50%,8px)}'+
-    '.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translate(-50%,0)}'+
-    '.navTabs .mega a{overflow-wrap:anywhere}'+
+    '.navTabs .mega{position:fixed;left:var(--cpMegaLeft,50%);right:auto;top:var(--cpMegaTop,67px);width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - var(--cpMegaTop,67px) - 16px);overflow-y:auto;align-content:start;padding:20px 22px;grid-template-columns:repeat(3,minmax(0,1fr));transform:translateY(8px)}'+
+    '.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translateY(0)}'+
+    '.navTabs .mega a{overflow-wrap:anywhere;padding:5px 8px}'+
+    '.navTabs .mega h4{margin-bottom:6px}'+
     '@media(max-width:760px){.navTabs .allTools{position:static}.navTabs .allTools::after{display:none}.navTabs .mega{position:absolute;left:10px;right:10px;width:auto;top:calc(100% + 6px);max-height:calc(100dvh - 116px);grid-template-columns:repeat(2,minmax(0,1fr));transform:translateY(8px)}.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translateY(0)}}'+
     '';
   document.head.appendChild(megaFix);
@@ -540,9 +541,59 @@
   }
 
 
+
+  /* ===== ヘッダードロップダウン整理: 重複除去・表記統一・列の空白埋め・位置 ===== */
+  function initDropdownFix(){
+    var labels={'PDF→テキスト':'PDF → テキスト','OCR（文字起こし）':'OCR（画像の文字起こし）','画像圧縮（可逆/不可逆）':'画像圧縮（可逆・不可逆）'};
+    /* 列ごとの件数をそろえる追加リンク（メニュー名→列番号→[slug,表示名]） */
+    var fill={
+      '変換する':{1:[['jpg-to-webp/','JPG → WebP']],2:[['video-compressor/','動画圧縮'],['image-compressor/','画像圧縮'],['cloud/','クラウド変換']]},
+      '圧縮':{0:[['audio-speed-pitch/','音声の速度変更']],1:[['gif-speed/','GIF速度変更'],['thumbnail-maker/','サムネイル作成']],2:[['zip-info/','ZIP情報'],['file-hash/','ハッシュ計算'],['cloud/','クラウド変換']]},
+      'ツール':{0:[['barcode-batch/','バーコード一括作成']],1:[['name-card/','名刺メーカー'],['calendar-maker/','カレンダー作成']],2:[['dice-roller/','サイコロ'],['audio-tone-generator/','音程ジェネレーター']]}
+    };
+    document.querySelectorAll('.navTabs .allTools').forEach(function(box){
+      var btn=box.querySelector('button'),mega=box.querySelector('.mega');
+      if(!btn||!mega)return;
+      var name=btn.textContent.trim();
+      /* 表記統一＋同一メニュー内の重複リンク除去（先に出た方を残す） */
+      var seen={};
+      mega.querySelectorAll('a').forEach(function(a){
+        var t=a.textContent.trim();
+        if(labels[t])a.textContent=labels[t];
+        var key=a.getAttribute('href');
+        if(seen[key])a.remove();else seen[key]=1;
+      });
+      /* 空白の多い列に実在ツールを足して件数をそろえる */
+      var cols=[].filter.call(mega.children,function(c){return !c.classList.contains('megaFoot')});
+      var add=(fill[name]||{});
+      Object.keys(add).forEach(function(i){
+        var col=cols[+i];if(!col)return;
+        add[i].forEach(function(it){
+          if(mega.querySelector('a[href$="'+it[0]+'"]'))return;
+          var a=document.createElement('a');a.href=rootUrl+it[0];a.textContent=it[1];col.appendChild(a);
+        });
+      });
+      /* 位置: ボタンの真下寄せ（画面外に出ない範囲）＋ヘッダー下端に合わせる */
+      function place(){
+        if(innerWidth<=760){mega.style.removeProperty('--cpMegaLeft');mega.style.removeProperty('--cpMegaTop');return;}
+        var header=document.querySelector('header');
+        var top=(header?header.getBoundingClientRect().bottom:59)+8;
+        var w=Math.min(720,innerWidth-24);
+        var left=Math.max(12,Math.min(btn.getBoundingClientRect().left-16,innerWidth-w-12));
+        mega.style.setProperty('--cpMegaTop',top+'px');
+        mega.style.setProperty('--cpMegaLeft',left+'px');
+      }
+      box.addEventListener('mouseenter',place);
+      box.addEventListener('focusin',place);
+      btn.addEventListener('click',place);
+      addEventListener('resize',place);
+      place();
+    });
+  }
+
   /* ===== ヘッダー「クラウド変換」リンク（全ページ共通） ===== */
   function initCloudLink(){
-    if(document.querySelector('.cpCloudLink')||document.querySelector('header a[href$="cloud/"]'))return;
+    if(document.querySelector('.cpCloudLink')||document.querySelector('.navTabs>a[href$="cloud/"],.nav nav>a[href$="cloud/"]'))return;
     var tabs=document.querySelector('.navTabs');
     var nav=document.querySelector('.nav nav');
     var a=document.createElement('a');
@@ -555,6 +606,7 @@
   }
 
   function init(){
+    initDropdownFix();
     initCloudLink();
     initAdvGear();
     initDlIconSwap();
