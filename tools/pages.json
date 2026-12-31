@@ -966,6 +966,76 @@
     "kind": "special"
   },
   {
+    "slug": "image-flip-batch",
+    "path": "image-flip-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-flip-batch/",
+    "title": "画像反転一括（左右・上下・180度・複数画像ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-rotate-batch",
+    "path": "image-rotate-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-rotate-batch/",
+    "title": "画像回転一括（90度・180度・270度・複数画像ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-sepia-batch",
+    "path": "image-sepia-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-sepia-batch/",
+    "title": "画像セピア一括（レトロ加工・複数画像ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "image-padding-batch",
+    "path": "image-padding-batch/index.html",
+    "url": "https://convert-pocket.github.io/image-padding-batch/",
+    "title": "画像正方形余白一括（1:1・4:5・16:9・背景色指定・ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "csv-transpose",
+    "path": "csv-transpose/index.html",
+    "url": "https://convert-pocket.github.io/csv-transpose/",
+    "title": "CSV転置（行と列を入れ替え）",
+    "kind": "special"
+  },
+  {
+    "slug": "csv-filter",
+    "path": "csv-filter/index.html",
+    "url": "https://convert-pocket.github.io/csv-filter/",
+    "title": "CSV行フィルター（条件に合う行だけ抽出）",
+    "kind": "special"
+  },
+  {
+    "slug": "subtitle-merge",
+    "path": "subtitle-merge/index.html",
+    "url": "https://convert-pocket.github.io/subtitle-merge/",
+    "title": "字幕結合（複数SRT・VTTを1つに）",
+    "kind": "special"
+  },
+  {
+    "slug": "barcode-batch",
+    "path": "barcode-batch/index.html",
+    "url": "https://convert-pocket.github.io/barcode-batch/",
+    "title": "バーコード一括作成（複数行からPNG ZIP）",
+    "kind": "special"
+  },
+  {
+    "slug": "dice-roller",
+    "path": "dice-roller/index.html",
+    "url": "https://convert-pocket.github.io/dice-roller/",
+    "title": "サイコロ（1〜10個・合計表示・履歴）",
+    "kind": "special"
+  },
+  {
+    "slug": "audio-tone-generator",
+    "path": "audio-tone-generator/index.html",
+    "url": "https://convert-pocket.github.io/audio-tone-generator/",
+    "title": "音程ジェネレーター（周波数指定・WAV保存）",
+    "kind": "special"
+  },
+  {
     "slug": "png-to-jpg",
     "path": "png-to-jpg/index.html",
     "url": "https://convert-pocket.github.io/png-to-jpg/",

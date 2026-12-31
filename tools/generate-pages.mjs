@@ -432,6 +432,36 @@ const PAGES=[
   {slug:'markdown-table',kind:'special',tool:'extra10',cat:'tool',title:'Markdown表作成（Excel貼り付け・CSVから変換）',h1:'Markdown表作成ツール',
    desc:'Excelやスプレッドシートの表・CSV・TSVを貼り付けるだけでMarkdown表に変換。配置指定・プレビュー付き。アップロード不要、無料・登録不要。',
    lead:'表を貼り付けてボタンを押すだけで、GitHubやブログに貼れるMarkdown表が作れます。'},
+  {slug:'image-flip-batch',kind:'special',tool:'extra10',cat:'image',title:'画像反転一括（左右・上下・180度・複数画像ZIP）',h1:'画像反転一括ツール',
+   desc:'複数画像をまとめて左右反転・上下反転・180度回転しZIPダウンロード。PNG・JPG出力。アップロード不要、無料・登録不要。',
+   lead:'写真をまとめて選ぶと、同じ向きに一括反転できます。自撮りの鏡像直しやデザイン素材の向き統一にどうぞ。'},
+  {slug:'image-rotate-batch',kind:'special',tool:'extra10',cat:'image',title:'画像回転一括（90度・180度・270度・複数画像ZIP）',h1:'画像回転一括ツール',
+   desc:'複数画像をまとめて90度・180度・270度回転しZIPダウンロード。横向き写真の向き直しに。PNG・JPG出力。アップロード不要、無料・登録不要。',
+   lead:'横向きになってしまった写真を、まとめて選んで一括で回転できます。スマホ写真の向き直しに便利です。'},
+  {slug:'image-sepia-batch',kind:'special',tool:'extra10',cat:'image',title:'画像セピア一括（レトロ加工・複数画像ZIP）',h1:'画像セピア一括ツール',
+   desc:'複数画像をまとめてセピア調のレトロ加工にしZIPダウンロード。強さ調整可、PNG・JPG出力。アップロード不要、無料・登録不要。',
+   lead:'写真をまとめて選ぶと、懐かしいセピア調に一括加工できます。強さはスライダーで調整できます。'},
+  {slug:'image-padding-batch',kind:'special',tool:'extra10',cat:'image',title:'画像正方形余白一括（1:1・4:5・16:9・背景色指定・ZIP）',h1:'画像余白追加一括ツール',
+   desc:'複数画像に余白を足して1:1・4:5・9:16・16:9の比率にそろえZIPダウンロード。切り抜きなし、背景色指定可。アップロード不要、無料・登録不要。',
+   lead:'切り抜かずに余白を足すので、写真全体を入れたままSNSの比率にそろえられます。背景色も選べます。'},
+  {slug:'csv-transpose',kind:'special',tool:'extra10',cat:'tool',title:'CSV転置（行と列を入れ替え）',h1:'CSV転置ツール',
+   desc:'CSV・TSVの行と列を入れ替えて新しいCSVに変換。貼り付け入力・プレビュー付き、Excelで開けるBOM付きUTF-8出力。アップロード不要、無料・登録不要。',
+   lead:'CSVを選ぶか貼り付けるだけで、行と列を入れ替えた表に変換できます。集計表の向きを変えたいときにどうぞ。'},
+  {slug:'csv-filter',kind:'special',tool:'extra10',cat:'tool',title:'CSV行フィルター（条件に合う行だけ抽出）',h1:'CSV行フィルターツール',
+   desc:'CSVから条件に合う行だけを抽出。含む・含まない・完全一致・数値の以上以下で絞り込み、BOM付きUTF-8出力。アップロード不要、無料・登録不要。',
+   lead:'CSVを選んで列と条件を指定するだけで、必要な行だけを抜き出したCSVが作れます。'},
+  {slug:'subtitle-merge',kind:'special',tool:'extra10',cat:'tool',title:'字幕結合（複数SRT・VTTを1つに）',h1:'字幕結合ツール',
+   desc:'複数のSRT・VTT字幕ファイルを、時刻をずらしながら1つのSRTに結合。ファイル間の間隔指定可。アップロード不要、無料・登録不要。',
+   lead:'分割された字幕ファイルをまとめて選ぶと、前のファイルの終わりに続くよう時刻を調整して1つに結合できます。'},
+  {slug:'barcode-batch',kind:'special',tool:'extra10',cat:'tool',title:'バーコード一括作成（複数行からPNG ZIP）',h1:'バーコード一括作成ツール',
+   desc:'1行1件の入力からCODE128・EAN13（JAN）・CODE39のバーコードPNGをまとめて作成しZIPダウンロード。最大100件。アップロード不要、無料・登録不要。',
+   lead:'管理番号や商品コードの一覧を貼り付けるだけで、バーコード画像を一括作成できます。入力内容は送信されません。'},
+  {slug:'dice-roller',kind:'special',tool:'extra10',cat:'tool',title:'サイコロ（1〜10個・合計表示・履歴）',h1:'サイコロ',
+   desc:'1〜10個のサイコロを振って合計を表示。直近の履歴付き、暗号論的乱数で公平に抽選。無料・登録不要。',
+   lead:'個数を選んで振るだけ。ボードゲームや順番決め、抽選にどうぞ。'},
+  {slug:'audio-tone-generator',kind:'special',tool:'extra10',cat:'audio',title:'音程ジェネレーター（周波数指定・WAV保存）',h1:'音程ジェネレーター',
+   desc:'20〜20000Hzの音を周波数・音名・波形指定で再生し、WAVファイルとして保存。チューニングやスピーカー確認に。無料・登録不要。',
+   lead:'周波数を指定して音を鳴らせます。楽器のチューニング基準音や、イヤホン・スピーカーの動作確認にどうぞ。音量にご注意ください。'},
   {slug:'png-to-jpg',kind:'pair',cat:'image',from:['png'],target:'jpg',title:'PNGをJPGに変換',h1:'PNG → JPG 変換'},
   {slug:'jpg-to-png',kind:'pair',cat:'image',from:['jpg','jpeg'],target:'png',title:'JPGをPNGに変換',h1:'JPG → PNG 変換'},
   {slug:'heic-to-jpg',kind:'pair',cat:'image',from:['heic','heif'],target:'jpg',title:'HEICをJPGに変換',h1:'HEIC → JPG 変換'},
@@ -820,7 +850,7 @@ function wireDrop(dropEl,inputEl,onFiles){
 }
 /* 推定出力サイズ（個別ページ共通・自動配線） */
 (function(){
-  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor','image-round-batch','image-grayscale-batch','image-watermark-batch','video-aspect-blur','csv-column','subtitle-to-text','audio-silence-split','audio-info','video-info','file-hash','image-resize-batch','image-format-batch','image-crop-batch','csv-merge','csv-sort','zip-info','subtitle-shift','audio-metronome','video-contact-sheet','markdown-table'];
+  const EST_SKIP=['qr-code','barcode-maker','calendar-maker','name-card','chart-maker','wordcloud','password-strength','favicon-maker','lottery','timer-tools','image-compare','color-palette','qr-reader','invoice-maker','resume-maker','id-photo','dev-tools','guide','video-audio-subtitle','pdf-pages-zip','image-color-picker','audio-bpm','video-thumbnails','image-exif-viewer','text-to-speech','qr-batch','image-rename-zip','markdown-editor','image-round-batch','image-grayscale-batch','image-watermark-batch','video-aspect-blur','csv-column','subtitle-to-text','audio-silence-split','audio-info','video-info','file-hash','image-resize-batch','image-format-batch','image-crop-batch','csv-merge','csv-sort','zip-info','subtitle-shift','audio-metronome','video-contact-sheet','markdown-table','image-flip-batch','image-rotate-batch','image-sepia-batch','image-padding-batch','csv-transpose','csv-filter','subtitle-merge','barcode-batch','dice-roller','audio-tone-generator'];
   const slug=(location.pathname.replace(/\\/+$/,'').split('/').pop()||'');
   if(EST_SKIP.includes(slug))return;
   const EST_TARGETS=${JSON.stringify(Object.fromEntries(PAGES.map(p=>[p.slug,p.target||p.tool])))};

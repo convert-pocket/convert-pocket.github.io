@@ -1233,6 +1233,570 @@ function toolMarkdownTable(){
  document.getElementById('xCopy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('xOut').value);status('Markdownをコピーしました。')};
 }
 
+/* ===== 追加10件（2026-12-30 第4弾）すべてブラウザ内処理 ===== */
+/* 画像読み込み共通（createImageBitmap優先、失敗時はImage+ObjectURL） */
+async function loadImageAny(f){
+ if(window.createImageBitmap){
+  try{
+   var bmp=await createImageBitmap(f);
+   return{src:bmp,w:bmp.width,h:bmp.height,close:function(){if(bmp.close)bmp.close()}};
+  }catch(e){}
+ }
+ return new Promise(function(res,rej){
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){res({src:im,w:im.naturalWidth,h:im.naturalHeight,close:function(){URL.revokeObjectURL(url)}})};
+  im.onerror=function(){
+   URL.revokeObjectURL(url);
+   var heic=/\.(heic|heif)$/i.test(f.name);
+   rej(new Error('画像を読み取れませんでした: '+f.name+(heic?'（HEICはブラウザにより読み取れない場合があります。JPGに変換してからお試しください）':'')));
+  };
+  im.src=url;
+ });
+}
+function fmtCtlHtml(){
+ return '<div class="field"><label for="xFmt">出力形式</label><select id="xFmt"><option value="png" selected>PNG（劣化なし）</option><option value="jpg">JPG（軽い）</option></select></div>';
+}
+function outputFromFmt(){
+ var v=document.getElementById('xFmt').value;
+ return v==='jpg'?{type:'image/jpeg',ext:'jpg',q:0.92}:{type:'image/png',ext:'png'};
+}
+function fillWhiteIfJpg(c,ctx){
+ if(document.getElementById('xFmt').value==='jpg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+}
+/* 画像一括共通（第4弾）: 1枚でもZIP、読めないファイルはスキップして報告 */
+function imageBatchTool2(cfg){
+ shell(dropHtml(cfg.dropTitle,'image/*,.heic,.heif',true)+cfg.controls+
+ '<div class="ctl"><button class="btn" id="xGo" type="button" disabled>'+esc(cfg.button)+'</button></div>',cfg.statusText);
+ var files=[];
+ wire(function(fs){files=fs.filter(function(f){return f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif|bmp|avif|svg|heic|heif)$/i.test(f.name)});
+  document.getElementById('xDropTitle').textContent=files.length?files.length+'件の画像を選択中':cfg.dropTitle;
+  document.getElementById('xGo').disabled=!files.length;
+  status(files.length?files.length+'件を受け付けました。設定を確認して実行してください。':'画像ファイルを選んでください。')});
+ document.getElementById('xGo').onclick=async function(){
+  if(!files.length)return;var btn=this;btn.disabled=true;document.getElementById('xResults').innerHTML='';
+  try{
+   var entries=[],used={},failed=[];
+   for(var i=0;i<files.length;i++){
+    progress(i/files.length);status((i+1)+' / '+files.length+' 件を処理中…');
+    await new Promise(function(r){setTimeout(r,0)});
+    var loaded=null;
+    try{
+     loaded=await loadImageAny(files[i]);
+     var c=document.createElement('canvas');c.width=loaded.w;c.height=loaded.h;
+     await cfg.process(c,c.getContext('2d'),loaded.src,loaded.w,loaded.h);
+     var out=outputFromFmt();
+     var blob=await canvasBlob(c,out.type,out.q);
+     if(!blob)throw new Error('画像を書き出せませんでした: '+files[i].name);
+     var suffix=typeof cfg.suffix==='function'?cfg.suffix():cfg.suffix;
+     var name=base(files[i].name)+suffix+'.'+out.ext;
+     if(used[name])name=base(files[i].name)+suffix+'-'+(i+1)+'.'+out.ext;
+     used[name]=1;entries.push({name:name,blob:blob});
+    }catch(e){failed.push(e.message||String(e))}
+    if(loaded)loaded.close();
+   }
+   if(!entries.length)throw new Error(failed[0]||'処理できる画像がありませんでした。');
+   await zipDownload(entries,cfg.zipName);
+   ga(cfg.gaPair);progress(null);
+   status('完了しました。'+entries.length+'件をZIPに入れました。'+(failed.length?'（'+failed.length+'件は読み取れずスキップ: '+failed.join(' / ')+'）':''));
+  }catch(e){progress(null);status('エラー: '+(e.message||e))}
+  btn.disabled=false;
+ };
+}
+/* 31. 画像反転一括 */
+function toolImageFlipBatch(){
+ imageBatchTool2({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'反転して一括保存',suffix:'_flip',zipName:'flipped-images.zip',gaPair:'image>flip_batch',
+  statusText:'複数画像をまとめて左右反転・上下反転・180度回転（両方）し、ZIPにまとめます。1枚でもZIPになります。',
+  controls:'<div class="ctl"><div class="field"><label for="xDir">反転の方向</label><select id="xDir"><option value="h" selected>左右反転（鏡像）</option><option value="v">上下反転</option><option value="both">180度回転（左右＋上下）</option></select></div>'+fmtCtlHtml()+'</div>',
+  process:function(c,ctx,img,w,h){
+   fillWhiteIfJpg(c,ctx);
+   var dir=document.getElementById('xDir').value;
+   if(dir==='h'){ctx.translate(w,0);ctx.scale(-1,1)}
+   else if(dir==='v'){ctx.translate(0,h);ctx.scale(1,-1)}
+   else{ctx.translate(w,h);ctx.scale(-1,-1)}
+   ctx.drawImage(img,0,0);
+  }
+ });
+}
+/* 32. 画像回転一括 */
+function toolImageRotateBatch(){
+ imageBatchTool2({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'回転して一括保存',zipName:'rotated-images.zip',gaPair:'image>rotate_batch',
+  suffix:function(){return '_rot'+document.getElementById('xAngle').value},
+  statusText:'複数画像をまとめて90度・180度・270度回転し、ZIPにまとめます。横向き写真の向き直しに。1枚でもZIPになります。',
+  controls:'<div class="ctl"><div class="field"><label for="xAngle">回転角度（時計回り）</label><select id="xAngle"><option value="90" selected>90度（右回転）</option><option value="180">180度</option><option value="270">270度（左回転）</option></select></div>'+fmtCtlHtml()+'</div>',
+  process:function(c,ctx,img,w,h){
+   var angle=parseInt(document.getElementById('xAngle').value,10);
+   if(angle===90||angle===270){c.width=h;c.height=w}
+   fillWhiteIfJpg(c,ctx);
+   ctx.translate(c.width/2,c.height/2);
+   ctx.rotate(angle*Math.PI/180);
+   ctx.drawImage(img,-w/2,-h/2);
+  }
+ });
+}
+/* 33. 画像セピア一括 */
+function toolImageSepiaBatch(){
+ imageBatchTool2({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'セピアにして一括保存',suffix:'_sepia',zipName:'sepia-images.zip',gaPair:'image>sepia_batch',
+  statusText:'複数画像をまとめてセピア調のレトロ加工にし、ZIPにまとめます。強さは0〜100で調整できます。1枚でもZIPになります。',
+  controls:'<div class="ctl"><div class="field"><label for="xStrength">セピアの強さ <span id="xStrengthVal">80</span></label><input type="range" id="xStrength" min="0" max="100" step="1" value="80" style="width:200px"></div>'+fmtCtlHtml()+'</div>',
+  process:async function(c,ctx,img,w,h){
+   fillWhiteIfJpg(c,ctx);
+   ctx.drawImage(img,0,0);
+   var t=parseFloat(document.getElementById('xStrength').value)/100;
+   if(t<=0)return;
+   var data=ctx.getImageData(0,0,w,h),px=data.data;
+   var rowsPerChunk=Math.max(1,Math.floor(2000000/Math.max(1,w)));
+   for(var y=0;y<h;y+=rowsPerChunk){
+    var yEnd=Math.min(h,y+rowsPerChunk);
+    for(var i=y*w*4;i<yEnd*w*4;i+=4){
+     var r=px[i],g=px[i+1],b=px[i+2];
+     var sr=0.393*r+0.769*g+0.189*b;
+     var sg=0.349*r+0.686*g+0.168*b;
+     var sb=0.272*r+0.534*g+0.131*b;
+     px[i]=r+(sr-r)*t;px[i+1]=g+(sg-g)*t;px[i+2]=b+(sb-b)*t;
+    }
+    if(yEnd<h){
+     status('セピア加工中… '+Math.round(yEnd/h*100)+'%');
+     await new Promise(function(r2){setTimeout(r2,0)});
+    }
+   }
+   ctx.putImageData(data,0,0);
+  }
+ });
+ document.getElementById('xStrength').oninput=function(){document.getElementById('xStrengthVal').textContent=this.value};
+}
+/* 34. 画像余白追加一括 */
+function toolImagePaddingBatch(){
+ imageBatchTool2({
+  dropTitle:'画像ファイルをここにドロップ（複数OK）',button:'余白を足して一括保存',suffix:'_pad',zipName:'padded-images.zip',gaPair:'image>padding_batch',
+  statusText:'複数画像に余白を足して指定の縦横比にそろえ、ZIPにまとめます。切り抜きはせず、写真全体が入ります。1枚でもZIPになります。',
+  controls:'<div class="ctl"><div class="field"><label for="xRatio">縦横比</label><select id="xRatio"><option value="1" selected>1:1 正方形</option><option value="0.8">4:5 縦</option><option value="0.5625">9:16 縦型</option><option value="1.7778">16:9 横型</option></select></div>'+
+  '<div class="field"><label for="xBg">背景色</label><input type="color" id="xBg" value="#ffffff" style="width:64px;height:42px;padding:2px"></div>'+fmtCtlHtml()+'</div>',
+  process:function(c,ctx,img,w,h){
+   var ratio=parseFloat(document.getElementById('xRatio').value);
+   var cw,ch;
+   if(w/h>ratio){cw=w;ch=Math.max(1,Math.round(w/ratio))}
+   else{ch=h;cw=Math.max(1,Math.round(h*ratio))}
+   c.width=cw;c.height=ch;
+   ctx.fillStyle=document.getElementById('xBg').value;
+   ctx.fillRect(0,0,cw,ch);
+   ctx.drawImage(img,Math.round((cw-w)/2),Math.round((ch-h)/2));
+  }
+ });
+}
+/* CSV共通（第4弾）: 区切り自動判定（タブ/カンマ） */
+function parseTableText(text,forceTsv){
+ text=String(text).replace(/^\uFEFF/,'');
+ var firstLine=(text.split(/\r?\n/).filter(function(l){return l.trim()})[0]||'');
+ var tabs=(firstLine.match(/\t/g)||[]).length;
+ var commas=(firstLine.match(/,/g)||[]).length;
+ if(forceTsv||tabs>commas){
+  text=text.split(/\r?\n/).map(function(l){
+   return l.split('\t').map(function(cell){
+    return /[",\n\r]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell;
+   }).join(',');
+  }).join('\n');
+ }
+ return parseCsv(text);
+}
+function csvPreview20(el,rows){
+ el.innerHTML='<table style="border-collapse:collapse">'+rows.slice(0,20).map(function(r){
+  return '<tr>'+r.map(function(cell){return '<td style="border:1px solid var(--line);padding:5px 9px">'+esc(cell)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+
+  (rows.length>20?'<p style="color:var(--sub)">ほか'+(rows.length-20)+'行（プレビューは先頭20行）</p>':'');
+}
+/* 35. CSV転置 */
+function toolCsvTranspose(){
+ shell(dropHtml('CSV・TSVファイルをここにドロップ（任意）','.csv,.tsv,.txt,text/csv')+
+ '<div class="ctl" style="align-items:flex-start"><div class="field" style="flex:1 1 100%"><label for="xIn">または表を貼り付け（カンマ区切り・タブ区切り自動判定）</label>'+
+ '<textarea id="xIn" rows="7" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:14.5px;font-family:ui-monospace,monospace;background:#fff" placeholder="名前,1月,2月&#10;りんご,10,20&#10;みかん,30,40"></textarea></div></div>'+
+ '<div class="ctl"><button class="btn" id="xGo" type="button">行と列を入れ替えて保存</button></div>'+
+ '<div id="xPreview" style="overflow:auto;margin-top:14px;font-size:13px"></div>',
+ 'CSV・TSVの行と列を入れ替えた新しいCSVを作ります。Excelで開けるようBOM付きUTF-8で出力します。入力内容は送信されません。');
+ var fileName='';
+ wire(async function(fs){
+  var f=fs[0];if(!f)return;
+  document.getElementById('xIn').value=await f.text();
+  fileName=base(f.name);
+  document.getElementById('xDropTitle').textContent=f.name;
+  status('ファイルを読み込みました。「行と列を入れ替えて保存」を押してください。');
+ });
+ document.getElementById('xGo').onclick=function(){
+  var text=document.getElementById('xIn').value;
+  if(!text.trim()){status('CSVファイルを選ぶか、表を貼り付けてください。');return}
+  try{
+   var rows=parseTableText(text);
+   if(!rows.length)throw new Error('行が見つかりませんでした。');
+   var cols=Math.max.apply(null,rows.map(function(r){return r.length}));
+   var out=[];
+   for(var c=0;c<cols;c++){
+    var row=[];
+    for(var r=0;r<rows.length;r++)row.push(rows[r][c]==null?'':rows[r][c]);
+    out.push(row);
+   }
+   document.getElementById('xResults').innerHTML='';
+   resultRow(new Blob(['\uFEFF'+toCsv(out)],{type:'text/csv;charset=utf-8'}),(fileName||'transposed')+'_transposed.csv');
+   csvPreview20(document.getElementById('xPreview'),out);
+   ga('csv>transpose');
+   status('完了しました。'+rows.length+'行・'+cols+'列を、'+out.length+'行・'+rows.length+'列に転置しました。');
+  }catch(e){status('エラー: '+(e.message||e))}
+ };
+}
+/* 36. CSV行フィルター */
+function toolCsvFilter(){
+ shell(dropHtml('CSVファイルをここにドロップ','.csv,.tsv,text/csv')+
+ '<div class="ctl"><div class="field"><label for="xCol">対象の列</label><select id="xCol"></select></div>'+
+ '<div class="field"><label for="xCond">条件</label><select id="xCond"><option value="contains" selected>含む</option><option value="notcontains">含まない</option><option value="equals">完全一致</option><option value="gte">数値が以上</option><option value="lte">数値が以下</option></select></div>'+
+ '<div class="field" style="flex:1 1 180px"><label for="xKeyword">キーワード・数値</label><input type="text" id="xKeyword" style="width:100%" placeholder="例: 東京 / 1000"></div>'+
+ '<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="xHead" checked> 1行目を見出しとして保持</label>'+
+ '<button class="btn" id="xGo" type="button" disabled>条件に合う行だけ抽出</button></div>'+
+ '<div id="xPreview" style="overflow:auto;margin-top:14px;font-size:13px"></div>',
+ 'CSVを選んで列と条件を指定すると、条件に合う行だけを抜き出したCSVを作ります。Excelで開けるようBOM付きUTF-8で出力します。');
+ var file=null,rows=[];
+ function refreshCols(){
+  if(!rows.length)return;
+  var keepHead=document.getElementById('xHead').checked;
+  var labels=rows[0].map(function(h,i){return keepHead&&h?h:'列'+(i+1)});
+  var prev=document.getElementById('xCol').value;
+  document.getElementById('xCol').innerHTML=labels.map(function(h,i){return '<option value="'+i+'">'+esc(h)+'</option>'}).join('');
+  if(prev&&+prev<labels.length)document.getElementById('xCol').value=prev;
+ }
+ wire(async function(fs){
+  file=fs[0]||null;if(!file)return;
+  document.getElementById('xDropTitle').textContent=file.name;
+  try{
+   rows=parseTableText(await file.text(),/\.tsv$/i.test(file.name));
+   if(!rows.length)throw new Error('行が見つかりませんでした。');
+   refreshCols();
+   document.getElementById('xGo').disabled=false;
+   status(rows.length+'行・'+rows[0].length+'列を受け付けました。列と条件を指定して実行してください。');
+  }catch(e){status('エラー: '+(e.message||e))}
+ });
+ document.getElementById('xHead').addEventListener('change',refreshCols);
+ document.getElementById('xGo').onclick=function(){
+  if(!rows.length)return;
+  var col=parseInt(document.getElementById('xCol').value,10);
+  var cond=document.getElementById('xCond').value;
+  var kw=document.getElementById('xKeyword').value;
+  if((cond==='gte'||cond==='lte')&&!isFinite(parseFloat(kw.replace(/,/g,'')))){
+   status('数値の条件には、キーワード欄に数値を入力してください。');return;
+  }
+  var keepHead=document.getElementById('xHead').checked;
+  var body=keepHead?rows.slice(1):rows;
+  var matched=body.filter(function(r){
+   var cell=r[col]==null?'':String(r[col]);
+   if(cond==='contains')return cell.toLowerCase().indexOf(kw.toLowerCase())>=0;
+   if(cond==='notcontains')return cell.toLowerCase().indexOf(kw.toLowerCase())<0;
+   if(cond==='equals')return cell.trim()===kw.trim();
+   var n=parseFloat(cell.replace(/,/g,'')),limit=parseFloat(kw.replace(/,/g,''));
+   if(!isFinite(n))return false;
+   return cond==='gte'?n>=limit:n<=limit;
+  });
+  var out=(keepHead?[rows[0]]:[]).concat(matched);
+  document.getElementById('xResults').innerHTML='';
+  resultRow(new Blob(['\uFEFF'+toCsv(out)],{type:'text/csv;charset=utf-8'}),base(file.name)+'_filtered.csv');
+  csvPreview20(document.getElementById('xPreview'),out);
+  ga('csv>filter');
+  status('完了しました。'+body.length+'行中 '+matched.length+'行が条件に合いました。');
+ };
+}
+/* 37. 字幕結合 */
+function toolSubtitleMerge(){
+ shell(dropHtml('字幕ファイルをここにドロップ（SRT・VTT、複数OK）','.srt,.vtt,text/plain',true)+
+ '<div id="xList" style="margin-top:14px;font-size:14px"></div>'+
+ '<div class="ctl"><div class="field"><label for="xGap">ファイル間の間隔（秒）</label><input type="number" id="xGap" value="0" min="0" step="0.1" style="width:120px"></div>'+
+ '<button class="btn" id="xGo" type="button" disabled>結合してSRTで保存</button></div>'+
+ '<div class="field" style="margin-top:14px"><label for="xOut">結合結果プレビュー（先頭部分）</label><textarea id="xOut" rows="9" readonly style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:14px;font-family:ui-monospace,monospace;background:#fff"></textarea></div>',
+ '複数のSRT・VTT字幕を、ファイル名順に、前のファイルの終わりに続くよう時刻をずらして1つのSRTに結合します。VTT入力もSRTに統一します。');
+ var files=[];
+ wire(function(fs){
+  files=fs.filter(function(f){return /\.(srt|vtt)$/i.test(f.name)});
+  files.sort(function(a,b){return a.name.localeCompare(b.name,'ja',{numeric:true})});
+  document.getElementById('xDropTitle').textContent=files.length?files.length+'件の字幕を選択中':'字幕ファイルをここにドロップ（SRT・VTT、複数OK）';
+  document.getElementById('xList').innerHTML=files.length?
+   '<ol style="margin:0;padding-left:22px">'+files.map(function(f){return '<li>'+esc(f.name)+'</li>'}).join('')+'</ol>':'';
+  document.getElementById('xGo').disabled=files.length<1;
+  status(files.length?files.length+'件を受け付けました。ファイル名順に結合します。':'SRT・VTTファイルを選んでください。');
+ });
+ function parseTimeToken(s){
+  var m=/(?:(\d{1,2}):)?(\d{2}):(\d{2})[.,](\d{1,3})/.exec(s);
+  if(!m)return null;
+  return (+(m[1]||0))*3600+(+m[2])*60+(+m[3])+(+m[4].padEnd(3,'0'))/1000;
+ }
+ function parseCues(text){
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  var cues=[];
+  text.split(/\n\s*\n/).forEach(function(block){
+   var lines=block.split('\n');
+   var ti=-1;
+   for(var i=0;i<lines.length;i++){if(lines[i].indexOf('-->')>=0){ti=i;break}}
+   if(ti<0)return;
+   var parts=lines[ti].split('-->');
+   var start=parseTimeToken(parts[0]),end=parseTimeToken(parts[1]||'');
+   if(start==null||end==null)return;
+   var body=lines.slice(ti+1).map(function(l){
+    return l.replace(/<[^>]+>/g,'').replace(/\{[^}]+\}/g,'').trim();
+   }).filter(Boolean).join('\n');
+   if(body)cues.push({start:start,end:end,text:body});
+  });
+  return cues;
+ }
+ function fmtSrtTime(sec){
+  sec=Math.max(0,sec);
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);
+  var ms=Math.round((sec-Math.floor(sec))*1000);
+  if(ms===1000){ms=0;s++}
+  if(s===60){s=0;m++}
+  if(m===60){m=0;h++}
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms).padStart(3,'0');
+ }
+ document.getElementById('xGo').onclick=async function(){
+  if(!files.length)return;var btn=this;btn.disabled=true;
+  try{
+   var gap=Math.max(0,parseFloat(document.getElementById('xGap').value)||0);
+   var offset=0,all=[],skipped=0,usedFiles=0;
+   for(var i=0;i<files.length;i++){
+    var cues=parseCues(await files[i].text());
+    if(!cues.length){skipped++;continue}
+    var lastEnd=0;
+    cues.forEach(function(cue){
+     all.push({start:cue.start+offset,end:cue.end+offset,text:cue.text});
+     if(cue.end>lastEnd)lastEnd=cue.end;
+    });
+    offset+=lastEnd+gap;
+    usedFiles++;
+   }
+   if(!all.length)throw new Error('字幕が見つかりませんでした。SRT・VTT形式か確認してください。');
+   var out=all.map(function(cue,i){
+    return (i+1)+'\n'+fmtSrtTime(cue.start)+' --> '+fmtSrtTime(cue.end)+'\n'+cue.text;
+   }).join('\n\n')+'\n';
+   document.getElementById('xOut').value=out.slice(0,3000)+(out.length>3000?'\n…（以下省略）':'');
+   document.getElementById('xResults').innerHTML='';
+   resultRow(new Blob([out],{type:'text/plain;charset=utf-8'}),'merged.srt');
+   ga('subtitle>merge');
+   status('完了しました。'+usedFiles+'ファイル・'+all.length+'件の字幕を結合しました。'+(skipped?'（'+skipped+'件は字幕が見つからずスキップ）':''));
+  }catch(e){status('エラー: '+(e.message||e))}
+  btn.disabled=false;
+ };
+}
+/* 38. バーコード一括作成 */
+function toolBarcodeBatch(){
+ shell('<div class="ctl" style="align-items:flex-start"><div class="field" style="flex:1 1 100%"><label for="xList">コードの内容（1行に1件、最大100件）</label>'+
+ '<textarea id="xList" rows="7" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:ui-monospace,monospace;background:#fff" placeholder="ITEM-001&#10;ITEM-002&#10;4901234567894"></textarea></div></div>'+
+ '<div class="ctl"><div class="field"><label for="xFormat">形式</label><select id="xFormat"><option value="CODE128" selected>CODE128（英数字）</option><option value="EAN13">EAN13（JAN・数字12〜13桁）</option><option value="CODE39">CODE39（英大文字・数字・記号）</option></select></div>'+
+ '<button class="btn" id="xGo" type="button">バーコードを一括作成してZIP</button></div>'+
+ '<div id="xGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px"></div>',
+ '1行ごとにバーコードPNGを作り、ZIPにまとめます。EAN13は12桁ならチェックデジットを自動計算します。入力内容は送信されません。');
+ function ean13CheckDigit(digits12){
+  var sum=0;
+  for(var i=0;i<12;i++){var d=+digits12[i];sum+=(i%2===0)?d:d*3}
+  return String((10-(sum%10))%10);
+ }
+ document.getElementById('xGo').onclick=async function(){
+  var lines=document.getElementById('xList').value.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+  if(!lines.length){status('コードの内容を1行以上入力してください。');return}
+  var truncated=lines.length>100;
+  lines=lines.slice(0,100);
+  var format=document.getElementById('xFormat').value;
+  var btn=this;btn.disabled=true;
+  try{
+   if(!window.JsBarcode)await loadScript('https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js');
+   var grid=document.getElementById('xGrid');grid.innerHTML='';document.getElementById('xResults').innerHTML='';
+   var entries=[],skipped=0;
+   for(var i=0;i<lines.length;i++){
+    var text=lines[i];
+    if(format==='EAN13'){
+     if(/^\d{12}$/.test(text))text=text+ean13CheckDigit(text);
+     else if(!/^\d{13}$/.test(text)){skipped++;continue}
+    }
+    if(format==='CODE39')text=text.toUpperCase();
+    try{
+     var c=document.createElement('canvas');
+     JsBarcode(c,text,{format:format,displayValue:true,height:80,width:2,margin:12,fontSize:16,background:'#ffffff',lineColor:'#000000'});
+     var blob=await canvasBlob(c,'image/png');
+     if(!blob)throw new Error('png');
+     var name='barcode-'+String(entries.length+1).padStart(3,'0')+'.png';
+     entries.push({name:name,blob:blob});
+     var fig=document.createElement('figure');fig.style.cssText='margin:0;text-align:center';
+     fig.innerHTML='<img src="'+URL.createObjectURL(blob)+'" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#fff"><figcaption style="font-size:12px;color:var(--sub);font-weight:700">'+esc(name)+'</figcaption>';
+     grid.appendChild(fig);
+    }catch(e){skipped++}
+    progress((i+1)/lines.length);
+   }
+   if(!entries.length)throw new Error('作成できる行がありませんでした。形式と内容（EAN13は数字12〜13桁、CODE39は英大文字・数字・記号の一部）が合っているか確認してください。');
+   await zipDownload(entries,'barcodes.zip');
+   ga('text>barcode_batch');progress(null);
+   status('完了しました。'+entries.length+'件のバーコードをZIPに入れました。'+(skipped?'（'+skipped+'件は形式に合わずスキップ）':'')+(truncated?'（101件目以降は上限のため除きました）':''));
+  }catch(e){progress(null);status('エラー: '+(e.message||e))}
+  btn.disabled=false;
+ };
+}
+/* 39. サイコロ */
+function toolDiceRoller(){
+ var countOptions='';
+ for(var n=1;n<=10;n++)countOptions+='<option value="'+n+'"'+(n===2?' selected':'')+'>'+n+'個</option>';
+ shell('<div id="xDice" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:18px 0 6px"></div>'+
+ '<p id="xTotal" style="text-align:center;font-size:30px;font-weight:800;margin:10px 0 0"></p>'+
+ '<div class="ctl" style="justify-content:center"><div class="field"><label for="xCount">サイコロの個数</label><select id="xCount">'+countOptions+'</select></div>'+
+ '<button class="btn" id="xRoll" type="button">振る</button></div>'+
+ '<div id="xHistory" style="margin-top:16px;font-size:14px"></div>',
+ '1〜10個のサイコロを振って合計を表示します。暗号論的乱数（crypto.getRandomValues）を使うので公平です。');
+ var history=[],rolling=false;
+ var PIPS={0:[],1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],
+  4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],
+  6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+ function dieSvg(v){
+  var pips=PIPS[v].map(function(p){
+   return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="'+(v===1?'#dc2626':'#0f172a')+'"/>';
+  }).join('');
+  return '<svg viewBox="0 0 100 100" width="76" height="76" role="img" aria-label="'+(v?v+'の目':'サイコロ')+'">'+
+   '<rect x="3" y="3" width="94" height="94" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>'+pips+'</svg>';
+ }
+ function renderDice(values){
+  document.getElementById('xDice').innerHTML=values.map(dieSvg).join('');
+ }
+ function renderHistory(){
+  document.getElementById('xHistory').innerHTML=history.length?
+   '<p style="font-weight:700;margin-bottom:6px">履歴（直近'+history.length+'件）</p><ol style="margin:0;padding-left:22px">'+
+   history.map(function(h){return '<li>'+h.rolls.join(' + ')+' = <b>'+h.sum+'</b></li>'}).join('')+'</ol>':'';
+ }
+ function rollOne(){
+  var limit=Math.floor(4294967296/6)*6,buf=new Uint32Array(1);
+  do{crypto.getRandomValues(buf)}while(buf[0]>=limit);
+  return buf[0]%6+1;
+ }
+ function placeholder(){
+  var count=parseInt(document.getElementById('xCount').value,10);
+  renderDice(new Array(count).fill(0));
+  document.getElementById('xTotal').textContent='';
+ }
+ document.getElementById('xCount').addEventListener('change',placeholder);
+ placeholder();
+ document.getElementById('xRoll').onclick=function(){
+  if(rolling)return;
+  var count=parseInt(document.getElementById('xCount').value,10);
+  var values=[];
+  for(var i=0;i<count;i++)values.push(rollOne());
+  var sum=values.reduce(function(a,b){return a+b},0);
+  function finish(){
+   renderDice(values);
+   document.getElementById('xTotal').textContent='合計 '+sum;
+   history.unshift({rolls:values.slice(),sum:sum});
+   history=history.slice(0,10);
+   renderHistory();
+   status(count+'個振って合計は'+sum+'でした。');
+   ga('tool>dice');
+   rolling=false;document.getElementById('xRoll').disabled=false;
+  }
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced){finish();return}
+  rolling=true;this.disabled=true;
+  var ticks=0;
+  var timer=setInterval(function(){
+   var shuffled=[];
+   for(var i2=0;i2<count;i2++)shuffled.push(rollOne());
+   renderDice(shuffled);
+   if(++ticks>=6){clearInterval(timer);finish()}
+  },70);
+ };
+}
+/* 40. 音程ジェネレーター */
+function toolToneGenerator(){
+ shell('<div class="ctl"><div class="field"><label for="xPreset">音名プリセット</label><select id="xPreset">'+
+ '<option value="">手動入力</option><option value="261.63">C4（ド）261.63Hz</option><option value="293.66">D4（レ）293.66Hz</option>'+
+ '<option value="329.63">E4（ミ）329.63Hz</option><option value="349.23">F4（ファ）349.23Hz</option><option value="392">G4（ソ）392Hz</option>'+
+ '<option value="440" selected>A4（ラ）440Hz</option><option value="493.88">B4（シ）493.88Hz</option><option value="523.25">C5（ド）523.25Hz</option>'+
+ '<option value="880">A5（ラ）880Hz</option><option value="1000">テスト音 1000Hz</option></select></div>'+
+ '<div class="field"><label for="xFreq">周波数（Hz）</label><input type="number" id="xFreq" value="440" min="20" max="20000" step="0.01" style="width:140px"></div>'+
+ '<div class="field"><label for="xWave">波形</label><select id="xWave"><option value="sine" selected>サイン波（純音）</option><option value="triangle">三角波</option><option value="square">矩形波</option><option value="sawtooth">のこぎり波</option></select></div>'+
+ '<div class="field"><label for="xDur">WAVの長さ（秒）</label><input type="number" id="xDur" value="3" min="0.1" max="60" step="0.1" style="width:110px"></div></div>'+
+ '<div class="ctl"><button class="btn" id="xPlay" type="button">再生する</button><button class="btn ghost" id="xStop" type="button" disabled>停止</button>'+
+ '<button class="btn ghost" id="xWav" type="button">WAVでダウンロード</button></div>',
+ '周波数を指定して音を再生したり、WAVファイルとして保存したりできます。チューニング基準音やスピーカー確認に。再生音量は控えめですが、念のため音量にご注意ください。');
+ var ctx=null,osc=null,gain=null;
+ function readFreq(){
+  var f=parseFloat(document.getElementById('xFreq').value);
+  if(!isFinite(f))f=440;
+  f=Math.max(20,Math.min(20000,f));
+  document.getElementById('xFreq').value=f;
+  return f;
+ }
+ function stopTone(){
+  if(!osc)return;
+  var o=osc,g=gain,t=ctx.currentTime;
+  osc=null;gain=null;
+  try{
+   g.gain.cancelScheduledValues(t);
+   g.gain.setValueAtTime(g.gain.value,t);
+   g.gain.linearRampToValueAtTime(0,t+0.08);
+   o.stop(t+0.1);
+  }catch(e){}
+  document.getElementById('xPlay').disabled=false;
+  document.getElementById('xStop').disabled=true;
+ }
+ document.getElementById('xPreset').addEventListener('change',function(){
+  if(this.value){
+   document.getElementById('xFreq').value=this.value;
+   if(osc)osc.frequency.value=readFreq();
+  }
+ });
+ document.getElementById('xFreq').addEventListener('input',function(){
+  document.getElementById('xPreset').value='';
+  var f=parseFloat(this.value);
+  if(osc&&isFinite(f))osc.frequency.value=Math.max(20,Math.min(20000,f));
+ });
+ document.getElementById('xWave').addEventListener('change',function(){
+  if(osc)osc.type=this.value;
+ });
+ document.getElementById('xPlay').onclick=function(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){status('このブラウザはWeb Audioに対応していません。');return}
+  if(!ctx)ctx=new AC();
+  if(ctx.state==='suspended')ctx.resume();
+  stopTone();
+  var freq=readFreq();
+  osc=ctx.createOscillator();gain=ctx.createGain();
+  osc.type=document.getElementById('xWave').value;
+  osc.frequency.value=freq;
+  var t=ctx.currentTime;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(0.15,t+0.05);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(t);
+  document.getElementById('xPlay').disabled=true;
+  document.getElementById('xStop').disabled=false;
+  ga('audio>tone_generator');
+  status(freq+'Hz（'+document.getElementById('xWave').selectedOptions[0].textContent+'）を再生中です。周波数や波形は再生中にも変えられます。');
+ };
+ document.getElementById('xStop').onclick=function(){stopTone();status('停止しました。')};
+ document.getElementById('xWav').onclick=function(){
+  var freq=readFreq();
+  var dur=parseFloat(document.getElementById('xDur').value);
+  if(!isFinite(dur))dur=3;
+  dur=Math.max(0.1,Math.min(60,dur));
+  document.getElementById('xDur').value=dur;
+  var wave=document.getElementById('xWave').value;
+  var sr=44100,len=Math.round(sr*dur),samples=new Float32Array(len);
+  var fade=Math.min(0.05,dur/4),fadeSamples=Math.max(1,Math.round(sr*fade));
+  for(var i=0;i<len;i++){
+   var phase=(freq*i/sr)%1,v;
+   if(wave==='square')v=phase<0.5?1:-1;
+   else if(wave==='sawtooth')v=2*phase-1;
+   else if(wave==='triangle')v=phase<0.5?4*phase-1:3-4*phase;
+   else v=Math.sin(2*Math.PI*freq*i/sr);
+   var env=1;
+   if(i<fadeSamples)env=i/fadeSamples;
+   else if(i>=len-fadeSamples)env=(len-1-i)/fadeSamples;
+   samples[i]=v*0.5*env;
+  }
+  document.getElementById('xResults').innerHTML='';
+  resultRow(encodeWav([samples],sr),'tone-'+freq+'hz.wav');
+  ga('audio>tone_generator');
+  status('完了しました。'+freq+'Hz・'+dur+'秒のWAVを作成しました（前後にフェード付き）。');
+ };
+}
+
 var TOOLS={
  'video-audio-subtitle':toolVideoAudioSubtitle,
  'pdf-pages-zip':toolPdfPagesZip,
@@ -1263,7 +1827,17 @@ var TOOLS={
  'subtitle-shift':toolSubtitleShift,
  'audio-metronome':toolMetronome,
  'video-contact-sheet':toolVideoContactSheet,
- 'markdown-table':toolMarkdownTable
+ 'markdown-table':toolMarkdownTable,
+ 'image-flip-batch':toolImageFlipBatch,
+ 'image-rotate-batch':toolImageRotateBatch,
+ 'image-sepia-batch':toolImageSepiaBatch,
+ 'image-padding-batch':toolImagePaddingBatch,
+ 'csv-transpose':toolCsvTranspose,
+ 'csv-filter':toolCsvFilter,
+ 'subtitle-merge':toolSubtitleMerge,
+ 'barcode-batch':toolBarcodeBatch,
+ 'dice-roller':toolDiceRoller,
+ 'audio-tone-generator':toolToneGenerator
 };
 if(TOOLS[slug])TOOLS[slug]();
 })();

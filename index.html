@@ -886,6 +886,7 @@ const TOOL_CATS=[
     ['音声ループ作成','audio-loop/','指定区間を繰り返したループ音声、フェード付き'],
     ['スペクトログラム生成','audio-spectrogram/','周波数スペクトルの時間変化をPNG画像に'],
     ['8Dオーディオ風','audio-8d/','音が左右に回る立体音響風効果、イヤホン推奨'],
+    ['音程ジェネレーター','audio-tone-generator/','周波数指定で音を再生・WAV保存、チューニングやスピーカー確認に'],
   ]],
   ['image','画像',[
     ['背景透過','background-removal/','AIで切り抜いて透過PNGに'],
@@ -940,6 +941,10 @@ const TOOL_CATS=[
     ['SNSサイズ一括リサイズ','image-sns-size/','X・Instagram・YouTube等サイズをまとめてZIP保存'],
     ['油絵・水彩風フィルター','image-oil/','写真を絵画風の筆致・淡い水彩タッチに'],
     ['グリッチ加工','image-glitch/','RGBずらし・ノイズのデジタルアート加工'],
+    ['画像反転一括','image-flip-batch/','左右・上下・180度をまとめて反転してZIP'],
+    ['画像回転一括','image-rotate-batch/','90・180・270度をまとめて回転してZIP'],
+    ['画像セピア一括','image-sepia-batch/','レトロなセピア調にまとめて加工してZIP'],
+    ['画像正方形余白一括','image-padding-batch/','余白を足して1:1・4:5・16:9にそろえてZIP'],
   ]],
   ['pdf','PDF',[
     ['PDF結合','pdf-merge/','複数PDFを1つにまとめる'],
@@ -984,6 +989,11 @@ const TOOL_CATS=[
     ['ファビコン生成','favicon-maker/','画像からico・PNG一式ZIPとHTMLタグを生成'],
     ['使い方ガイド','guide/','HEIC→JPG・背景透過・QRコードなどのやり方を解説'],
     ['開発者向けツール','dev-tools/','JSON整形・Base64・CSV⇔JSON・パスワード生成・カラーコード・カラーピッカー・差分比較・正規表現・Markdown・モールス信号・ローマ字変換など'],
+    ['CSV転置','csv-transpose/','行と列を入れ替えて新しいCSVに'],
+    ['CSV行フィルター','csv-filter/','条件に合う行だけを抽出'],
+    ['字幕結合','subtitle-merge/','複数SRT・VTTを時刻をずらして1つに'],
+    ['バーコード一括作成','barcode-batch/','複数行からバーコードPNGをZIPで'],
+    ['サイコロ','dice-roller/','1〜10個振って合計と履歴を表示'],
   ]],
 ];
 let activeCat='video';
@@ -1140,6 +1150,16 @@ const SEARCH_ITEMS=[
   ['ワードクラウド','wordcloud/','ワードクラウド 頻出語 可視化 テキスト 分析 wordcloud'],
   ['パスワード強度チェック','password-strength/','パスワード 強度 チェック 解読時間 安全 password'],
   ['ファビコン生成','favicon-maker/','ファビコン favicon ico アイコン 生成 pwa manifest'],
+  ['画像反転一括','image-flip-batch/','画像 反転 一括 左右 上下 鏡像 ミラー flip zip 複数'],
+  ['画像回転一括','image-rotate-batch/','画像 回転 一括 90度 180度 270度 向き zip 複数'],
+  ['画像セピア一括','image-sepia-batch/','画像 セピア 一括 レトロ 加工 写真 zip 複数'],
+  ['画像正方形余白一括','image-padding-batch/','画像 余白 正方形 一括 1:1 4:5 16:9 instagram zip 複数'],
+  ['CSV転置','csv-transpose/','csv tsv 転置 行 列 入れ替え 表'],
+  ['CSV行フィルター','csv-filter/','csv 行 フィルター 抽出 条件 絞り込み 検索'],
+  ['字幕結合','subtitle-merge/','字幕 結合 srt vtt マージ つなぐ まとめる'],
+  ['バーコード一括作成','barcode-batch/','バーコード 一括 code128 ean jan code39 png zip 複数'],
+  ['サイコロ','dice-roller/','サイコロ dice 抽選 ランダム 合計 ゲーム'],
+  ['音程ジェネレーター','audio-tone-generator/','音程 ジェネレーター 周波数 hz 純音 チューニング wav 440'],
 ];
 const normQ=q=>q.toLowerCase().replace(/[\s　]+/g,'');
 $('#toolSearch').addEventListener('input',e=>{
