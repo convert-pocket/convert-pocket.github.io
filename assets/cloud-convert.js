@@ -1,14 +1,18 @@
 /* クラウド変換 (/cloud/): 通常変換（トップ）と同じUI・機能で、
    変換だけ NothingHost 上のサーバーで行う。
-   複数ファイル / ファイルごとの変換先・歯車設定 / 進捗％（アップロード・変換・ダウンロード）
+   基本はストリーム方式: サーバーに保存せず、送りながら変換してそのまま受け取る。
+   流しながら変換できない形式（MP4/MOVで目次が末尾にあるもの、ICO出力など）だけ
+   一時ファイル方式に自動で切り替え、変換・ダウンロード後にすぐ削除する。
+   上限: 1ファイル1GBまで、動画・音声は60分まで。
+   複数ファイル / ファイルごとの変換先・歯車設定 / 進捗％
    / 個別ダウンロード・すべてZIP・1つずつ全部（cp-ui.js が #zipAll 横に追加）
    / Drive・Dropbox・URL からの追加は cloud-open.js / url-open.js が
-     #drop・#fileInput・window.cpAddFiles を使って行う（トップと共通）。
-   ファイルは変換直後にサーバーから削除される。 */
+     #drop・#fileInput・window.cpAddFiles を使って行う（トップと共通）。 */
 (function () {
   'use strict';
   var API = 'https://convert-pocket.nth.tw';
-  var MAX = 100 * 1024 * 1024;
+  var MAX = 1024 * 1024 * 1024; // 1GB
+  var MAX_MIN = 60; // 動画・音声は60分まで
   var IMG_EXT = 'png jpg jpeg webp gif bmp ico tiff tif heic heif avif svg'.split(' ');
   var AUD_EXT = 'mp3 wav ogg m4a flac aac opus wma aiff aif amr ac3'.split(' ');
   var VID_EXT = 'mp4 webm mov mkv avi m4v 3gp wmv flv mpeg mpg ts mts'.split(' ');
@@ -32,7 +36,8 @@
   function fmtSize(n) {
     if (n < 1024) return n + ' B';
     if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
-    return (n / 1048576).toFixed(1) + ' MB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
   }
   function toast(msg) {
     var t = $('#toast');
@@ -104,6 +109,10 @@
     return stem + suffix + (serial && idx >= 0 ? '_' + (idx + 1) : '') + '.' + j.target;
   }
   function overallPct(j) {
+    if (j.mode === 'stream') {
+      if (j.status === 'done') return 100;
+      return Math.min(99, Math.round((j.pct.up || 0) * 0.7 + (j.pct.dl || 0) * 0.3));
+    }
     return Math.round((j.pct.up || 0) * 0.4 + (j.pct.conv || 0) * 0.5 + (j.pct.dl || 0) * 0.1);
   }
   function render() {
@@ -132,9 +141,12 @@
       var statusText = { ready: '待機中', working: j.stage || '変換中…', done: '完了', error: 'エラー' }[j.status];
       var dl = j.status === 'done' && j.result
         ? '<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="' + j.id + ':0">' + DL_SVG + 'ダウンロード</button>' : '';
+      var stepLabels = j.mode === 'stream'
+        ? [['送信', 'up'], ['変換（送信と同時）', 'conv'], ['受信', 'dl']]
+        : [['アップロード', 'up'], ['変換', 'conv'], ['ダウンロード', 'dl']];
       var steps = j.status === 'working' || (j.status === 'done' && j.pct.dl)
         ? '<div class="ccSteps">' +
-          [['アップロード', 'up'], ['変換', 'conv'], ['ダウンロード', 'dl']].map(function (s) {
+          stepLabels.map(function (s) {
             return '<div class="ccStep">' + s[0] + ' <b>' + (j.pct[s[1]] || 0) + '%</b>' +
               '<div class="bar"><i style="width:' + (j.pct[s[1]] || 0) + '%"></i></div></div>';
           }).join('') + '</div>' : '';
@@ -232,7 +244,7 @@
       }, ADV_DEFAULTS);
       j.cat = category(j.ext);
       j.target = defaultTarget(j);
-      if (f.size > MAX) { j.status = 'error'; j.error = '100MBまでのファイルに対応しています'; }
+      if (f.size > MAX) { j.status = 'error'; j.error = '1GBまでのファイルに対応しています'; }
       jobs.push(j); added++;
     });
     if (added) render();
@@ -255,10 +267,123 @@
     p.set('stripmeta', j.stripMeta ? '1' : '0');
     return p.toString();
   }
-  function convertJob(j) {
+  // MP4/MOV/M4A は「目次」(moov) がファイル末尾にあると流しながら読めない。
+  // 先頭の箱(box)をたどって、映像データ(mdat)より前に moov があるか調べる。
+  function needsTempFile(j) {
+    if (j.target === 'ico') return Promise.resolve(true);
+    if (['mp4', 'mov', 'm4v', 'm4a', '3gp'].indexOf(j.ext) < 0 || j.file.size < 4 * 1024 * 1024)
+      return Promise.resolve(false);
+    var offset = 0, hops = 0;
+    function step() {
+      if (offset + 8 > j.file.size || hops++ > 32) return Promise.resolve(false);
+      return j.file.slice(offset, offset + 16).arrayBuffer().then(function (buf) {
+        var v = new DataView(buf);
+        var size = v.getUint32(0);
+        var type = String.fromCharCode(v.getUint8(4), v.getUint8(5), v.getUint8(6), v.getUint8(7));
+        if (type === 'moov') return false;
+        if (type === 'mdat') return true;
+        if (size === 1) size = Number(v.getBigUint64(8));
+        else if (size === 0) return false;
+        if (size < 8) return false;
+        offset += size;
+        return step();
+      }).catch(function () { return false; });
+    }
+    return step();
+  }
+  function probeDuration(j) {
+    if (j.cat !== 'video' && j.cat !== 'audio') return Promise.resolve(0);
     return new Promise(function (resolve) {
+      var url = URL.createObjectURL(j.file);
+      var el = document.createElement(j.cat === 'video' ? 'video' : 'audio');
+      var done = false;
+      function finish(d) { if (!done) { done = true; URL.revokeObjectURL(url); resolve(d || 0); } }
+      el.preload = 'metadata';
+      el.onloadedmetadata = function () { finish(isFinite(el.duration) ? el.duration : 0); };
+      el.onerror = function () { finish(0); };
+      setTimeout(function () { finish(0); }, 4000);
+      el.src = url;
+    });
+  }
+  function convertJob(j) {
+    return probeDuration(j).then(function (dur) {
+      if (dur > MAX_MIN * 60) {
+        j.status = 'error';
+        j.error = '動画・音声は60分までのファイルに対応しています（このファイルは約' +
+          Math.round(dur / 60) + '分）';
+        render();
+        return;
+      }
+      return needsTempFile(j).then(function (temp) {
+        return temp ? convertJobTemp(j) : convertJobStream(j);
+      });
+    });
+  }
+  // ストリーム方式: 保存せず、送りながら変換してそのまま受け取る
+  function convertJobStream(j) {
+    return new Promise(function (resolve) {
+      j.mode = 'stream';
       j.status = 'working'; j.error = ''; j.result = null;
-      j.pct = { up: 0, conv: 0, dl: 0 }; j.stage = 'アップロード中…';
+      j.pct = { up: 0, conv: 0, dl: 0 }; j.stage = '送信しながら変換中…（保存しません）';
+      render();
+      if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud-stream->' + j.target });
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', API + '/stream?' + jobParams(j));
+      xhr.setRequestHeader('X-Filename', encodeURIComponent(j.file.name));
+      xhr.responseType = 'blob';
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) {
+          j.pct.up = Math.round(e.loaded / e.total * 100);
+          j.pct.conv = j.pct.up;
+          render();
+        }
+      };
+      xhr.onprogress = function (e) {
+        // 受信総量は変換が終わるまで分からないため、元ファイル比の目安で表示
+        j.pct.dl = Math.min(99, Math.round(e.loaded / Math.max(1, j.file.size) * 100));
+        j.stage = '変換しながら受信中… ' + fmtSize(e.loaded);
+        render();
+      };
+      xhr.onerror = function () {
+        j.status = 'error'; j.error = 'サーバーに接続できませんでした。時間をおいてお試しください';
+        render(); resolve();
+      };
+      xhr.onload = function () {
+        if (xhr.status === 200) {
+          j.result = xhr.response;
+          j.pct = { up: 100, conv: 100, dl: 100 };
+          j.status = 'done'; j.stage = '';
+          render();
+          if (window.cpServerAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
+          resolve(); return;
+        }
+        // JSONエラー: 流しながら変換できない形式なら一時ファイル方式へ
+        var reader = new FileReader();
+        reader.onload = function () {
+          var r = {};
+          try { r = JSON.parse(reader.result); } catch (e) {}
+          if (r.code === 'stream_unsupported' || r.code === 'busy' || xhr.status === 404) {
+            convertJobTemp(j).then(resolve);
+          } else {
+            j.status = 'error'; j.error = r.error || '変換に失敗しました（' + xhr.status + '）';
+            render(); resolve();
+          }
+        };
+        reader.onerror = function () {
+          j.status = 'error'; j.error = '変換に失敗しました（' + xhr.status + '）';
+          render(); resolve();
+        };
+        reader.readAsText(xhr.response);
+      };
+      xhr.send(j.file);
+    });
+  }
+  // 一時ファイル方式（フォールバック）: 変換・ダウンロード後にすぐ削除される
+  function convertJobTemp(j) {
+    return new Promise(function (resolve) {
+      j.mode = 'temp';
+      j.status = 'working'; j.error = ''; j.result = null;
+      j.pct = { up: 0, conv: 0, dl: 0 }; j.stage = 'アップロード中…（一時ファイル方式）';
       render();
       if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud->' + j.target });
       var xhr = new XMLHttpRequest();
@@ -268,7 +393,7 @@
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
           j.pct.up = Math.round(e.loaded / e.total * 100);
-          j.stage = 'アップロード中…';
+          j.stage = 'アップロード中…（一時ファイル方式）';
           render();
         }
       };
