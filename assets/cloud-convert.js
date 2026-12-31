@@ -1,5 +1,5 @@
 /* クラウド変換 (/cloud/): 通常変換（トップ）と同じUI・機能で、
-   変換だけ boxd 上のサーバーで行う。
+   変換だけ NothingHost 上のサーバーで行う。
    複数ファイル / ファイルごとの変換先・歯車設定 / 進捗％（アップロード・変換・ダウンロード）
    / 個別ダウンロード・すべてZIP・1つずつ全部（cp-ui.js が #zipAll 横に追加）
    / Drive・Dropbox・URL からの追加は cloud-open.js / url-open.js が
@@ -7,8 +7,8 @@
    ファイルは変換直後にサーバーから削除される。 */
 (function () {
   'use strict';
-  var API = 'https://convertpocket.boxd.sh';
-  var MAX = 200 * 1024 * 1024;
+  var API = 'https://convert-pocket.nth.tw';
+  var MAX = 100 * 1024 * 1024;
   var IMG_EXT = 'png jpg jpeg webp gif bmp ico tiff tif heic heif avif svg'.split(' ');
   var AUD_EXT = 'mp3 wav ogg m4a flac aac opus wma aiff aif amr ac3'.split(' ');
   var VID_EXT = 'mp4 webm mov mkv avi m4v 3gp wmv flv mpeg mpg ts mts'.split(' ');
@@ -232,7 +232,7 @@
       }, ADV_DEFAULTS);
       j.cat = category(j.ext);
       j.target = defaultTarget(j);
-      if (f.size > MAX) { j.status = 'error'; j.error = '200MBまでのファイルに対応しています'; }
+      if (f.size > MAX) { j.status = 'error'; j.error = '100MBまでのファイルに対応しています'; }
       jobs.push(j); added++;
     });
     if (added) render();

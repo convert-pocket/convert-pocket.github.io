@@ -10,12 +10,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="変換ポケット">
 <title>クラウド変換 - 大きい動画・音声・画像をサーバーで変換 | 変換ポケット</title>
-<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル、変換先・品質設定、まとめてZIPダウンロード対応。200MB・15分まで、進捗％表示、無料・登録不要、ファイルは変換直後に削除。">
+<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル、変換先・品質設定、まとめてZIPダウンロード対応。100MB・15分まで、進捗％表示、無料・登録不要、ファイルは変換直後に削除。">
 <link rel="canonical" href="https://convert-pocket.github.io/cloud/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
 <meta property="og:title" content="クラウド変換 - 変換ポケット">
-<meta property="og:description" content="大きいファイルをサーバーで変換。複数ファイル・進捗％表示、200MBまで、無料・登録不要。">
+<meta property="og:description" content="大きいファイルをサーバーで変換。複数ファイル・進捗％表示、100MBまで、無料・登録不要。">
 <meta property="og:url" content="https://convert-pocket.github.io/cloud/">
 <meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <link rel="icon" href="../favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" href="../favicon-192.png?v=3" sizes="192x192">
 <link rel="apple-touch-icon" href="../favicon-192.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル対応、200MB・15分まで、進捗％表示、無料・登録不要。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル対応、100MB・15分まで、進捗％表示、無料・登録不要。"}</script>
 <style>
 :root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
 html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
@@ -176,7 +176,7 @@ html[data-theme="dark"] footer{background:#020617}</style>
   <h1><span class="hl">クラウド変換</span>で、大きいファイルも。</h1>
   <p>動画・音声・画像をサーバーで変換します。使い方は通常の変換と同じ。複数ファイル、ファイルごとの変換先・詳細設定、まとめてダウンロードに対応しています。</p>
   <div class="trust">
-    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>200MB・15分まで</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>100MB・15分まで</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>複数ファイルOK</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>進捗％表示</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>変換直後に削除</span>
@@ -188,7 +188,7 @@ html[data-theme="dark"] footer{background:#020617}</style>
   <div class="drop" id="drop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
     <h2 id="dropTitle">ファイルをここにドロップ</h2>
-    <p>動画 / 音声 / 画像に対応。複数ファイルもまとめてOK（1ファイル200MB・15分まで）</p>
+    <p>動画 / 音声 / 画像に対応。複数ファイルもまとめてOK（1ファイル100MB・15分まで）</p>
     <div class="cpPickRow">
       <button class="btn" type="button" id="cpPickFile"><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><path d="M250.939,199.426l-66.086,87.23c-3.164,4.18-0.184,10.184,5.062,10.184h28.191 c3.508,0,6.352,2.843,6.352,6.351v89.817c0,3.508,2.839,6.351,6.347,6.351h50.391c3.503,0,6.347-2.843,6.347-6.351v-89.817 c0-3.508,2.844-6.351,6.352-6.351h28.191c5.246,0,8.226-6.004,5.058-10.184l-66.082-87.23 C258.522,196.07,253.478,196.07,250.939,199.426z" fill="currentColor"/><path d="M488.576,136.156l-63.015-63.015l-6.649-6.649L355.897,3.477C353.67,1.25,350.646,0,347.498,0H31.826 c-6.559,0-11.879,5.317-11.879,11.875v488.246c0,6.559,5.32,11.879,11.879,11.879h448.351c6.558,0,11.875-5.32,11.875-11.879 V144.554C492.053,141.406,490.802,138.383,488.576,136.156z M324.123,179.809h89.558c6.562,0,11.879,5.316,11.879,11.874v241.946 c0,6.558-5.317,11.875-11.879,11.875H98.322c-6.562,0-11.879-5.317-11.879-11.875V78.371c0-6.562,5.317-11.879,11.879-11.879 h202.046c6.559,0,11.875,5.317,11.875,11.879v89.558C312.244,174.488,317.564,179.809,324.123,179.809z" fill="currentColor"/></svg>ファイルを選択</button><button class="btn" type="button" id="cpMoreToggle" aria-expanded="false" aria-controls="cpMoreSources" aria-label="その他の追加方法（デバイス・Dropbox・Googleドライブ・URL）を表示" title="デバイス・Dropbox・Googleドライブ・URLから追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
@@ -235,7 +235,7 @@ html[data-theme="dark"] footer{background:#020617}</style>
 </footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="../assets/cloud-convert.js?v=20261231c"></script>
+<script src="../assets/cloud-convert.js?v=20261231d"></script>
 <script src="../assets/cloud-save-config.js"></script>
 <script src="../assets/cloud-open.js?v=20261231c"></script>
 <script src="../assets/url-open.js?v=20261231c"></script>
