@@ -163,16 +163,40 @@
 
   /* ===== 最近使った変換 ===== */
   var RECENT_KEY='cp-recent',RECENT_MAX=5;
+  /* 変換・ツールの個別ページだけを記録する許可リスト（tools/pages.json の guide 以外＋dev-tools）。
+     プライバシーポリシー・利用規約（/privacy・/terms の拡張子なしURL）やガイド・一覧・お問い合わせ等を
+     記録すると、リンク先が slug+'/' になって404になるため、ここに無いものは記録も表示もしない。
+     新しいツールを追加したら tools/pages.json と合わせてここにも slug を追加すること。 */
+  var RECENT_SLUGS={};
+  ('audio-8d audio-bpm audio-channel audio-eq audio-fade audio-info audio-loop audio-merge audio-metronome audio-normalize audio-pitch audio-reverb audio-reverse audio-silence audio-silence-split audio-spectrogram audio-speed-pitch audio-split audio-to-video audio-tone-generator audio-trimmer audio-waveform avi-to-mp4 background-removal barcode-batch barcode-maker calendar-maker chart-maker color-palette csv-column csv-filter csv-merge csv-sort csv-transpose dev-tools dice-roller exif-remover face-mosaic favicon-maker file-hash flac-to-mp3 gif-compressor gif-speed gif-to-mp4 heic-to-jpg html-to-pdf id-photo image-adjust image-annotate image-ascii image-blur image-blur-face image-border image-collage image-color-picker image-compare image-compressor image-crop image-crop-batch image-duotone image-exif-viewer image-filter image-flip image-flip-batch image-format-batch image-glitch image-grayscale-batch image-grayscale-part image-join image-mosaic image-oil image-padding-batch image-pixel image-rename-zip image-resize image-resize-batch image-rotate-batch image-rotate-free image-round image-round-batch image-sepia-batch image-sharpen image-sns-size image-split image-text image-to-pdf image-tone image-upscale image-vignette image-watermark image-watermark-batch images-to-gif invoice-maker jpg-to-png jpg-to-webp lottery m4a-to-mp3 markdown-editor markdown-table mov-to-mp3 mov-to-mp4 mp3-to-m4a mp3-to-wav mp4-to-gif mp4-to-mp3 mp4-to-webm name-card noise-removal ocr password-strength pdf-attach pdf-blank pdf-booklet pdf-compare pdf-compress pdf-crop pdf-extract pdf-images pdf-merge pdf-metadata pdf-pagenum pdf-pages pdf-pages-zip pdf-redact pdf-rotate pdf-sign pdf-split pdf-to-jpg pdf-to-png pdf-to-text pdf-watermark png-to-jpg png-to-webp qr-batch qr-code qr-reader resume-maker subtitle-merge subtitle-shift subtitle-to-text svg-to-png text-to-speech text-tools thumbnail-maker timer-tools transcribe video-aspect-blur video-audio-subtitle video-boomerang video-compressor video-contact-sheet video-crop video-fade video-gif-quality video-info video-loop video-reverse video-rotate video-rotate-meta video-snapshot video-speed video-subtitle video-thumbnails video-to-frames video-trimmer video-volume wav-to-mp3 webm-to-mp4 webp-to-jpg webp-to-png wordcloud zip-creator zip-info').split(' ').forEach(function(s){RECENT_SLUGS[s]=1;});
+  function normalizeRecentSlug(slug){
+    slug=String(slug||'').trim().replace(/^\/+|\/+$/g,'').replace(/\.html?$/i,'');
+    return RECENT_SLUGS[slug]?slug:'';
+  }
   function loadRecent(){
     try{
       var v=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');
-      return Array.isArray(v)?v.filter(function(x){return x&&x.slug&&x.title}):[];
+      if(!Array.isArray(v))return[];
+      var seen={},clean=[];
+      v.forEach(function(x){
+        if(!x||!x.title)return;
+        var slug=normalizeRecentSlug(x.slug); // 既存の悪い記録（privacy/terms/guide等）はここで除外
+        if(!slug||seen[slug])return;
+        seen[slug]=1;
+        clean.push({slug:slug,title:String(x.title),ts:x.ts||0});
+      });
+      clean=clean.slice(0,RECENT_MAX);
+      if(clean.length!==v.length||clean.some(function(x,i){return !v[i]||x.slug!==v[i].slug;})){
+        try{localStorage.setItem(RECENT_KEY,JSON.stringify(clean));}catch(e){}
+      }
+      return clean;
     }catch(e){return[]}
   }
   function saveRecent(list){
     try{localStorage.setItem(RECENT_KEY,JSON.stringify(list.slice(0,RECENT_MAX)))}catch(e){}
   }
   window.cpRecordRecent=function(slug,title){
+    slug=normalizeRecentSlug(slug);
     if(!slug||!title)return;
     var list=loadRecent().filter(function(x){return x.slug!==slug});
     list.unshift({slug:slug,title:title,ts:Date.now()});
@@ -184,7 +208,8 @@
     if(!parts.length)return '';
     var last=parts[parts.length-1];
     if(/\.html?$/i.test(last))return '';
-    return last;
+    // ガイド記事（/guide/xxx/）など2階層目も含め、許可リストにあるツールだけ返す
+    return normalizeRecentSlug(last);
   }
   var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -209,7 +234,7 @@
   }
   function recordCurrentPage(){
     var slug=currentSlug();
-    if(!slug)return; // トップ・規約系ページは記録しない
+    if(!slug)return; // トップ・規約系・ガイド・一覧ページは記録しない
     var h1=document.querySelector('.hero h1')||document.querySelector('h1');
     var title=h1?h1.textContent.trim():'';
     if(!title)title=document.title.split(' - ')[0].trim();
