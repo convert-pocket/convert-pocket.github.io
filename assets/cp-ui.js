@@ -341,8 +341,94 @@
     }
   }
 
+  /* ===== まとめてダウンロード（ZIP以外: 1つずつ全部） =====
+     ZIPボタン（#zipAll / [data-zip-job]）の横に「1つずつ全部ダウンロード」を足し、
+     個別ダウンロードボタンを少し間隔をあけて順に押す。
+     Chromeでは複数ダウンロードの許可確認が出るので、許可すれば全部そのまま保存される。 */
+  function cpCollectIndividual(jobId){
+    var out=[],seen=[];
+    function add(el){
+      if(!el||seen.indexOf(el)>=0)return;
+      if(el.disabled)return;
+      if(el.classList&&el.classList.contains('cpDlEach'))return;
+      seen.push(el);out.push(el);
+    }
+    if(jobId){
+      document.querySelectorAll('[data-dl]').forEach(function(el){
+        if(String(el.getAttribute('data-dl')).split(':')[0]===String(jobId))add(el);
+      });
+      return out;
+    }
+    document.querySelectorAll('[data-dl]').forEach(add);
+    document.querySelectorAll('button,a[download]').forEach(function(el){
+      if(el.id==='zipAll'||el.hasAttribute('data-zip-job'))return;
+      var t=(el.textContent||'').replace(/\s+/g,' ').trim();
+      if(/ZIP|まとめて|すべて|1つずつ/.test(t))return;
+      if(t==='ダウンロード'||/ダウンロード$/.test(t))add(el);
+    });
+    return out;
+  }
+  function cpDownloadEach(btn,jobId){
+    var items=cpCollectIndividual(jobId);
+    if(!items.length)return;
+    var orig=btn.innerHTML;
+    btn.disabled=true;
+    var i=0;
+    function step(){
+      if(i>=items.length){
+        btn.innerHTML=orig;btn.disabled=false;
+        return;
+      }
+      btn.textContent='ダウンロード中 '+(i+1)+' / '+items.length+'件';
+      try{items[i].click();}catch(e){}
+      i++;
+      setTimeout(step,400);
+    }
+    step();
+  }
+  function cpAddEachButton(zipBtn,jobId){
+    if(!zipBtn||!zipBtn.parentNode)return;
+    var next=zipBtn.nextElementSibling;
+    if(next&&next.classList&&next.classList.contains('cpDlEach')){
+      next.disabled=!!zipBtn.disabled;
+      return;
+    }
+    var b=document.createElement('button');
+    b.type='button';
+    b.className=(zipBtn.className||'btn ghost')+' cpDlEach';
+    if(zipBtn.getAttribute('style'))b.setAttribute('style',zipBtn.getAttribute('style'));
+    b.innerHTML=CP_DL_SVG+'1つずつ全部ダウンロード';
+    b.title='ZIPにせず、ファイルを1つずつ全部ダウンロードします。Chromeで複数ダウンロードの許可が出たら「許可」を選んでください';
+    b.disabled=!!zipBtn.disabled;
+    b.onclick=function(){cpDownloadEach(b,jobId);};
+    zipBtn.parentNode.insertBefore(b,zipBtn.nextSibling);
+    if(window.MutationObserver){
+      new MutationObserver(function(){if(!b.disabled||zipBtn.disabled)b.disabled=!!zipBtn.disabled;})
+        .observe(zipBtn,{attributes:true,attributeFilter:['disabled']});
+    }
+  }
+  function cpScanEachButtons(){
+    var z=document.getElementById('zipAll');
+    if(z)cpAddEachButton(z,null);
+    document.querySelectorAll('[data-zip-job]').forEach(function(el){
+      cpAddEachButton(el,el.getAttribute('data-zip-job'));
+    });
+  }
+  function initDlEach(){
+    cpScanEachButtons();
+    if(window.MutationObserver){
+      var queued=false;
+      new MutationObserver(function(){
+        if(queued)return;queued=true;
+        setTimeout(function(){queued=false;cpScanEachButtons();},120);
+      }).observe(document.body,{childList:true,subtree:true});
+    }
+  }
+
+
   function init(){
     initDlIconSwap();
+    initDlEach();
     loadServerSave();
     polishDom();
     initThemeToggle();

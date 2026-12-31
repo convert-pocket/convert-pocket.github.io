@@ -42,7 +42,24 @@ function loadScript(src){return new Promise(function(res,rej){var s=document.cre
 async function zipDownload(entries,zipName){
  if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
  var zip=new JSZip();entries.forEach(function(e){zip.file(e.name,e.blob)});
- var blob=await zip.generateAsync({type:'blob'});resultRow(blob,zipName);return blob;
+ var blob=await zip.generateAsync({type:'blob'});resultRow(blob,zipName);
+ if(entries.length>1){
+  var row=document.createElement('div');row.className='resultRow';
+  row.innerHTML='<span class="rName">ZIPにせず1つずつ全部（'+entries.length+'件）</span><span class="rSize">Chromeで許可が出たら「許可」</span>';
+  var b=document.createElement('button');b.className='btn ghost';b.type='button';b.innerHTML=DL+'1つずつ全部ダウンロード';
+  b.title='ZIPにせず、ファイルを1つずつ全部ダウンロードします。Chromeで複数ダウンロードの許可が出たら「許可」を選んでください';
+  b.onclick=function(){
+   var orig=b.innerHTML;b.disabled=true;var i=0;
+   (function step(){
+    if(i>=entries.length){b.innerHTML=orig;b.disabled=false;return;}
+    b.textContent='ダウンロード中 '+(i+1)+' / '+entries.length+'件';
+    download(entries[i].blob,String(entries[i].name||'file').split('/').pop()||'file');
+    i++;setTimeout(step,400);
+   })();
+  };
+  row.appendChild(b);document.getElementById('xResults').appendChild(row);
+ }
+ return blob;
 }
 function canvasBlob(c,type,q){return new Promise(function(r){c.toBlob(r,type||'image/png',q)})}
 
