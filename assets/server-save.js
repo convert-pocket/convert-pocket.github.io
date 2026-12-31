@@ -88,7 +88,7 @@
     if(document.getElementById('cpLoginCss'))return;
     var st=document.createElement('style');st.id='cpLoginCss';
     st.textContent=
-      '.cpLoginWrap{position:relative;flex:none;order:99;margin-left:2px}'+
+      '.cpLoginWrap{position:relative;flex:none;order:99;margin-left:auto}'+'header:has(>.cpLoginWrap){display:flex;align-items:center;gap:10px}'+
       '.cpLoginBtn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border:1px solid var(--blue,#2563eb);background:var(--blue,#2563eb);color:#fff;border-radius:999px;cursor:pointer;font-weight:700;font-size:13.5px;white-space:nowrap}'+
       '.cpLoginBtn:hover{opacity:.9}.cpLoginBtn svg{width:17px;height:17px;flex:none}'+
       '.cpLoginBtn.cpLoggedIn{background:var(--card,#fff);color:var(--ink,#0f172a);border-color:var(--line,#e2e8f0);padding:0 12px 0 5px}'+
@@ -96,7 +96,7 @@
       '.cpLoginBtn .cpLoginName{max-width:110px;overflow:hidden;text-overflow:ellipsis}'+
       '.cpLoginMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:1200;min-width:190px;background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:none}'+
       '.cpLoginMenu.open{display:block}'+
-      '.cpLoginMenu .cpLoginWho{padding:9px 12px;font-size:12.5px;color:var(--sub,#64748b);border-bottom:1px solid var(--line,#e2e8f0);margin-bottom:4px;overflow-wrap:anywhere}'+
+      '.cpLoginMenu .cpLoginWho{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line,#e2e8f0);margin-bottom:4px;overflow-wrap:anywhere}'+'.cpLoginMenu .cpLoginWho img{width:40px;height:40px;border-radius:50%;flex:none}.cpLoginMenu .cpLoginWho svg{width:34px;height:34px;flex:none;color:var(--sub,#64748b)}.cpLoginProfileName{font-weight:700;font-size:14px;line-height:1.35}.cpLoginProfileMail{font-size:12px;color:var(--sub,#64748b);line-height:1.4}'+
       '.cpLoginMenu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:inherit}'+
       '.cpLoginMenu button:hover{background:rgba(37,99,235,.08)}.cpLoginMenu button svg{width:17px;height:17px}'+
       '.cpTsOverlay{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}'+
@@ -111,14 +111,14 @@
       '.cpTsCancel{margin-top:10px;padding:8px 20px;font-size:13.5px;background:none;border:0;color:var(--sub,#64748b);cursor:pointer}'+
       '@media(max-width:1500px){.badge-free{display:none!important}.cpInstallBtn span{display:none}}'+
       '@media(max-width:1400px){.nav{gap:10px!important}.nav nav{display:none!important}}'+
-      '@media(max-width:760px){.cpInstallBtn,.nav .sp{display:none!important}.cpLoginWrap{order:4;margin-left:auto}.cpLoginBtn{height:34px;padding:0 11px;font-size:13px}.cpLoginBtn .cpLoginName{display:none}.cpLoginBtn.cpLoggedIn{padding:0 8px 0 4px}}';
+      '@media(max-width:1100px){.cpInstallBtn{display:none!important}}@media(max-width:950px){#langToggle{display:none!important}}@media(max-width:820px){.cpThemeBtn{display:none!important}.nav{gap:6px!important}#langToggle{padding:4px 7px!important}}'+'@media(max-width:760px){.cpInstallBtn,.nav .sp{display:none!important}.cpLoginWrap{order:4;margin-left:auto}.cpLoginBtn{height:34px;padding:0 11px;font-size:13px}.cpLoginBtn .cpLoginName{display:none}.cpLoginBtn.cpLoggedIn{padding:0 8px 0 4px}}';
     document.head.appendChild(st);
   }
   function doGoogleLogin(){
     return ensureAuth().then(function(auth){
       var provider=new window.firebase.auth.GoogleAuthProvider();
       return auth.signInWithPopup(provider);
-    }).then(function(){ga('server_save_login');toast('ログインしました');updateLoginButton();return true;})
+    }).then(function(result){if(result&&result.user)currentUser=result.user;ga('server_save_login');toast('ログインしました');updateLoginButton();return true;})
       .catch(function(e){
         if(e&&/popup-closed|cancelled/.test(e.code||''))toast('ログインをキャンセルしました');
         else toast('ログインに失敗しました。もう一度お試しください');
@@ -189,13 +189,13 @@
         '<span class="cpLoginName">'+escHtml(name)+'</span>';
       btn.title=name;btn.setAttribute('aria-label','ログイン中: '+name);
       btn.setAttribute('aria-haspopup','true');
-      if(menu)menu.querySelector('.cpLoginWho').textContent=currentUser.email||name;
+      if(menu)menu.querySelector('.cpLoginWho').innerHTML=(currentUser.photoURL?'<img src="'+escHtml(currentUser.photoURL)+'" alt="">':USER_ICON)+'<div><div class="cpLoginProfileName">'+escHtml(name)+'</div><div class="cpLoginProfileMail">'+escHtml(currentUser.email||'')+'</div></div>';
     }else{
       btn.classList.remove('cpLoggedIn');
       btn.innerHTML=USER_ICON+'<span>ログイン</span>';
       btn.title='Googleでログイン';btn.setAttribute('aria-label','Googleでログイン');
       btn.removeAttribute('aria-haspopup');btn.setAttribute('aria-expanded','false');
-      if(menu)menu.classList.remove('open');
+      if(menu){menu.classList.remove('open');menu.querySelector('.cpLoginWho').innerHTML='';}
     }
   }
   function initLoginButton(){
@@ -232,7 +232,7 @@
   }
   function logout(){
     ensureAuth().then(function(auth){return auth.signOut();})
-      .then(function(){ga('server_save_logout');toast('ログアウトしました');updateLoginButton();})
+      .then(function(){currentUser=null;ga('server_save_logout');toast('ログアウトしました');updateLoginButton();})
       .catch(function(){});
   }
   function idToken(){

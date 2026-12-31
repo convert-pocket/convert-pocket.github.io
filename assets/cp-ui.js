@@ -335,12 +335,13 @@
   function loadServerSave(){
     if(document.querySelector('script[src*="server-save.js"]'))return;
     var c=document.createElement('script');
-    c.src=rootUrl+'assets/server-save-config.js';
+    c.src=rootUrl+'assets/server-save-config.js?v=20261231a';
     c.onload=function(){
       var s=document.createElement('script');
-      s.src=rootUrl+'assets/server-save.js?v=20261231f';
+      s.src=rootUrl+'assets/server-save.js?v=20261231g';
       document.body.appendChild(s);
     };
+    c.onerror=c.onload;
     document.body.appendChild(c);
   }
 
@@ -606,12 +607,12 @@
   }
 
   function init(){
+    loadServerSave();
     initDropdownFix();
     initCloudLink();
     initAdvGear();
     initDlIconSwap();
     initDlEach();
-    loadServerSave();
     polishDom();
     initThemeToggle();
     recordCurrentPage();
