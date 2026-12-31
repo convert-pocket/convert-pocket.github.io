@@ -26,6 +26,10 @@
     '.cpInstallBtn svg{width:16px;height:16px}'+
     '.cpInstallBtn:hover{opacity:.9}'+'@media(max-width:640px){.cpInstallBtn{padding:0 9px;height:34px}.cpInstallBtn span{display:none}.cpThemeBtn{width:34px;height:34px}.nav{gap:5px!important;padding:10px 8px!important}.nav .logo{font-size:13.5px;gap:5px}.nav .logo svg{width:23px;height:23px}.nav .allTools>button{font-size:12.5px;padding:8px 2px}#langToggle{padding:4px 7px!important}}'+
     '.cpInstallHint{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;max-width:min(92vw,420px);background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:14px;box-shadow:0 12px 36px rgba(15,23,42,.22);padding:14px 16px;font-size:14px;line-height:1.6}'+
+    '.cpCloudLink{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--ink,#0f172a);text-decoration:none;padding:8px 4px;white-space:nowrap;flex:none}'+
+    '.cpCloudLink:hover{color:var(--blue,#2563eb)}'+
+    '.cpCloudLink svg{width:17px;height:17px;color:var(--blue,#2563eb)}'+
+    '@media(max-width:760px){.cpCloudLink{font-size:13px;padding:8px 2px}}'+
     '.cpInstallHint button{margin-top:8px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:700}';
   document.head.appendChild(style);
 
@@ -535,7 +539,23 @@
     };
   }
 
+
+  /* ===== ヘッダー「クラウド変換」リンク（全ページ共通） ===== */
+  function initCloudLink(){
+    if(document.querySelector('.cpCloudLink')||document.querySelector('header a[href$="cloud/"]'))return;
+    var tabs=document.querySelector('.navTabs');
+    var nav=document.querySelector('.nav nav');
+    var a=document.createElement('a');
+    a.className='cpCloudLink';a.href=rootUrl+'cloud/';
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19z"/></svg>クラウド変換';
+    if(/\/cloud\/?$/.test(location.pathname))a.setAttribute('aria-current','page');
+    if(tabs)tabs.appendChild(a);
+    else if(nav)nav.appendChild(a);
+    else{var bar=document.querySelector('.nav');if(bar)bar.appendChild(a);}
+  }
+
   function init(){
+    initCloudLink();
     initAdvGear();
     initDlIconSwap();
     initDlEach();

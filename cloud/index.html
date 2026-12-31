@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('cp-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="変換ポケット">
+<title>クラウド変換 - 大きい動画・音声・画像をサーバーで変換 | 変換ポケット</title>
+<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換。200MB・15分まで、アップロード・変換・ダウンロードの進捗を％表示。無料、登録不要、ファイルは変換直後に削除。">
+<link rel="canonical" href="https://convert-pocket.github.io/cloud/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="変換ポケット">
+<meta property="og:title" content="クラウド変換 - 変換ポケット">
+<meta property="og:description" content="大きいファイルをサーバーで変換。進捗％表示、200MBまで、無料・登録不要。">
+<meta property="og:url" content="https://convert-pocket.github.io/cloud/">
+<meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://convert-pocket.github.io/assets/og-image.png">
+<link rel="icon" href="../favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" href="../favicon-192.png?v=3" sizes="192x192">
+<link rel="apple-touch-icon" href="../favicon-192.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換。200MB・15分まで、進捗％表示、無料・登録不要。"}</script>
+<style>
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626}
+html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
+html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:22px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap}
+.nav nav{display:flex;gap:18px;font-size:14px;font-weight:600}
+.nav nav a{color:var(--ink);padding:6px 2px}
+.nav nav a.active{color:var(--blue)}
+.nav .sp{flex:1}
+.badge-free{background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
+.hero{max-width:1100px;margin:auto;padding:44px 20px 8px;text-align:center}
+.hero h1{font-size:34px;line-height:1.35}
+.hero h1 .hl{color:var(--blue)}
+.hero p{color:var(--sub);max-width:680px;margin:14px auto 0}
+.trust{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.trust span{display:inline-flex;align-items:center;gap:5px}
+.trust svg{width:16px;height:16px;color:var(--ok)}
+.wrap{max-width:880px;margin:auto;padding:0 20px}
+.toolBox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:26px;box-shadow:0 8px 30px rgba(15,23,42,.05)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 28px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover:not(:disabled){background:var(--blue2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ccDrop{border:2.5px dashed #93c5fd;border-radius:18px;padding:40px 24px;text-align:center;cursor:pointer;transition:.15s}
+.ccDrop:hover,.ccDrop.over{border-color:var(--blue);background:rgba(37,99,235,.06)}
+.ccDrop svg{width:54px;height:54px;color:var(--blue)}
+.ccDrop h2{font-size:21px;margin:10px 0 4px}
+.ccDrop p{color:var(--sub);font-size:14px}
+.ccDrop .btn{margin-top:16px}
+.ccFileName{font-weight:700;color:var(--ink)!important;margin-top:14px;word-break:break-all}
+.ccCtl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:22px}
+.ccField{display:flex;flex-direction:column;gap:6px}
+.ccField span{font-weight:700;font-size:13.5px;color:var(--sub)}
+.ccField select{padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:var(--card);color:var(--ink)}
+.ccGo{flex:1;justify-content:center;min-width:200px}
+.ccProgress{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ccOverall{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700}
+.ccOverall strong{font-size:26px;color:var(--blue);font-variant-numeric:tabular-nums}
+.ccBar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+.ccBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:99px;transition:width .25s}
+.ccBarBig{height:14px;margin:8px 0 16px}
+.ccStep{display:grid;grid-template-columns:104px 1fr 48px;align-items:center;gap:12px;margin-top:10px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.ccStep b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.ccStatus{font-size:15px;margin-top:18px;min-height:1.6em;font-weight:600}
+.ccStatus.err{color:var(--err)}
+.ccDl{margin-top:10px}
+.ccNote{color:var(--sub);font-size:12.5px;margin-top:10px}
+section{padding:44px 0 4px}
+section h2{font-size:25px;text-align:center}
+section .lead{text-align:center;color:var(--sub);margin:8px auto 24px;max-width:640px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{color:var(--sub);font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px}
+summary{font-weight:800;cursor:pointer}
+details p{color:var(--sub);margin-top:8px;font-size:14.5px}
+.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}
+footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:40px 20px 28px;font-size:13.5px;text-align:center}
+footer nav a{color:#e2e8f0;margin:0 10px}
+@media(max-width:760px){.badge-free{display:none}.nav{gap:8px;padding:10px 12px;flex-wrap:wrap}.logo{font-size:16px}.nav nav{display:none}.logo{font-size:16px}.hero h1{font-size:27px}.toolBox{padding:18px}.ccCtl>*{flex:1 1 100%}.ccField select{width:100%;font-size:16px}.ccStep{grid-template-columns:88px 1fr 44px}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-7HM4JFVTT8');</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
+  <nav><a href="../">変換する</a><a class="active" href="./" aria-current="page">クラウド変換</a><a href="../tools/">ツール</a><a href="../guide/">使い方</a></nav>
+  <div class="sp"></div><span class="badge-free">登録不要・無料</span>
+</div></header>
+
+<div class="hero">
+  <h1><span class="hl">クラウド変換</span>で、大きいファイルも。</h1>
+  <p>動画・音声・画像をサーバーで変換します。端末が重いときや、ブラウザ内変換が遅いときに。アップロード・変換・ダウンロードの進捗を％で表示します。</p>
+  <div class="trust">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>200MB・15分まで</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>進捗％表示</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>変換直後に削除</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>登録不要</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="toolBox"><div id="cloudConvertMount"></div></div>
+
+  <div class="adSlot" data-ad-slot="tool"></div>
+
+  <section>
+    <h2>対応形式</h2>
+    <p class="lead">動画・音声・画像の主要形式に対応しています。PDFやZIPなどは<a href="../">ブラウザ内変換</a>を使ってください。</p>
+    <div class="cards">
+      <div class="card"><h3>動画</h3><p>MP4 / WebM / MOV / MKV / AVI / GIF へ変換。画質は4段階から選べます。</p></div>
+      <div class="card"><h3>音声</h3><p>MP3 / WAV / OGG / M4A / FLAC / AAC / OPUS へ変換。動画から音声だけ取り出すこともできます。</p></div>
+      <div class="card"><h3>画像</h3><p>JPG / PNG / WebP / BMP / TIFF へ変換。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>よくある質問</h2>
+    <details><summary>ファイルは保存されますか？</summary><p>いいえ。ファイルは変換のためだけにサーバーへ送信され、変換とダウンロードが終わるとすぐに削除されます。ダウンロードしなかった場合も一定時間で自動削除されます。</p></details>
+    <details><summary>ブラウザ内変換と何が違いますか？</summary><p>通常の変換はあなたの端末の中で行われます。クラウド変換はサーバーで処理するので、大きい動画や性能の低い端末でも速く終わります。その代わりファイルが一度サーバーへ送信されます。</p></details>
+    <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要で、法人・商用利用も可能です。混み合っているときは少し待ってからお試しください。</p></details>
+  </section>
+</main>
+
+<footer>
+  <nav><a href="../">トップ</a><a href="./">クラウド変換</a><a href="../tools/">ツール一覧</a><a href="../privacy.html">プライバシーポリシー</a><a href="../terms.html">利用規約</a><a href="../contact/">お問い合わせ</a></nav>
+  <p style="margin-top:14px">© 2026 変換ポケット</p>
+</footer>
+<script src="../assets/cloud-convert.js?v=20261231b"></script>
+<script src="../assets/cp-ui.js?v=20261231i"></script>
+<script src="../assets/i18n.js"></script>
+</body>
+</html>
