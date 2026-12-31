@@ -1,6 +1,7 @@
 /* 変換ポケット「サーバー保存（1時間）」
    - Googleログイン（Firebase Auth）したユーザーが、ファイルをサーバー（Cloudflare Worker経由でFilebase）に1時間保存できる（変換結果・各ツールページの出力）
    - ログイン中は変換・作成完了時に自動で保存する（未ログイン時は自動保存もログイン誘導もしない）
+   - ログイン状態は local 永続化（ブラウザを閉じても保持。ログアウトするまで維持）
    - キー類はサイトに置かない。ログイン前にCloudflare Turnstileでロボットでないことを確認する（静的サイトのためトークンのサーバー検証は未実施のクライアント側ゲート）
    - GAへは固定文字列のイベント名だけを送る（ファイル名・内容・メールアドレスは送らない）
    - 「サーバー保存（1時間）」の欄・セクションは表示しない。ヘッダー右上にログイン／ログアウトボタンを表示する */
@@ -27,13 +28,41 @@
 
   /* ===== Firebase Auth（遅延読み込み） ===== */
   var authPromise=null,currentUser=null,pendingSave=null,authResolved=false;
+  /* ログイン状態の復元判定用ヒント。
+     Firebase Auth の local 永続化は IndexedDB（firebaseLocalStorageDb）に保存されるため、
+     localStorage の firebase:authUser: キーだけでは判定できない（別ページで未ログイン表示になる）。
+     自前のフラグ cp-auth-hint（'1'=ログイン中 / '0'=未ログイン確定）を併用し、
+     フラグが無い既存ユーザー向けに IndexedDB の有無も確認する */
+  var AUTH_HINT_KEY='cp-auth-hint';
+  function setAuthHint(loggedIn){
+    try{localStorage.setItem(AUTH_HINT_KEY,loggedIn?'1':'0');}catch(e){}
+  }
   function hasAuthHint(){
     try{
+      if(localStorage.getItem(AUTH_HINT_KEY)==='1')return true;
       for(var i=0;i<localStorage.length;i++){
         if(/^firebase:authUser:/.test(localStorage.key(i)||''))return true;
       }
     }catch(e){}
     return false;
+  }
+  function checkIndexedDbHint(){
+    try{
+      if(localStorage.getItem(AUTH_HINT_KEY)!==null)return Promise.resolve(false);
+    }catch(e){}
+    if(!window.indexedDB||!indexedDB.databases)return Promise.resolve(false);
+    return indexedDB.databases().then(function(dbs){
+      return (dbs||[]).some(function(d){return d&&d.name==='firebaseLocalStorageDb';});
+    }).catch(function(){return false;});
+  }
+  function waitAuthRestore(){
+    return new Promise(function(resolve){
+      var tries=0;
+      (function check(){
+        if(currentUser||authResolved||++tries>30){resolve(currentUser);return;}
+        setTimeout(check,100);
+      })();
+    });
   }
   function loadScript(src){
     return new Promise(function(resolve,reject){
@@ -49,11 +78,20 @@
       .then(function(){
         if(!window.firebase.apps.length)window.firebase.initializeApp(cfg.firebase);
         var auth=window.firebase.auth();
-        auth.onAuthStateChanged(function(u){
-          currentUser=u;authResolved=true;removeServerSaveSections();updateLoginButton();
-          if(u&&pendingSave){var ps=pendingSave;pendingSave=null;saveToServer(ps.blob,ps.name);}
-        });
-        return auth;
+        /* ログイン永続化は local（ブラウザを閉じても保持）。
+           既定値任せにせず、状態復元・ログインの前に明示的に設定する。
+           設定に失敗する環境（プライベートモード等）でもログイン自体は続行する */
+        var persistence=(window.firebase.auth.Auth&&window.firebase.auth.Auth.Persistence&&window.firebase.auth.Auth.Persistence.LOCAL)||'local';
+        return Promise.resolve()
+          .then(function(){return auth.setPersistence(persistence);})
+          .catch(function(){})
+          .then(function(){
+            auth.onAuthStateChanged(function(u){
+              currentUser=u;authResolved=true;setAuthHint(!!u);removeServerSaveSections();updateLoginButton();
+              if(u&&pendingSave){var ps=pendingSave;pendingSave=null;saveToServer(ps.blob,ps.name);}
+            });
+            return auth;
+          });
       });
     return authPromise;
   }
@@ -109,6 +147,17 @@
       '.cpTsGo{display:inline-flex;align-items:center;gap:9px;margin-top:14px;padding:11px 22px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#111);border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer}'+
       '.cpTsGo svg{width:19px;height:19px}.cpTsGo:disabled{opacity:.45;cursor:not-allowed}'+
       '.cpTsCancel{margin-top:10px;padding:8px 20px;font-size:13.5px;background:none;border:0;color:var(--sub,#64748b);cursor:pointer}'+
+      '.cpLoginMenu button.cpDanger{color:var(--err,#dc2626)}'+
+      '.cpAcctCard{text-align:left;max-width:420px}.cpAcctCard h2{justify-content:flex-start}'+
+      '.cpAcctCard label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}'+
+      '.cpAcctCard input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);color:var(--ink,#111);font-size:16px}'+
+      '.cpAcctCard .cpAcctMail{font-size:13px;color:var(--sub,#64748b);overflow-wrap:anywhere}'+
+      '.cpAcctCard ul{font-size:13px;color:var(--sub,#64748b);line-height:1.7;margin:0 0 6px;padding-left:18px}'+
+      '.cpAcctBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}'+
+      '.cpAcctSave{padding:11px 22px;border:1px solid var(--blue,#2563eb);background:var(--blue,#2563eb);color:#fff;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer}'+
+      '.cpAcctSave:disabled{opacity:.45;cursor:not-allowed}'+
+      '.cpAcctDelete{padding:11px 22px;border:1px solid var(--err,#dc2626);background:var(--err,#dc2626);color:#fff;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer}'+
+      '.cpAcctDelete:disabled{opacity:.45;cursor:not-allowed}'+
       '@media(max-width:1500px){.badge-free{display:none!important}.cpInstallBtn span{display:none}}'+
       '@media(max-width:1400px){.nav{gap:10px!important}.nav nav{display:none!important}}'+
       '@media(max-width:1100px){.cpInstallBtn{display:none!important}}@media(max-width:950px){#langToggle{display:none!important}}@media(max-width:820px){.cpThemeBtn{display:none!important}.nav{gap:6px!important}#langToggle{padding:4px 7px!important}}'+'@media(max-width:760px){.cpInstallBtn,.nav .sp{display:none!important}.cpLoginWrap{order:4;margin-left:auto}.cpLoginBtn{height:34px;padding:0 11px;font-size:13px}.cpLoginBtn .cpLoginName{display:none}.cpLoginBtn.cpLoggedIn{padding:0 8px 0 4px}}';
@@ -118,7 +167,7 @@
     return ensureAuth().then(function(auth){
       var provider=new window.firebase.auth.GoogleAuthProvider();
       return auth.signInWithPopup(provider);
-    }).then(function(result){if(result&&result.user)currentUser=result.user;ga('server_save_login');toast('ログインしました');updateLoginButton();return true;})
+    }).then(function(result){if(result&&result.user){currentUser=result.user;setAuthHint(true);}ga('server_save_login');toast('ログインしました');updateLoginButton();return true;})
       .catch(function(e){
         if(e&&/popup-closed|cancelled/.test(e.code||''))toast('ログインをキャンセルしました');
         else toast('ログインに失敗しました。もう一度お試しください');
@@ -126,6 +175,15 @@
       });
   }
   function login(){
+    if(currentUser)return Promise.resolve(true);
+    /* 別ページで復元がまだ走っていない場合に備え、先にログイン状態の復元を待つ。
+       復元できれば再ログイン（ポップアップ）は不要 */
+    return ensureAuth().then(waitAuthRestore).then(function(u){
+      if(u){updateLoginButton();return true;}
+      return loginWithTurnstile();
+    }).catch(function(){return loginWithTurnstile();});
+  }
+  function loginWithTurnstile(){
     if(currentUser)return Promise.resolve(true);
     if(!TS_SITEKEY||tsVerified())return doGoogleLogin();
     if(tsModalOpen)return Promise.resolve(false);
@@ -178,6 +236,96 @@
   /* ===== ヘッダー右上ログインボタン ===== */
   var USER_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
   var OUT_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>';
+  var GEAR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>';
+  var TRASH_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>';
+  /* ===== プロフィール設定・アカウント削除 ===== */
+  function acctModal(title,bodyHtml){
+    injectLoginCss();
+    var overlay=document.createElement('div');
+    overlay.className='cpTsOverlay';overlay.setAttribute('role','dialog');
+    overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
+    overlay.innerHTML='<div class="cpTsCard cpAcctCard"><h2>'+title+'</h2>'+bodyHtml+'</div>';
+    document.body.appendChild(overlay);
+    function close(){
+      document.removeEventListener('keydown',onKey);
+      if(overlay.parentElement)overlay.parentElement.removeChild(overlay);
+    }
+    function onKey(ev){if(ev.key==='Escape')close();}
+    document.addEventListener('keydown',onKey);
+    overlay.addEventListener('click',function(ev){if(ev.target===overlay)close();});
+    overlay.querySelectorAll('[data-close]').forEach(function(b){b.onclick=close;});
+    return {overlay:overlay,close:close};
+  }
+  function openProfileSettings(){
+    if(!currentUser)return;
+    var m=acctModal('プロフィール設定',
+      '<p class="cpAcctMail">'+escHtml(currentUser.email||'')+'</p>'+
+      '<label for="cpProfileName">表示名</label>'+
+      '<input id="cpProfileName" type="text" maxlength="50" autocomplete="name" value="'+escHtml(currentUser.displayName||'')+'">'+
+      '<label for="cpProfilePhoto">アイコン画像URL（任意）</label>'+
+      '<input id="cpProfilePhoto" type="url" maxlength="2048" placeholder="https://…" value="'+escHtml(currentUser.photoURL||'')+'">'+
+      '<p class="cpTsMsg" role="status"></p>'+
+      '<div class="cpAcctBtns"><button type="button" class="cpTsCancel" data-close>キャンセル</button>'+
+      '<button type="button" class="cpAcctSave" id="cpProfileSave">保存する</button></div>');
+    var nameEl=m.overlay.querySelector('#cpProfileName');
+    var photoEl=m.overlay.querySelector('#cpProfilePhoto');
+    var msg=m.overlay.querySelector('.cpTsMsg');
+    var save=m.overlay.querySelector('#cpProfileSave');
+    nameEl.focus();
+    save.onclick=function(){
+      var name=nameEl.value.trim(),photo=photoEl.value.trim();
+      if(!name){msg.textContent='表示名を入力してください。';nameEl.focus();return;}
+      if(photo&&!/^https:\/\//.test(photo)){msg.textContent='アイコン画像URLは https:// で始まるURLを入力してください。';photoEl.focus();return;}
+      save.disabled=true;msg.textContent='';
+      currentUser.updateProfile({displayName:name,photoURL:photo||null})
+        .then(function(){ga('profile_update');toast('プロフィールを保存しました');updateLoginButton();m.close();})
+        .catch(function(){save.disabled=false;msg.textContent='保存に失敗しました。もう一度お試しください。';});
+    };
+  }
+  function openAccountDelete(){
+    if(!currentUser)return;
+    var m=acctModal('アカウント削除',
+      '<p>次のものが削除され、元に戻せません。</p>'+
+      '<ul><li>変換ポケットのアカウント（ログイン情報・プロフィール）</li>'+
+      '<li>サーバー保存（1時間）中のファイル（残っても1時間で自動削除されます）</li></ul>'+
+      '<p>Googleアカウント自体は削除されません。確認のため、Googleで再ログインしてから削除します。</p>'+
+      '<label for="cpDeleteConfirm">続けるには「削除」と入力してください</label>'+
+      '<input id="cpDeleteConfirm" type="text" autocomplete="off" placeholder="削除">'+
+      '<p class="cpTsMsg" role="status"></p>'+
+      '<div class="cpAcctBtns"><button type="button" class="cpTsCancel" data-close>キャンセル</button>'+
+      '<button type="button" class="cpAcctDelete" id="cpDeleteGo" disabled>アカウントを削除する</button></div>');
+    var input=m.overlay.querySelector('#cpDeleteConfirm');
+    var msg=m.overlay.querySelector('.cpTsMsg');
+    var go=m.overlay.querySelector('#cpDeleteGo');
+    input.focus();
+    input.oninput=function(){go.disabled=input.value.trim()!=='削除';};
+    go.onclick=function(){
+      if(!currentUser)return;
+      go.disabled=true;input.disabled=true;msg.textContent='';
+      var user=currentUser;
+      var provider=new window.firebase.auth.GoogleAuthProvider();
+      /* 本人確認（再ログイン）を先に行い、通ってからサーバー保存ファイルとアカウントを消す */
+      user.reauthenticateWithPopup(provider)
+        .then(function(){
+          if(!workerUrl)return null;
+          return api('/all',{method:'DELETE'}).catch(function(){return null;});
+        })
+        .then(function(){return user.delete();})
+        .then(function(){
+          currentUser=null;authResolved=true;setAuthHint(false);
+          try{sessionStorage.removeItem(TS_OK_KEY);}catch(e){}
+          ga('account_delete');toast('アカウントを削除しました');updateLoginButton();m.close();
+        })
+        .catch(function(e){
+          go.disabled=false;input.disabled=false;
+          msg.textContent=(e&&/popup-closed|cancelled/.test(e.code||''))
+            ?'再ログインをキャンセルしました。アカウントは削除されていません。'
+            :'削除に失敗しました。もう一度お試しください。';
+        });
+    };
+  }
+  window.cpProfileSettings=openProfileSettings;
+  window.cpAccountDelete=openAccountDelete;
   function escHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function updateLoginButton(){
     var btn=document.getElementById('cpLoginBtn');if(!btn)return;
@@ -209,6 +357,14 @@
     var menu=document.createElement('div');
     menu.id='cpLoginMenu';menu.className='cpLoginMenu';menu.setAttribute('role','menu');
     menu.innerHTML='<div class="cpLoginWho"></div>';
+    var prof=document.createElement('button');
+    prof.type='button';prof.setAttribute('role','menuitem');prof.innerHTML=GEAR_ICON+'プロフィール設定';
+    prof.onclick=function(){menu.classList.remove('open');btn.setAttribute('aria-expanded','false');openProfileSettings();};
+    menu.appendChild(prof);
+    var del=document.createElement('button');
+    del.type='button';del.setAttribute('role','menuitem');del.className='cpDanger';del.innerHTML=TRASH_ICON+'アカウント削除';
+    del.onclick=function(){menu.classList.remove('open');btn.setAttribute('aria-expanded','false');openAccountDelete();};
+    menu.appendChild(del);
     var out=document.createElement('button');
     out.type='button';out.setAttribute('role','menuitem');out.innerHTML=OUT_ICON+'ログアウト';
     out.onclick=function(){menu.classList.remove('open');logout();};
@@ -232,7 +388,7 @@
   }
   function logout(){
     ensureAuth().then(function(auth){return auth.signOut();})
-      .then(function(){currentUser=null;ga('server_save_logout');toast('ログアウトしました');updateLoginButton();})
+      .then(function(){currentUser=null;setAuthHint(false);ga('server_save_logout');toast('ログアウトしました');updateLoginButton();})
       .catch(function(){});
   }
   function idToken(){
@@ -391,6 +547,11 @@
     if(workerUrl&&hasAuthHint()){
       // ログイン済みの場合だけ状態を復元して自動保存を有効にする（欄は出さない）
       ensureAuth().catch(function(){});
+    }else if(workerUrl){
+      // フラグ導入前にログインした既存ユーザー: IndexedDBに保持データがあれば復元する
+      checkIndexedDbHint().then(function(has){
+        if(has)ensureAuth().catch(function(){});
+      });
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);

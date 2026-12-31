@@ -7392,7 +7392,7 @@ ${faq}
 ${script}
 <script src="../assets/cloud-save-config.js"></script>
 <script src="../assets/cloud-save.js"></script>
-<script src="../assets/cp-ui.js?v=20261231l"></script>
+<script src="../assets/cp-ui.js?v=20261231m"></script>
 <script src="../assets/i18n.js"></script>
 </body>
 </html>
@@ -7733,7 +7733,7 @@ ${others}
 ${guideFooter(prefix)}
 <script src="${prefix}assets/cloud-save-config.js"><\/script>
 <script src="${prefix}assets/cloud-save.js"><\/script>
-<script src="${prefix}assets/cp-ui.js?v=20261231l"><\/script>
+<script src="${prefix}assets/cp-ui.js?v=20261231m"><\/script>
 <script src="${prefix}assets/i18n.js"><\/script>
 </body>
 </html>
@@ -7756,7 +7756,7 @@ ${cards}
 ${guideFooter(prefix)}
 <script src="${prefix}assets/cloud-save-config.js"><\/script>
 <script src="${prefix}assets/cloud-save.js"><\/script>
-<script src="${prefix}assets/cp-ui.js?v=20261231l"><\/script>
+<script src="${prefix}assets/cp-ui.js?v=20261231m"><\/script>
 <script src="${prefix}assets/i18n.js"><\/script>
 </body>
 </html>
