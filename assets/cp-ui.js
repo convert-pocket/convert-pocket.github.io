@@ -338,7 +338,7 @@
     c.src=rootUrl+'assets/server-save-config.js';
     c.onload=function(){
       var s=document.createElement('script');
-      s.src=rootUrl+'assets/server-save.js?v=20261231e';
+      s.src=rootUrl+'assets/server-save.js?v=20261231f';
       document.body.appendChild(s);
     };
     document.body.appendChild(c);
