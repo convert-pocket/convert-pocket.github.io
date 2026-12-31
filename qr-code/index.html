@@ -371,7 +371,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
           <button class="btn" id="qrMake" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>QRコードを作る</button>
           <button class="btn ghost" id="qrDl" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PNGダウンロード</button>
           <button class="btn ghost" id="qrDlSvg" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>SVGダウンロード</button>
-          <button class="btn ghost" id="qrSrv" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.2 11.6 4 4 0 0 0 7 19z"/><path d="M12 12v7M8.5 15.5L12 12l3.5 3.5"/></svg>サーバーに保存（1時間）</button>
         </div>
         <p class="status" id="status">日本語テキストにも対応しています。入力内容はサーバーに送信されません。長すぎる内容はQRコードに収まらない場合があります。</p>
       </div>
@@ -660,11 +659,11 @@ async function makeQr(){
       ctx.beginPath();ctx.roundRect(x-pad,y-pad,ls+pad*2,ls+pad*2,Math.round(size*0.03));ctx.fill()}
       ctx.drawImage(logoImg,x,y,ls,ls);
     }
-    qrReady=true;$('#qrDl').disabled=false;$('#qrDlSvg').disabled=false;if($('#qrSrv'))$('#qrSrv').disabled=false;
+    qrReady=true;$('#qrDl').disabled=false;$('#qrDlSvg').disabled=false;if(window.cpServerAutoSave)$('#qrCanvas').toBlob(b=>{if(b)cpServerAutoSave(b,'qrcode.png')},'image/png');
     $('#qrStatus').textContent='生成しました。PNG / SVGでダウンロードできます';
     if(window.gtag)gtag('event','qr_create',{qr_type:qrType});
   }catch(e){
-    qrReady=false;$('#qrDl').disabled=true;$('#qrDlSvg').disabled=true;if($('#qrSrv'))$('#qrSrv').disabled=true;
+    qrReady=false;$('#qrDl').disabled=true;$('#qrDlSvg').disabled=true;
     $('#qrStatus').textContent='生成できませんでした。内容が長すぎる可能性があります';
     toast(e.message||'QRコードの生成に失敗しました');
   }
@@ -740,7 +739,6 @@ document.querySelector('.qrForm').addEventListener('input',e=>{
 });
 $('#qrDl').onclick=()=>{if(qrReady)$('#qrCanvas').toBlob(b=>download(b,'qrcode.png'),'image/png')};
 $('#qrDlSvg').onclick=()=>{if(qrReady)download(new Blob([makeSvg()],{type:'image/svg+xml'}),'qrcode.svg')};
-if($('#qrSrv'))$('#qrSrv').onclick=()=>{if(!qrReady)return;$('#qrCanvas').toBlob(b=>{if(window.cpServerSave)cpServerSave(b,'qrcode.png');else toast('サーバー保存の読み込み中です。少し待ってからもう一度押してください。')},'image/png')};
 makeQr();
 </script>
 <script src="../assets/cloud-save-config.js"></script>

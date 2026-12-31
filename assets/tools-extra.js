@@ -26,12 +26,7 @@ function resultRow(blob,name){
  var b=document.createElement('button');b.className='btn';b.type='button';b.innerHTML=DL+'ダウンロード';
  b.onclick=function(){download(blob,name)};row.appendChild(b);
  try{if(window.CPCloudSave&&CPCloudSave.makeCloudMenu&&(!CPCloudSave.cloudEnabled||CPCloudSave.cloudEnabled()))row.appendChild(CPCloudSave.makeCloudMenu(function(){return{blob:blob,name:name}}))}catch(e){}
- try{
-  if(window.cpServerSaveButton)row.appendChild(cpServerSaveButton(function(){return{blob:blob,name:name}}));
-  else{var sb=document.createElement('button');sb.className='btn ghost';sb.type='button';sb.textContent='サーバーに保存（1時間）';
-   sb.onclick=function(){if(window.cpServerSave)cpServerSave(blob,name);else status('サーバー保存の読み込み中です。少し待ってからもう一度押してください。')};
-   row.appendChild(sb);}
- }catch(e){}
+ try{if(window.cpServerAutoSave)cpServerAutoSave(blob,name);}catch(e){}
  document.getElementById('xResults').appendChild(row);return row;
 }
 function wire(onFiles){

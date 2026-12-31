@@ -159,7 +159,7 @@
       return true;
     }).catch(function(e){
       savingBlobs.delete(blob);
-      toast(auto?'自動保存に失敗しました（「サーバーに保存」ボタンから保存できます）':((e&&e.message)||'サーバー保存に失敗しました'));
+      toast(auto?'自動保存に失敗しました':((e&&e.message)||'サーバー保存に失敗しました'));
       ga(auto?'server_save_auto_error':'server_save_error');
       return false;
     });
@@ -200,28 +200,26 @@
     }).catch(function(){});
   }
   window.cpServerAutoSave=autoSave;
-  /* ダウンロードボタンの横に置く「サーバーに保存（1時間）」ボタン。
-     ダウンロードしなくても保存できる。未ログインならその場でログインへ誘導する。 */
+  /* 手動の「サーバーに保存」ボタンは廃止（変換したら自動保存）。
+     旧ページ互換: cpServerSaveButton はボタンを作らず、自動保存だけ行って非表示要素を返す */
   function makeServerSaveButton(getter){
-    injectStyle();
-    var b=document.createElement('button');
-    b.type='button';b.className='cpSrvBtn cpSrvInline';
-    b.innerHTML=CLOUD+'サーバーに保存（1時間）';
-    b.addEventListener('click',function(){
-      var item=null;
-      try{item=typeof getter==='function'?getter():getter;}catch(e){}
-      if(!item||!item.blob){toast('保存できるファイルがまだありません');return;}
-      saveToServer(item.blob,item.name||'converted');
-    });
-    /* 結果行にボタンが付いた＝変換・作成完了。ログイン中なら自動保存する */
     setTimeout(function(){
       var item=null;
       try{item=typeof getter==='function'?getter():getter;}catch(e){}
       if(item&&item.blob&&typeof item.blob.size==='number')autoSave(item.blob,item.name||'converted');
     },0);
-    return b;
+    var s=document.createElement('span');s.hidden=true;s.setAttribute('aria-hidden','true');
+    return s;
   }
   window.cpServerSaveButton=makeServerSaveButton;
+  /* 生成済み旧ページに残る手動保存ボタンを取り除く（自動保存・一覧は残す） */
+  function removeManualSaveButtons(){
+    document.querySelectorAll('#qrSrv,[data-srv],#cpSrvSaveLast').forEach(function(b){b.remove();});
+    document.querySelectorAll('button').forEach(function(b){
+      var t=(b.textContent||'').trim();
+      if(t==='サーバーに保存（1時間）'||t==='サーバーに1時間保存')b.remove();
+    });
+  }
   /* DOM上の a[download]（blob:/data:）の横にも自動でボタンを出す */
   var anchorAutoSaved=new WeakMap(); // a -> 自動保存済みhref（QR再生成などhref変更で再保存）
   function decorateAnchors(rootEl){
@@ -240,29 +238,16 @@
             .catch(function(){});
         })(a,href);
       }
-      if(a.dataset.cpSrvDecorated)return;
-      a.dataset.cpSrvDecorated='1';
-      var btn=makeServerSaveButton(function(){
-        return fetch(a.href).then(function(r){return r.blob();})
-          .then(function(blob){return {blob:blob,name:a.getAttribute('download')||'converted'};});
-      });
-      // getterがPromiseの場合は解決してから保存する
-      btn.onclick=function(){
-        fetch(a.href).then(function(r){return r.blob();})
-          .then(function(blob){saveToServer(blob,a.getAttribute('download')||'converted');})
-          .catch(function(){toast('ファイルを読み取れませんでした');});
-      };
-      btn.style.marginLeft='8px';
-      if(a.parentNode)a.parentNode.insertBefore(btn,a.nextSibling);
     });
   }
   function watchAnchors(){
+    removeManualSaveButtons();
     decorateAnchors(document);
     if(!window.MutationObserver)return;
     var pending=false;
     new MutationObserver(function(){
       if(pending)return;pending=true;
-      setTimeout(function(){pending=false;decorateAnchors(document);},300);
+      setTimeout(function(){pending=false;removeManualSaveButtons();decorateAnchors(document);},300);
     }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href','download']});
   }
 
@@ -358,7 +343,7 @@
     box=document.createElement('section');
     box.id='cpServerSaveMini';box.className='cpSrvMini';
     box.innerHTML='<div class="cpSrvMiniBox">'+
-      '<div class="cpSrvMiniHead"><h2>サーバーに保存（1時間）</h2><span class="cpSrvWho" id="cpSrvMiniWho"></span>'+
+      '<div class="cpSrvMiniHead"><h2>サーバー保存（1時間）</h2><span class="cpSrvWho" id="cpSrvMiniWho"></span>'+
       '<span id="cpSrvMiniAuth"></span></div>'+
       '<p class="cpSrvWho" style="margin:8px 0 0">ログイン中は、このツールの出力が自動でサーバーに1時間保存され、別の端末からもダウンロードできます（1ファイル25MBまで）。未ログイン時は自動保存されません。</p>'+
       '<div id="cpSrvLast"></div></div>';
@@ -403,17 +388,11 @@
     }
   }
   function renderLast(){
+    /* 手動保存ボタンは廃止。直近ダウンロードの行も出さない（自動保存済みは一覧に出る） */
     var box=document.getElementById(isTop()?'cpServerSave':'cpServerSaveMini');
     if(!box)return;
     var el=box.querySelector('#cpSrvLast');
-    if(!lastFile){el.innerHTML='';return;}
-    el.innerHTML='<div class="cpSrvRow"><span class="ic">'+FILE+'</span>'+
-      '<span class="cpSrvMeta"><span class="cpSrvName" title="'+esc(lastFile.name)+'">'+esc(lastFile.name)+'</span>'+
-      '<span class="cpSrvSub" style="display:block">直近のダウンロード・'+fmtSize(lastFile.blob.size)+'</span></span>'+
-      '<button type="button" class="cpSrvBtn primary" id="cpSrvSaveLast">'+CLOUD+'サーバーに1時間保存</button></div>';
-    el.querySelector('#cpSrvSaveLast').addEventListener('click',function(){
-      saveToServer(lastFile.blob,lastFile.name);
-    });
+    if(el)el.innerHTML='';
   }
   function renderList(files){
     if(!isTop())return;
