@@ -147,17 +147,17 @@
       var steps = j.status === 'working' || (j.status === 'done' && j.pct.dl)
         ? '<div class="ccSteps">' +
           stepLabels.map(function (s) {
-            return '<div class="ccStep">' + s[0] + ' <b>' + (j.pct[s[1]] || 0) + '%</b>' +
+            return '<div class="ccStep" data-step="' + s[1] + '">' + s[0] + ' <b>' + (j.pct[s[1]] || 0) + '%</b>' +
               '<div class="bar"><i style="width:' + (j.pct[s[1]] || 0) + '%"></i></div></div>';
           }).join('') + '</div>' : '';
-      return '<div class="job">' +
+      return '<div class="job" data-job="' + j.id + '">' +
         '<div class="ic" style="background:' + st.c + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + st.icon + '</svg></div>' +
         '<div class="meta"><div class="name">' + esc(j.file.name) +
           (j.ext ? '<span class="fmtBadge">' + esc(j.ext.toUpperCase()) + '</span>' : '') + '</div>' +
           '<div class="sub">' + st.label + ' ・ ' + fmtSize(j.file.size) +
           (j.status === 'done' && j.result ? ' → ' + fmtSize(j.result.size) : '') +
           (j.error ? ' ・ <span style="color:var(--err)">' + esc(j.error) + '</span>' : '') + '</div>' +
-          '<div class="bar" style="display:' + (j.status === 'working' ? 'block' : 'none') + '"><i style="width:' + overallPct(j) + '%"></i></div></div>' +
+          '<div class="bar ccMainBar" style="display:' + (j.status === 'working' ? 'block' : 'none') + '"><i style="width:' + overallPct(j) + '%"></i></div></div>' +
         (j.cat === 'other'
           ? '<div class="sub">動画・音声・画像に対応しています（PDFやZIPは<a href="../">ブラウザ内変換</a>へ）</div>'
           : '<div class="targetWrap"><label>変換先</label><span class="arrow">→</span>' +
@@ -171,6 +171,47 @@
         '</div>';
     }).join('');
     bindJobEvents();
+  }
+  // Progress updates must NOT rebuild the job list: render() on every
+  // upload/download/poll event destroyed and recreated the whole row
+  // (select, gear, buttons) many times a second -> visible flicker
+  // (ちかちか) and lost focus. Update only text/bar widths, throttled.
+  function renderProgress(j) {
+    var now = Date.now();
+    if (j._progAt && now - j._progAt < 150) {
+      if (!j._progTimer) j._progTimer = setTimeout(function () {
+        j._progTimer = null; j._progAt = 0; renderProgress(j);
+      }, 160);
+      return;
+    }
+    j._progAt = now;
+    var row = document.querySelector('[data-job="' + j.id + '"]');
+    if (!row) { render(); return; }
+    var pct = overallPct(j);
+    var bar = row.querySelector('.ccMainBar i');
+    if (bar) bar.style.width = pct + '%';
+    var st = row.querySelector('.st');
+    if (st) {
+      var txt = (j.stage || '変換中…') + ' ' + pct + '%';
+      if (st.textContent !== txt) st.textContent = txt;
+    }
+    ['up', 'conv', 'dl'].forEach(function (k) {
+      var step = row.querySelector('[data-step="' + k + '"]');
+      if (!step) return;
+      var b = step.querySelector('b'), i = step.querySelector('.bar i');
+      var v = (j.pct[k] || 0) + '%';
+      if (b && b.textContent !== v) b.textContent = v;
+      if (i) i.style.width = v;
+    });
+    var done = jobs.filter(function (x) { return x.status === 'done'; }).length;
+    var allPct = jobs.length ? Math.round(jobs.reduce(function (a, x) {
+      return a + (x.status === 'done' || x.status === 'error' ? 100 : overallPct(x));
+    }, 0) / jobs.length) : 0;
+    var sum = $('#jobsSummary');
+    if (sum) {
+      var html = jobs.length + '件中 <span class="doneN">' + done + '件完了</span> ・ 全体 ' + allPct + '%';
+      if (sum.innerHTML !== html) sum.innerHTML = html;
+    }
   }
   function bindJobEvents() {
     document.querySelectorAll('[data-sel]').forEach(function (sel) {
@@ -306,6 +347,7 @@
     });
   }
   function convertJob(j) {
+    j._busyRetry = 0;
     return probeDuration(j).then(function (dur) {
       if (dur > MAX_MIN * 60) {
         j.status = 'error';
@@ -335,14 +377,14 @@
         if (e.lengthComputable) {
           j.pct.up = Math.round(e.loaded / e.total * 100);
           j.pct.conv = j.pct.up;
-          render();
+          renderProgress(j);
         }
       };
       xhr.onprogress = function (e) {
         // 受信総量は変換が終わるまで分からないため、元ファイル比の目安で表示
         j.pct.dl = Math.min(99, Math.round(e.loaded / Math.max(1, j.file.size) * 100));
         j.stage = '変換しながら受信中… ' + fmtSize(e.loaded);
-        render();
+        renderProgress(j);
       };
       xhr.onerror = function () {
         j.status = 'error'; j.error = 'サーバーに接続できませんでした。時間をおいてお試しください';
@@ -362,8 +404,14 @@
         reader.onload = function () {
           var r = {};
           try { r = JSON.parse(reader.result); } catch (e) {}
-          if (r.code === 'stream_unsupported' || r.code === 'busy' || xhr.status === 404) {
-            convertJobTemp(j).then(resolve);
+          if (r.code === 'busy' && (j._busyRetry = (j._busyRetry || 0) + 1) <= 20) {
+            // 混み合っているだけ: 一時ファイル方式へ逃げず、順番待ちして再試行
+            j.stage = '混み合っているため順番待ち中…';
+            j.pct = { up: 0, conv: 0, dl: 0 };
+            render();
+            setTimeout(function () { convertJobStream(j).then(resolve); }, 4000);
+          } else if (r.code === 'stream_unsupported' || xhr.status === 404) {
+            convertJobTemp(j, true).then(resolve);
           } else {
             j.status = 'error'; j.error = r.error || '変換に失敗しました（' + xhr.status + '）';
             render(); resolve();
@@ -379,7 +427,7 @@
     });
   }
   // 一時ファイル方式（フォールバック）: 変換・ダウンロード後にすぐ削除される
-  function convertJobTemp(j) {
+  function convertJobTemp(j, isFallback) {
     return new Promise(function (resolve) {
       j.mode = 'temp';
       j.status = 'working'; j.error = ''; j.result = null;
@@ -389,12 +437,13 @@
       var xhr = new XMLHttpRequest();
       xhr.open('POST', API + '/jobs?' + jobParams(j));
       xhr.setRequestHeader('X-Filename', encodeURIComponent(j.file.name));
+      if (isFallback) xhr.setRequestHeader('X-CP-Fallback', '1');
       xhr.responseType = 'json';
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
           j.pct.up = Math.round(e.loaded / e.total * 100);
           j.stage = 'アップロード中…（一時ファイル方式）';
-          render();
+          renderProgress(j);
         }
       };
       xhr.onerror = function () {
@@ -426,8 +475,8 @@
           downloadResult(id, j, resolve); return;
         }
         j.pct.conv = Math.max(j.pct.conv, r.percent || 0);
-        j.stage = r.state === 'queued' ? '変換待ち…' : '変換中…';
-        render();
+        j.stage = r.state === 'queued' ? '変換待ち（順番待ち）…' : '変換中…';
+        renderProgress(j);
         setTimeout(function () { poll(id, j, resolve); }, 600);
       })
       .catch(function () { setTimeout(function () { poll(id, j, resolve); }, 1500); });
@@ -439,7 +488,7 @@
     xhr.onprogress = function (e) {
       if (e.lengthComputable) {
         j.pct.dl = Math.round(e.loaded / e.total * 100);
-        render();
+        renderProgress(j);
       }
     };
     xhr.onerror = function () {
