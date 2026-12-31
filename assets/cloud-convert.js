@@ -1,90 +1,386 @@
-/* クラウド変換 (/cloud/ 専用ページ): boxd上の変換サーバーで動画・音声・画像を変換する。
-   アップロード進捗 (XHR) → 変換進捗 (ジョブAPIをポーリング) → ダウンロード進捗 (XHR) を
-   それぞれ％と全体％で表示する。ファイルは変換直後にサーバーから削除される。 */
+/* クラウド変換 (/cloud/): 通常変換（トップ）と同じUI・機能で、
+   変換だけ boxd 上のサーバーで行う。
+   複数ファイル / ファイルごとの変換先・歯車設定 / 進捗％（アップロード・変換・ダウンロード）
+   / 個別ダウンロード・すべてZIP・1つずつ全部（cp-ui.js が #zipAll 横に追加）
+   / Drive・Dropbox・URL からの追加は cloud-open.js / url-open.js が
+     #drop・#fileInput・window.cpAddFiles を使って行う（トップと共通）。
+   ファイルは変換直後にサーバーから削除される。 */
 (function () {
+  'use strict';
   var API = 'https://convertpocket.boxd.sh';
   var MAX = 200 * 1024 * 1024;
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text) e.textContent = text;
-    return e;
-  }
+  var IMG_EXT = 'png jpg jpeg webp gif bmp ico tiff tif heic heif avif svg'.split(' ');
+  var AUD_EXT = 'mp3 wav ogg m4a flac aac opus wma aiff aif amr ac3'.split(' ');
+  var VID_EXT = 'mp4 webm mov mkv avi m4v 3gp wmv flv mpeg mpg ts mts'.split(' ');
+  var IMG_OUT = ['png', 'jpg', 'webp', 'gif', 'bmp', 'ico', 'tiff'];
+  var AUD_OUT = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'aiff', 'wma'];
+  var VID_OUT = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif', 'mp3', 'wav', 'm4a'];
+  var POPULAR = ['mp3', 'jpg', 'png', 'mp4', 'webp', 'gif'];
+  var CAT_STYLE = {
+    image: { label: '画像', c: '#7c3aed', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>' },
+    audio: { label: '音声', c: '#db2777', icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
+    video: { label: '動画', c: '#2563eb', icon: '<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>' },
+    other: { label: 'ファイル', c: '#64748b', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>' }
+  };
+  var ADV_DEFAULTS = { imgQuality: 92, maxWidth: 0, bgColor: '#ffffff', stripMeta: true, maxHeight: 0, crf: 23, bitrate: 192, advGifFps: 12, advGifWidth: 640 };
+  var GEAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  var DL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+
+  var jobs = [], nextId = 1, converting = false;
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmtSize(n) {
     if (n < 1024) return n + ' B';
     if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
     return (n / 1048576).toFixed(1) + ' MB';
   }
-  function init() {
-    var mount = document.getElementById('cloudConvertMount');
-    if (!mount || document.getElementById('cloudConvert')) return;
-
-    var sec = el('section');
-    sec.id = 'cloudConvert';
-    sec.innerHTML =
-      '<div class="ccDrop" id="ccDrop" role="button" tabindex="0" aria-label="ファイルを選択、またはここにドロップ">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19z"/><path d="M12 12v9M8.5 15.5L12 12l3.5 3.5"/></svg>' +
-        '<h2>ファイルをドロップ</h2>' +
-        '<p>動画・音声・画像（200MB・15分まで）</p>' +
-        '<span class="btn">ファイルを選択</span>' +
-        '<p class="ccFileName" id="ccFileName"></p>' +
-      '</div>' +
-      '<div class="ccCtl">' +
-        '<label class="ccField"><span>変換先</span><select id="ccTo" aria-label="変換先の形式"></select></label>' +
-        '<label class="ccField"><span>画質・音質</span><select id="ccQuality" aria-label="画質・音質">' +
-          '<option value="high">高画質</option><option value="standard" selected>標準</option>' +
-          '<option value="light">軽量</option><option value="tiny">最軽量</option></select></label>' +
-        '<button type="button" class="btn ccGo" id="ccGo">クラウドで変換</button>' +
-      '</div>' +
-      '<div class="ccProgress" id="ccProgress" hidden>' +
-        '<div class="ccOverall"><span id="ccStage">準備中…</span><strong id="ccOverallPct">0%</strong></div>' +
-        '<div class="ccBar ccBarBig"><i id="ccOverallBar"></i></div>' +
-        '<div class="ccStep"><span>アップロード</span><div class="ccBar"><i id="ccUpBar"></i></div><b id="ccUpPct">0%</b></div>' +
-        '<div class="ccStep"><span>変換</span><div class="ccBar"><i id="ccConvBar"></i></div><b id="ccConvPct">0%</b></div>' +
-        '<div class="ccStep"><span>ダウンロード</span><div class="ccBar"><i id="ccDlBar"></i></div><b id="ccDlPct">0%</b></div>' +
-      '</div>' +
-      '<div class="ccStatus" id="ccStatus" role="status" aria-live="polite"></div>' +
-      '<p class="ccNote">ファイルは変換のためだけにサーバーへ送信され、変換が終わるとすぐに削除されます。保存はされません。</p>';
-    mount.appendChild(sec);
-
-    var file = el('input');
-    file.type = 'file';
-    file.accept = 'video/*,audio/*,image/*';
-    file.hidden = true;
-    file.setAttribute('aria-label', 'クラウド変換するファイル');
-    sec.appendChild(file);
-
-    var to = sec.querySelector('#ccTo');
-    [['動画', ['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif']],
-     ['音声', ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus']],
-     ['画像', ['jpg', 'png', 'webp', 'bmp', 'tiff']]].forEach(function (g) {
-      var og = el('optgroup');
-      og.label = g[0];
-      g[1].forEach(function (f) {
-        var o = el('option', '', f.toUpperCase());
-        o.value = f;
-        og.appendChild(o);
-      });
-      to.appendChild(og);
-    });
-
-    var drop = sec.querySelector('#ccDrop');
-    var fileName = sec.querySelector('#ccFileName');
-    var btn = sec.querySelector('#ccGo');
-    var status = sec.querySelector('#ccStatus');
-    var prog = sec.querySelector('#ccProgress');
-    var chosen = null;
-
-    function setFile(f) {
-      chosen = f || null;
-      fileName.textContent = f ? f.name + '（' + fmtSize(f.size) + '）' : '';
-      status.textContent = '';
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  function extOf(name) { var m = /\.([^.]+)$/.exec(name || ''); return m ? m[1].toLowerCase() : ''; }
+  function category(ext) {
+    if (IMG_EXT.indexOf(ext) >= 0) return 'image';
+    if (AUD_EXT.indexOf(ext) >= 0) return 'audio';
+    if (VID_EXT.indexOf(ext) >= 0) return 'video';
+    return 'other';
+  }
+  function targetsFor(j) {
+    if (j.cat === 'image') return IMG_OUT.filter(function (t) { return t !== j.ext && !(j.ext === 'jpeg' && t === 'jpg'); });
+    if (j.cat === 'audio') return AUD_OUT.filter(function (t) { return t !== j.ext; });
+    if (j.cat === 'video') return VID_OUT.slice();
+    return [];
+  }
+  function defaultTarget(j) {
+    if (j.cat === 'image') return j.ext === 'jpg' || j.ext === 'jpeg' ? 'png' : 'jpg';
+    if (j.cat === 'audio') return j.ext === 'mp3' ? 'wav' : 'mp3';
+    if (j.cat === 'video') return j.ext === 'mp4' ? 'webm' : 'mp4';
+    return '';
+  }
+  function advKind(j) {
+    if (AUD_OUT.indexOf(j.target) >= 0) return 'audio';
+    if (j.target === 'gif') return 'gif';
+    if (['mp4', 'webm', 'mov', 'mkv', 'avi'].indexOf(j.target) >= 0) return 'video';
+    if (j.cat === 'image') return 'image';
+    return null;
+  }
+  function advPanel(j) {
+    var kind = advKind(j);
+    if (!kind || !j._advOpen) return '';
+    function sel(field, opts) {
+      return '<select data-adv="' + j.id + ':' + field + '">' + opts.map(function (o) {
+        return '<option value="' + o[0] + '"' + (String(j[field]) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select>';
     }
-    drop.onclick = function () { file.click(); };
-    drop.onkeydown = function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); }
+    var h = '<div class="advPanel" role="group" aria-label="詳細設定">';
+    if (kind === 'image') {
+      h += '<label>品質</label><input type="range" min="10" max="100" step="1" value="' + j.imgQuality + '" data-adv="' + j.id + ':imgQuality" aria-label="品質"><span data-advval="' + j.id + '">' + j.imgQuality + '</span>';
+      h += '<label>サイズ変更（最大幅）</label>' + sel('maxWidth', [[0, '元のサイズ'], [1920, '1920px'], [1280, '1280px'], [800, '800px'], [480, '480px']]);
+      h += '<label>背景色（透過部分）</label><input type="color" value="' + j.bgColor + '" data-adv="' + j.id + ':bgColor" aria-label="背景色">';
+      h += '<span class="advNote">メタデータ（EXIF・位置情報）は再変換で自動削除されます</span>';
+    } else if (kind === 'video') {
+      h += '<label>画質</label>' + sel('crf', [[18, '高画質'], [23, '標準'], [28, '軽量'], [35, '最軽量']]);
+      h += '<label>サイズ変更（最大の高さ）</label>' + sel('maxHeight', [[0, '元のサイズ'], [1080, '1080p'], [720, '720p'], [480, '480p']]);
+      h += '<label>メタデータ削除</label><input type="checkbox" data-adv="' + j.id + ':stripMeta"' + (j.stripMeta ? ' checked' : '') + ' aria-label="メタデータ削除">';
+    } else if (kind === 'audio') {
+      h += '<label>ビットレート</label>' + sel('bitrate', [[128, '128kbps（軽量）'], [192, '192kbps（標準）'], [320, '320kbps（高音質）']]);
+      h += '<label>メタデータ削除</label><input type="checkbox" data-adv="' + j.id + ':stripMeta"' + (j.stripMeta ? ' checked' : '') + ' aria-label="メタデータ削除">';
+    } else if (kind === 'gif') {
+      h += '<label>fps</label>' + sel('advGifFps', [[8, '8fps'], [12, '12fps'], [15, '15fps'], [24, '24fps']]);
+      h += '<label>幅</label>' + sel('advGifWidth', [[320, '320px'], [480, '480px'], [640, '640px'], [800, '800px']]);
+      h += '<label>メタデータ削除</label><input type="checkbox" data-adv="' + j.id + ':stripMeta"' + (j.stripMeta ? ' checked' : '') + ' aria-label="メタデータ削除">';
+    }
+    if (jobs.length > 1) h += '<button type="button" class="advBtn" data-advall="' + j.id + '">すべてのファイルに適用</button>';
+    h += '<button type="button" class="advBtn" data-advreset="' + j.id + '">設定をリセット</button></div>';
+    return h;
+  }
+  function resultName(j) {
+    var suffix = ($('#nameSuffix') && $('#nameSuffix').value || '').replace(/[\\/:*?"<>|]/g, '');
+    var serial = $('#nameSerial') && $('#nameSerial').checked;
+    var stem = j.file.name.replace(/\.[^.]*$/, '') || 'converted';
+    var idx = jobs.filter(function (x) { return x.result; }).indexOf(j);
+    return stem + suffix + (serial && idx >= 0 ? '_' + (idx + 1) : '') + '.' + j.target;
+  }
+  function overallPct(j) {
+    return Math.round((j.pct.up || 0) * 0.4 + (j.pct.conv || 0) * 0.5 + (j.pct.dl || 0) * 0.1);
+  }
+  function render() {
+    var box = $('#jobs');
+    if (!box) return;
+    box.classList.toggle('show', jobs.length > 0);
+    var done = jobs.filter(function (j) { return j.status === 'done'; }).length;
+    var working = jobs.some(function (j) { return j.status === 'working'; });
+    var allPct = jobs.length ? Math.round(jobs.reduce(function (a, j) {
+      return a + (j.status === 'done' ? 100 : j.status === 'error' ? 100 : overallPct(j));
+    }, 0) / jobs.length) : 0;
+    $('#jobsSummary').innerHTML = jobs.length + '件中 <span class="doneN">' + done + '件完了</span>' +
+      (working || (done && done < jobs.length) ? ' ・ 全体 ' + allPct + '%' : '');
+    $('#convertAll').querySelector('span').textContent = jobs.length > 1 ? 'すべて変換（' + jobs.length + '件）' : 'すべて変換';
+    $('#convertAll').disabled = converting || !jobs.some(function (j) { return j.status !== 'done' && j.cat !== 'other'; });
+    $('#zipAll').disabled = !done;
+    $('#jobList').innerHTML = jobs.map(function (j) {
+      var st = CAT_STYLE[j.cat];
+      var allT = targetsFor(j);
+      var pop = allT.filter(function (t) { return POPULAR.indexOf(t) >= 0; })
+        .sort(function (a, b) { return POPULAR.indexOf(a) - POPULAR.indexOf(b); });
+      var rest = allT.filter(function (t) { return POPULAR.indexOf(t) < 0; });
+      function opt(t) { return '<option value="' + t + '"' + (t === j.target ? ' selected' : '') + '>→ ' + t.toUpperCase() + '</option>'; }
+      var opts = (pop.length ? '<optgroup label="よく使う変換先">' + pop.map(opt).join('') + '</optgroup>' : '') +
+                 (rest.length ? '<optgroup label="その他">' + rest.map(opt).join('') + '</optgroup>' : '');
+      var statusText = { ready: '待機中', working: j.stage || '変換中…', done: '完了', error: 'エラー' }[j.status];
+      var dl = j.status === 'done' && j.result
+        ? '<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="' + j.id + ':0">' + DL_SVG + 'ダウンロード</button>' : '';
+      var steps = j.status === 'working' || (j.status === 'done' && j.pct.dl)
+        ? '<div class="ccSteps">' +
+          [['アップロード', 'up'], ['変換', 'conv'], ['ダウンロード', 'dl']].map(function (s) {
+            return '<div class="ccStep">' + s[0] + ' <b>' + (j.pct[s[1]] || 0) + '%</b>' +
+              '<div class="bar"><i style="width:' + (j.pct[s[1]] || 0) + '%"></i></div></div>';
+          }).join('') + '</div>' : '';
+      return '<div class="job">' +
+        '<div class="ic" style="background:' + st.c + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + st.icon + '</svg></div>' +
+        '<div class="meta"><div class="name">' + esc(j.file.name) +
+          (j.ext ? '<span class="fmtBadge">' + esc(j.ext.toUpperCase()) + '</span>' : '') + '</div>' +
+          '<div class="sub">' + st.label + ' ・ ' + fmtSize(j.file.size) +
+          (j.status === 'done' && j.result ? ' → ' + fmtSize(j.result.size) : '') +
+          (j.error ? ' ・ <span style="color:var(--err)">' + esc(j.error) + '</span>' : '') + '</div>' +
+          '<div class="bar" style="display:' + (j.status === 'working' ? 'block' : 'none') + '"><i style="width:' + overallPct(j) + '%"></i></div></div>' +
+        (j.cat === 'other'
+          ? '<div class="sub">動画・音声・画像に対応しています（PDFやZIPは<a href="../">ブラウザ内変換</a>へ）</div>'
+          : '<div class="targetWrap"><label>変換先</label><span class="arrow">→</span>' +
+            '<select data-sel="' + j.id + '" aria-label="変換先"' + (j.status === 'working' ? ' disabled' : '') + '>' + opts + '</select>' +
+            (advKind(j) ? '<button type="button" class="gearBtn" data-advtoggle="' + j.id + '" aria-expanded="' + (j._advOpen ? 'true' : 'false') + '" aria-label="詳細設定" title="詳細設定（品質・サイズなど）">' + GEAR_SVG + '</button>' : '') +
+            '</div>') +
+        '<span class="st ' + j.status + '">' + esc(statusText) + (j.status === 'working' ? ' ' + overallPct(j) + '%' : '') + '</span>' +
+        dl +
+        '<button type="button" class="iconbtn" data-remove="' + j.id + '" aria-label="削除" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>' +
+        advPanel(j) + steps +
+        '</div>';
+    }).join('');
+    bindJobEvents();
+  }
+  function bindJobEvents() {
+    document.querySelectorAll('[data-sel]').forEach(function (sel) {
+      sel.onchange = function () {
+        var j = jobs.find(function (x) { return x.id == sel.dataset.sel; });
+        if (j) { j.target = sel.value; j.status = j.result ? 'done' : 'ready'; render(); }
+      };
+    });
+    document.querySelectorAll('[data-advtoggle]').forEach(function (b) {
+      b.onclick = function () {
+        var j = jobs.find(function (x) { return x.id == b.dataset.advtoggle; });
+        if (j) { j._advOpen = !j._advOpen; render(); }
+      };
+    });
+    document.querySelectorAll('[data-adv]').forEach(function (inp) {
+      var parts = inp.dataset.adv.split(':');
+      var j = jobs.find(function (x) { return x.id == parts[0]; });
+      if (!j) return;
+      inp.oninput = inp.onchange = function () {
+        var f = parts[1];
+        if (inp.type === 'checkbox') j[f] = inp.checked;
+        else if (inp.type === 'color') j[f] = inp.value;
+        else j[f] = parseInt(inp.value, 10);
+        var v = document.querySelector('[data-advval="' + j.id + '"]');
+        if (v && f === 'imgQuality') v.textContent = inp.value;
+      };
+    });
+    document.querySelectorAll('[data-advall]').forEach(function (b) {
+      b.onclick = function () {
+        var src = jobs.find(function (x) { return x.id == b.dataset.advall; });
+        if (!src) return;
+        jobs.forEach(function (j) {
+          Object.keys(ADV_DEFAULTS).forEach(function (k) { j[k] = src[k]; });
+        });
+        toast('すべてのファイルに設定を適用しました');
+        render();
+      };
+    });
+    document.querySelectorAll('[data-advreset]').forEach(function (b) {
+      b.onclick = function () {
+        var j = jobs.find(function (x) { return x.id == b.dataset.advreset; });
+        if (j) { Object.assign(j, ADV_DEFAULTS); render(); }
+      };
+    });
+    document.querySelectorAll('[data-remove]').forEach(function (b) {
+      b.onclick = function () {
+        jobs = jobs.filter(function (x) { return x.id != b.dataset.remove; });
+        render();
+      };
+    });
+    document.querySelectorAll('[data-dl]').forEach(function (b) {
+      b.onclick = function () {
+        var j = jobs.find(function (x) { return x.id == b.dataset.dl.split(':')[0]; });
+        if (j && j.result) downloadBlob(j.result, resultName(j));
+      };
+    });
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function addFiles(files) {
+    var added = 0;
+    Array.prototype.forEach.call(files || [], function (f) {
+      var j = Object.assign({
+        id: nextId++, file: f, ext: extOf(f.name), status: 'ready',
+        pct: { up: 0, conv: 0, dl: 0 }, result: null, error: '', _advOpen: false
+      }, ADV_DEFAULTS);
+      j.cat = category(j.ext);
+      j.target = defaultTarget(j);
+      if (f.size > MAX) { j.status = 'error'; j.error = '200MBまでのファイルに対応しています'; }
+      jobs.push(j); added++;
+    });
+    if (added) render();
+    return added;
+  }
+  window.cpAddFiles = addFiles;
+
+  function jobParams(j) {
+    var kind = advKind(j);
+    var p = new URLSearchParams();
+    p.set('to', j.target);
+    if (kind === 'video') { p.set('crf', j.crf); if (j.maxHeight) p.set('maxh', j.maxHeight); }
+    if (kind === 'audio') p.set('bitrate', j.bitrate);
+    if (kind === 'gif') { p.set('fps', j.advGifFps); p.set('gifw', j.advGifWidth); }
+    if (kind === 'image') {
+      p.set('imgq', j.imgQuality);
+      if (j.maxWidth) p.set('maxw', j.maxWidth);
+      if (j.target === 'jpg') p.set('bg', j.bgColor);
+    }
+    p.set('stripmeta', j.stripMeta ? '1' : '0');
+    return p.toString();
+  }
+  function convertJob(j) {
+    return new Promise(function (resolve) {
+      j.status = 'working'; j.error = ''; j.result = null;
+      j.pct = { up: 0, conv: 0, dl: 0 }; j.stage = 'アップロード中…';
+      render();
+      if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud->' + j.target });
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', API + '/jobs?' + jobParams(j));
+      xhr.setRequestHeader('X-Filename', encodeURIComponent(j.file.name));
+      xhr.responseType = 'json';
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) {
+          j.pct.up = Math.round(e.loaded / e.total * 100);
+          j.stage = 'アップロード中…';
+          render();
+        }
+      };
+      xhr.onerror = function () {
+        j.status = 'error'; j.error = 'サーバーに接続できませんでした。時間をおいてお試しください';
+        render(); resolve();
+      };
+      xhr.onload = function () {
+        var r = xhr.response || {};
+        if (xhr.status !== 202 || !r.id) {
+          j.status = 'error'; j.error = r.error || '変換に失敗しました（' + xhr.status + '）';
+          render(); resolve(); return;
+        }
+        j.pct.up = 100; j.stage = '変換待ち…'; render();
+        poll(r.id, j, resolve);
+      };
+      xhr.send(j.file);
+    });
+  }
+  function poll(id, j, resolve) {
+    fetch(API + '/jobs/' + encodeURIComponent(id))
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.state === 'error') {
+          j.status = 'error'; j.error = r.error || '変換に失敗しました';
+          render(); resolve(); return;
+        }
+        if (r.state === 'done') {
+          j.pct.conv = 100; j.stage = 'ダウンロード中…'; render();
+          downloadResult(id, j, resolve); return;
+        }
+        j.pct.conv = Math.max(j.pct.conv, r.percent || 0);
+        j.stage = r.state === 'queued' ? '変換待ち…' : '変換中…';
+        render();
+        setTimeout(function () { poll(id, j, resolve); }, 600);
+      })
+      .catch(function () { setTimeout(function () { poll(id, j, resolve); }, 1500); });
+  }
+  function downloadResult(id, j, resolve) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', API + '/jobs/' + encodeURIComponent(id) + '/download');
+    xhr.responseType = 'blob';
+    xhr.onprogress = function (e) {
+      if (e.lengthComputable) {
+        j.pct.dl = Math.round(e.loaded / e.total * 100);
+        render();
+      }
     };
-    file.onchange = function () { setFile(file.files && file.files[0]); };
+    xhr.onerror = function () {
+      j.status = 'error'; j.error = 'ダウンロードに失敗しました。もう一度お試しください';
+      render(); resolve();
+    };
+    xhr.onload = function () {
+      if (xhr.status !== 200) {
+        j.status = 'error'; j.error = 'ダウンロードに失敗しました（' + xhr.status + '）';
+        render(); resolve(); return;
+      }
+      j.result = xhr.response;
+      j.pct.dl = 100; j.status = 'done'; j.stage = '';
+      render();
+      if (window.cpServerAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
+      resolve();
+    };
+    xhr.send();
+  }
+  function convertAll() {
+    if (converting) return;
+    var targets = jobs.filter(function (j) { return j.cat !== 'other' && j.status !== 'working' && j.file.size <= MAX; });
+    if (!targets.length) { toast('変換できるファイルがありません'); return; }
+    converting = true; render();
+    var chain = Promise.resolve();
+    targets.forEach(function (j) { chain = chain.then(function () { return convertJob(j); }); });
+    chain.then(function () {
+      converting = false; render();
+      var done = jobs.filter(function (j) { return j.status === 'done'; }).length;
+      toast(done + ' / ' + jobs.length + '件の変換が完了しました');
+    });
+  }
+  function zipAll() {
+    var done = jobs.filter(function (j) { return j.status === 'done' && j.result; });
+    if (!done.length || typeof JSZip === 'undefined') return;
+    var zip = new JSZip(), used = {};
+    done.forEach(function (j) {
+      var name = resultName(j);
+      if (used[name]) {
+        var i = 2, stem = name.replace(/\.[^.]*$/, ''), ext = name.slice(stem.length);
+        while (used[stem + ' (' + i + ')' + ext]) i++;
+        name = stem + ' (' + i + ')' + ext;
+      }
+      used[name] = 1;
+      zip.file(name, j.result);
+    });
+    zip.generateAsync({ type: 'blob' }).then(function (blob) {
+      downloadBlob(blob, 'converted.zip');
+    });
+  }
+  function init() {
+    var drop = $('#drop'), input = $('#fileInput');
+    if (!drop || !input) return;
+    $('#cpPickFile').onclick = function (e) { e.stopPropagation(); input.click(); };
+    var toggle = $('#cpMoreToggle');
+    if (toggle) toggle.onclick = function (e) {
+      e.stopPropagation();
+      var p = $('#cpMoreSources'), open = p.hidden;
+      p.hidden = !open; p.style.display = open ? '' : 'none';
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    drop.addEventListener('click', function (e) {
+      if (e.target.closest('button, a, input, select, #cpMoreSources')) return;
+      input.click();
+    });
+    input.onchange = function () { addFiles(input.files); input.value = ''; };
     ['dragenter', 'dragover'].forEach(function (ev) {
       drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
     });
@@ -92,122 +388,19 @@
       drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
     });
     drop.addEventListener('drop', function (e) {
-      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) setFile(f);
+      if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
     });
-
-    var bars = {
-      up: [sec.querySelector('#ccUpBar'), sec.querySelector('#ccUpPct')],
-      conv: [sec.querySelector('#ccConvBar'), sec.querySelector('#ccConvPct')],
-      dl: [sec.querySelector('#ccDlBar'), sec.querySelector('#ccDlPct')]
-    };
-    var overallBar = sec.querySelector('#ccOverallBar');
-    var overallPct = sec.querySelector('#ccOverallPct');
-    var stageEl = sec.querySelector('#ccStage');
-    var pct = { up: 0, conv: 0, dl: 0 };
-    function render(stage) {
-      ['up', 'conv', 'dl'].forEach(function (k) {
-        bars[k][0].style.width = pct[k] + '%';
-        bars[k][1].textContent = pct[k] + '%';
-      });
-      var overall = Math.round(pct.up * 0.4 + pct.conv * 0.5 + pct.dl * 0.1);
-      overallBar.style.width = overall + '%';
-      overallPct.textContent = overall + '%';
-      if (stage) stageEl.textContent = stage;
-    }
-    function fail(msg) {
-      status.textContent = msg;
-      status.classList.add('err');
-      btn.disabled = false;
-    }
-
-    var lastUrl = null;
-    btn.onclick = function () {
-      var f = chosen;
-      status.classList.remove('err');
-      status.innerHTML = '';
-      if (!f) { status.textContent = 'ファイルを選んでください'; return; }
-      if (f.size > MAX) { status.textContent = '200MBまでのファイルに対応しています（' + fmtSize(f.size) + '）'; return; }
-      btn.disabled = true;
-      prog.hidden = false;
-      pct = { up: 0, conv: 0, dl: 0 };
-      render('アップロード中… 0%');
-      if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud->' + to.value });
-
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', API + '/jobs?to=' + encodeURIComponent(to.value) +
-               '&quality=' + encodeURIComponent(sec.querySelector('#ccQuality').value));
-      xhr.setRequestHeader('X-Filename', encodeURIComponent(f.name));
-      xhr.responseType = 'json';
-      xhr.upload.onprogress = function (e) {
-        if (e.lengthComputable) {
-          pct.up = Math.round(e.loaded / e.total * 100);
-          render('アップロード中… ' + pct.up + '%（' + fmtSize(e.loaded) + ' / ' + fmtSize(e.total) + '）');
-        }
-      };
-      xhr.onerror = function () { fail('サーバーに接続できませんでした。時間をおいてお試しください'); };
-      xhr.onload = function () {
-        var j = xhr.response || {};
-        if (xhr.status !== 202 || !j.id) {
-          fail(j.error || '変換に失敗しました（' + xhr.status + '）');
-          return;
-        }
-        pct.up = 100;
-        render('変換待ち…');
-        poll(j.id, f);
-      };
-      xhr.send(f);
-    };
-
-    function poll(id, f) {
-      fetch(API + '/jobs/' + encodeURIComponent(id))
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (j.state === 'error') { fail(j.error || '変換に失敗しました'); return; }
-          if (j.state === 'done') {
-            pct.conv = 100;
-            render('ダウンロード中… 0%');
-            download(id, j, f);
-            return;
-          }
-          pct.conv = Math.max(pct.conv, j.percent || 0);
-          render(j.state === 'queued' ? '変換待ち…' : '変換中… ' + pct.conv + '%');
-          setTimeout(function () { poll(id, f); }, 600);
-        })
-        .catch(function () { setTimeout(function () { poll(id, f); }, 1500); });
-    }
-
-    function download(id, j, f) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('GET', API + '/jobs/' + encodeURIComponent(id) + '/download');
-      xhr.responseType = 'blob';
-      xhr.onprogress = function (e) {
-        if (e.lengthComputable) {
-          pct.dl = Math.round(e.loaded / e.total * 100);
-          render('ダウンロード中… ' + pct.dl + '%（' + fmtSize(e.loaded) + ' / ' + fmtSize(e.total) + '）');
-        }
-      };
-      xhr.onerror = function () { fail('ダウンロードに失敗しました。もう一度お試しください'); };
-      xhr.onload = function () {
-        if (xhr.status !== 200) { fail('ダウンロードに失敗しました（' + xhr.status + '）'); return; }
-        var blob = xhr.response;
-        var name = j.name || f.name.replace(/\.[^.]*$/, '') + '.' + to.value;
-        pct.dl = 100;
-        render('完了');
-        if (lastUrl) URL.revokeObjectURL(lastUrl);
-        lastUrl = URL.createObjectURL(blob);
-        status.textContent = '変換できました（' + fmtSize(blob.size) + '）';
-        var a = el('a', 'btn ccDl', 'ダウンロード: ' + name);
-        a.href = lastUrl;
-        a.download = name;
-        status.appendChild(el('br'));
-        status.appendChild(a);
-        a.click();
-        if (window.cpServerAutoSave) { try { cpServerAutoSave(blob, name); } catch (e) {} }
-        btn.disabled = false;
-      };
-      xhr.send();
-    }
+    document.addEventListener('paste', function (e) {
+      var files = e.clipboardData && e.clipboardData.files;
+      if (files && files.length) addFiles(files);
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); input.click(); }
+    });
+    $('#convertAll').onclick = convertAll;
+    $('#zipAll').onclick = zipAll;
+    $('#clearAll').onclick = function () { if (!converting) { jobs = []; render(); } };
+    render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

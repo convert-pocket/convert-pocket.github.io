@@ -10,12 +10,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="変換ポケット">
 <title>クラウド変換 - 大きい動画・音声・画像をサーバーで変換 | 変換ポケット</title>
-<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換。200MB・15分まで、アップロード・変換・ダウンロードの進捗を％表示。無料、登録不要、ファイルは変換直後に削除。">
+<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル、変換先・品質設定、まとめてZIPダウンロード対応。200MB・15分まで、進捗％表示、無料・登録不要、ファイルは変換直後に削除。">
 <link rel="canonical" href="https://convert-pocket.github.io/cloud/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
 <meta property="og:title" content="クラウド変換 - 変換ポケット">
-<meta property="og:description" content="大きいファイルをサーバーで変換。進捗％表示、200MBまで、無料・登録不要。">
+<meta property="og:description" content="大きいファイルをサーバーで変換。複数ファイル・進捗％表示、200MBまで、無料・登録不要。">
 <meta property="og:url" content="https://convert-pocket.github.io/cloud/">
 <meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,74 +25,142 @@
 <link rel="icon" href="../favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" href="../favicon-192.png?v=3" sizes="192x192">
 <link rel="apple-touch-icon" href="../favicon-192.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換。200MB・15分まで、進捗％表示、無料・登録不要。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル対応、200MB・15分まで、進捗％表示、無料・登録不要。"}</script>
 <style>
-:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626}
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
 html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,#12233f,#0b1220 70%)}
+html[data-theme="dark"] .trust span,html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .job select,html[data-theme="dark"] .jobsBar select{background:#1e293b}
+html[data-theme="dark"] .drop{background:linear-gradient(180deg,var(--card),#132238)}
+html[data-theme="dark"] .gearBtn,html[data-theme="dark"] .advPanel,html[data-theme="dark"] .advPanel select,html[data-theme="dark"] .nameOpt input[type=text]{background:#1e293b;color:var(--ink)}
+html[data-theme="dark"] .actions{background:rgba(17,28,48,.95)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
 a{color:var(--blue);text-decoration:none}
 header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50}
-html[data-theme="dark"] header{background:rgba(11,18,32,.92)}
-.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:22px;padding:12px 20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap}
-.nav nav{display:flex;gap:18px;font-size:14px;font-weight:600}
-.nav nav a{color:var(--ink);padding:6px 2px}
 .nav nav a.active{color:var(--blue)}
+.nav nav a{white-space:nowrap}
+.ccSteps{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+.ccStep{font-size:12.5px;font-weight:700;color:var(--sub)}
+.ccStep .bar{display:block;margin-top:4px}
+.ccStep b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.ccSteps{grid-template-columns:1fr}.badge-free{display:none}.nav{gap:10px;padding:10px 12px;flex-wrap:wrap}.nav nav{display:none}.drop{padding:44px 16px 28px;border-radius:22px}#cpMoreSources{max-width:100%}.job{gap:10px}.job .meta{min-width:140px}.job .targetWrap{flex:1 1 100%;min-width:0}.job .targetWrap select{flex:1 1 0;min-width:0}.jobsBar .bulk{margin-left:0}}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:28px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap;flex:none}
+.nav nav{display:flex;gap:20px;font-size:14px;font-weight:600}
+.nav nav a{color:var(--ink)}
 .nav .sp{flex:1}
-.badge-free{background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
-html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
-.hero{max-width:1100px;margin:auto;padding:44px 20px 8px;text-align:center}
-.hero h1{font-size:34px;line-height:1.35}
+.badge-free{background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+.hero{background:linear-gradient(160deg,#eff6ff,#fff 70%);padding:56px 20px 40px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.3}
 .hero h1 .hl{color:var(--blue)}
-.hero p{color:var(--sub);max-width:680px;margin:14px auto 0}
-.trust{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:13.5px;font-weight:700;color:var(--sub)}
-.trust span{display:inline-flex;align-items:center;gap:5px}
-.trust svg{width:16px;height:16px;color:var(--ok)}
-.wrap{max-width:880px;margin:auto;padding:0 20px}
-.toolBox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:26px;box-shadow:0 8px 30px rgba(15,23,42,.05)}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 28px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
-.btn:hover:not(:disabled){background:var(--blue2)}
+.hero p{color:var(--sub);margin:14px auto 0;max-width:640px}
+.trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.trust span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.trust svg{width:15px;height:15px;color:var(--ok)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+.drop{margin:-6px auto 0;background:linear-gradient(180deg,var(--card),#f8fbff);border:2.5px dashed #93c5fd;border-radius:28px;padding:64px 28px 40px;text-align:center;transition:.15s;cursor:pointer;box-shadow:0 18px 45px rgba(37,99,235,.08)}
+.cpPickRow{display:flex;justify-content:center;align-items:stretch;margin-top:18px}
+.drop .cpPickRow .btn{margin-top:0}
+.drop .cpPickRow #cpPickFile{border-radius:12px 0 0 12px}
+.drop .cpPickRow #cpMoreToggle{padding:13px 14px;border-radius:0 12px 12px 0;border-left:1px solid rgba(255,255,255,.4)}
+#cpMoreToggle svg{transition:transform .15s}
+#cpMoreToggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+#cpMoreSources[hidden]{display:none!important}
+#cpMoreSources{max-width:360px;margin:14px auto 0;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,.14);padding:8px;text-align:left}
+.cpSources{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;border:0}
+#cpMoreSources .cpSourceBtn{width:100%;justify-content:flex-start;gap:12px;padding:12px 14px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;text-align:left;box-shadow:none}
+#cpMoreSources .cpSourceBtn svg{color:var(--ink)}
+.cpSources .cpSourceBtn:hover{background:#eff6ff}
+.cpSources .btn{margin-top:0}
+.drop .cpSources .btn svg{width:22px;height:22px;flex:none}.drop .cpUrlRow .btn svg{width:18px;height:18px;flex:none}
+.cpUrlRow{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:8px;padding:8px;border-top:1px solid var(--line)}
+.cpUrlRow .btn{margin-top:0}
+@media(max-width:640px){.drop{padding:44px 16px 28px;border-radius:22px}#cpMoreSources{max-width:100%}}
+.drop.over{border-color:var(--blue);background:#eff6ff;transform:scale(1.005)}
+.drop svg{width:56px;height:56px;color:var(--blue)}
+.drop h2{font-size:22px;margin:10px 0 4px}
+.drop p{color:var(--sub);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 30px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover{background:var(--blue2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.ccDrop{border:2.5px dashed #93c5fd;border-radius:18px;padding:40px 24px;text-align:center;cursor:pointer;transition:.15s}
-.ccDrop:hover,.ccDrop.over{border-color:var(--blue);background:rgba(37,99,235,.06)}
-.ccDrop svg{width:54px;height:54px;color:var(--blue)}
-.ccDrop h2{font-size:21px;margin:10px 0 4px}
-.ccDrop p{color:var(--sub);font-size:14px}
-.ccDrop .btn{margin-top:16px}
-.ccFileName{font-weight:700;color:var(--ink)!important;margin-top:14px;word-break:break-all}
-.ccCtl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:22px}
-.ccField{display:flex;flex-direction:column;gap:6px}
-.ccField span{font-weight:700;font-size:13.5px;color:var(--sub)}
-.ccField select{padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;background:var(--card);color:var(--ink)}
-.ccGo{flex:1;justify-content:center;min-width:200px}
-.ccProgress{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.ccOverall{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700}
-.ccOverall strong{font-size:26px;color:var(--blue);font-variant-numeric:tabular-nums}
-.ccBar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
-.ccBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:99px;transition:width .25s}
-.ccBarBig{height:14px;margin:8px 0 16px}
-.ccStep{display:grid;grid-template-columns:104px 1fr 48px;align-items:center;gap:12px;margin-top:10px;font-size:13.5px;font-weight:700;color:var(--sub)}
-.ccStep b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-.ccStatus{font-size:15px;margin-top:18px;min-height:1.6em;font-weight:600}
-.ccStatus.err{color:var(--err)}
-.ccDl{margin-top:10px}
-.ccNote{color:var(--sub);font-size:12.5px;margin-top:10px}
-section{padding:44px 0 4px}
-section h2{font-size:25px;text-align:center}
-section .lead{text-align:center;color:var(--sub);margin:8px auto 24px;max-width:640px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.card h3{font-size:16px;margin-bottom:6px}
-.card p{color:var(--sub);font-size:14px}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px}
-summary{font-weight:800;cursor:pointer}
-details p{color:var(--sub);margin-top:8px;font-size:14.5px}
-.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}
-footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:40px 20px 28px;font-size:13.5px;text-align:center}
-footer nav a{color:#e2e8f0;margin:0 10px}
-@media(max-width:760px){.badge-free{display:none}.nav{gap:8px;padding:10px 12px;flex-wrap:wrap}.logo{font-size:16px}.nav nav{display:none}.logo{font-size:16px}.hero h1{font-size:27px}.toolBox{padding:18px}.ccCtl>*{flex:1 1 100%}.ccField select{width:100%;font-size:16px}.ccStep{grid-template-columns:88px 1fr 44px}}
-</style>
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn svg{width:18px;height:18px}
+.drop .btn{margin-top:18px}
+.drop .btn svg{width:18px;height:18px;color:#fff;flex:none}
+.jobsBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:12px}
+.jobsBar .summary{font-weight:800;font-size:15px}
+.jobsBar .summary .doneN{color:var(--ok)}
+.jobsBar .bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.jobsBar label{font-size:13px;font-weight:700;color:var(--sub)}
+.jobsBar select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14.5px;font-weight:700;font-family:inherit;background:#fff}
+.jobsBar .applyBtn{background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.jobsBar .applyBtn:hover{background:#eff6ff}
+.job .fmtBadge{display:inline-block;background:#eff6ff;color:var(--blue2);border-radius:7px;padding:1px 8px;font-size:11.5px;font-weight:800;vertical-align:2px;margin-left:8px;letter-spacing:.04em}
+.job .targetWrap{display:flex;align-items:center;gap:8px}
+.job .targetWrap label{font-size:12.5px;font-weight:700;color:var(--sub)}
+.job .targetWrap .arrow{color:var(--blue);font-weight:800;font-size:17px}
+.job select{min-width:178px;border-color:#bfdbfe;background:#f8fbff}
+.actions{position:sticky;bottom:12px;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(15,23,42,.10);z-index:20}
+@media(max-width:640px){.job{gap:10px}.job .meta{min-width:140px}.job select{min-width:150px;flex:1}.job .targetWrap{flex:1}.jobsBar .bulk{margin-left:0}}
+.jobs{margin-top:22px;display:none}
+.jobs.show{display:block}
+.job{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.job .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none}
+.job .ic svg{width:22px;height:22px;color:#fff}
+.job .meta{flex:1;min-width:180px}
+.job .name{font-weight:700;word-break:break-all}
+.job .sub{color:var(--sub);font-size:13px}
+.job select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-weight:700;font-family:inherit;background:#fff}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .2s}
+.job .st{font-size:13px;font-weight:700;min-width:86px;text-align:right}
+.st.done{color:var(--ok)}.st.error{color:var(--err)}.st.working{color:var(--blue)}
+.iconbtn{background:none;border:0;cursor:pointer;color:var(--sub);padding:6px;border-radius:8px}
+.iconbtn:hover{background:var(--bg);color:var(--err)}
+.iconbtn svg{width:19px;height:19px;display:block}
+.actions{display:flex;gap:12px;justify-content:center;margin:20px 0 8px;flex-wrap:wrap}
+section{padding:52px 0 8px}
+.adSlot{max-width:970px;margin:28px auto;text-align:center}.adSlot:empty{display:none}.adSlot ins{display:block;margin:0 auto}
+section h2{font-size:26px;text-align:center}
+section .lead{text-align:center;color:var(--sub);margin:8px auto 28px;max-width:620px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--sub);font-size:14px;margin-top:8px}
+footer{margin-top:64px;background:#0f172a;color:#cbd5e1;padding:48px 20px 28px;font-size:13.5px}
+.footBrand .logo{color:#fff;margin-bottom:12px}
+footer .logo{color:#fff;justify-content:center;margin-bottom:10px}
+footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decoration:none}footer nav a:hover{text-decoration:underline}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;transition:.25s;z-index:99;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+.gearBtn{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border:1.5px solid #bfdbfe;background:#f8fbff;border-radius:10px;cursor:pointer;color:var(--sub);padding:0}
+.gearBtn svg{width:19px;height:19px;display:block}
+.gearBtn:hover{color:var(--blue);border-color:var(--blue)}
+.gearBtn[aria-expanded="true"]{color:#fff;background:var(--blue);border-color:var(--blue)}
+.advPanel{flex:1 1 100%;display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#f8fbff;border:1.5px solid #bfdbfe;border-radius:12px;padding:11px 14px}
+.advPanel label{font-size:12.5px;font-weight:700;color:var(--sub)}
+.advPanel select{padding:8px 10px;border:1.5px solid #bfdbfe;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit;background:#fff;min-width:0}
+.advPanel input[type=range]{width:120px}
+.advPanel input[type=color]{width:48px;height:36px;padding:2px;border:1.5px solid #bfdbfe;border-radius:10px;background:#fff}
+.advPanel .advNote{font-size:12px;color:var(--sub)}
+.advPanel .advBtn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:8px 13px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+.advPanel .advBtn:hover{background:#eff6ff}
+html[data-theme="dark"] .gearBtn,html[data-theme="dark"] .advPanel,html[data-theme="dark"] .advPanel select{background:#1e293b}
+@media(max-width:640px){.job .targetWrap{flex:1 1 100%;min-width:0}.job .targetWrap select{flex:1 1 0;min-width:0}}
+.sizeGuide{text-align:center;color:var(--sub);font-size:12.5px;margin-top:10px}
+.nameOpt{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--sub)}
+.nameOpt input[type=text]{width:130px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#fff}
+@media(max-width:640px){.logo{font-size:14.5px;gap:5px}.logo svg{width:24px;height:24px}.nav{gap:7px;padding:10px 10px}.allTools>button{font-size:13px;padding:6px 8px;white-space:nowrap}.badge-free{display:none}.nav nav{display:none}.ghLink span{display:none}.job .st{text-align:left}.qrPreview{margin:0 auto}}
+html[data-theme="dark"] .badge-free{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .drop{border-color:#1d4ed8}
+html[data-theme="dark"] .drop.over,html[data-theme="dark"] .framesDrop.over{background:#13233f}
+html[data-theme="dark"] .job select,html[data-theme="dark"] .job .params input{background:#0f1c33;border-color:#1e3a5f}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,#0f1e38,#0b1220 70%)}
+html[data-theme="dark"] .trust span{background:var(--card)}
+html[data-theme="dark"] .actions{background:rgba(17,28,48,.95)}
+html[data-theme="dark"] .toast{background:#e2e8f0;color:#0f172a}
+html[data-theme="dark"] footer{background:#020617}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HM4JFVTT8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-7HM4JFVTT8');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4421482606356541" crossorigin="anonymous"></script>
@@ -100,23 +168,46 @@ footer nav a{color:#e2e8f0;margin:0 10px}
 <body>
 <header><div class="nav">
   <a class="logo" href="../"><img src="../assets/logo.png?v=2" alt="" width="34" height="34">変換ポケット</a>
-  <nav><a href="../">変換する</a><a class="active" href="./" aria-current="page">クラウド変換</a><a href="../tools/">ツール</a><a href="../guide/">使い方</a></nav>
+  <nav><a href="../">変換する</a><a class="active" href="../cloud/" aria-current="page">クラウド変換</a><a href="../tools/">ツール</a><a href="../guide/">使い方</a></nav>
   <div class="sp"></div><span class="badge-free">登録不要・無料</span>
 </div></header>
 
 <div class="hero">
   <h1><span class="hl">クラウド変換</span>で、大きいファイルも。</h1>
-  <p>動画・音声・画像をサーバーで変換します。端末が重いときや、ブラウザ内変換が遅いときに。アップロード・変換・ダウンロードの進捗を％で表示します。</p>
+  <p>動画・音声・画像をサーバーで変換します。使い方は通常の変換と同じ。複数ファイル、ファイルごとの変換先・詳細設定、まとめてダウンロードに対応しています。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>200MB・15分まで</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>複数ファイルOK</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>進捗％表示</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>変換直後に削除</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>登録不要</span>
   </div>
 </div>
 
-<main class="wrap">
-  <div class="toolBox"><div id="cloudConvertMount"></div></div>
+<div class="wrap">
+  <div class="drop" id="drop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+    <h2 id="dropTitle">ファイルをここにドロップ</h2>
+    <p>動画 / 音声 / 画像に対応。複数ファイルもまとめてOK（1ファイル200MB・15分まで）</p>
+    <div class="cpPickRow">
+      <button class="btn" type="button" id="cpPickFile"><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><path d="M250.939,199.426l-66.086,87.23c-3.164,4.18-0.184,10.184,5.062,10.184h28.191 c3.508,0,6.352,2.843,6.352,6.351v89.817c0,3.508,2.839,6.351,6.347,6.351h50.391c3.503,0,6.347-2.843,6.347-6.351v-89.817 c0-3.508,2.844-6.351,6.352-6.351h28.191c5.246,0,8.226-6.004,5.058-10.184l-66.082-87.23 C258.522,196.07,253.478,196.07,250.939,199.426z" fill="currentColor"/><path d="M488.576,136.156l-63.015-63.015l-6.649-6.649L355.897,3.477C353.67,1.25,350.646,0,347.498,0H31.826 c-6.559,0-11.879,5.317-11.879,11.875v488.246c0,6.559,5.32,11.879,11.879,11.879h448.351c6.558,0,11.875-5.32,11.875-11.879 V144.554C492.053,141.406,490.802,138.383,488.576,136.156z M324.123,179.809h89.558c6.562,0,11.879,5.316,11.879,11.874v241.946 c0,6.558-5.317,11.875-11.879,11.875H98.322c-6.562,0-11.879-5.317-11.879-11.875V78.371c0-6.562,5.317-11.879,11.879-11.879 h202.046c6.559,0,11.875,5.317,11.875,11.879v89.558C312.244,174.488,317.564,179.809,324.123,179.809z" fill="currentColor"/></svg>ファイルを選択</button><button class="btn" type="button" id="cpMoreToggle" aria-expanded="false" aria-controls="cpMoreSources" aria-label="その他の追加方法（デバイス・Dropbox・Googleドライブ・URL）を表示" title="デバイス・Dropbox・Googleドライブ・URLから追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div id="cpMoreSources" hidden style="display:none"></div>
+    <input type="file" id="fileInput" multiple hidden accept="video/*,audio/*,image/*">
+  </div>
+  <p class="sizeGuide">ファイルは変換のためだけにサーバーへ送信され、変換が終わるとすぐに削除されます。保存はされません。PDF・ZIP・文書は<a href="../">ブラウザ内変換</a>を使ってください。</p>
+
+  <div class="jobs" id="jobs">
+    <div class="jobsBar"><span class="summary" id="jobsSummary"></span></div>
+    <div id="jobList"></div>
+    <div class="actions">
+      <button class="btn" id="convertAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>すべて変換</span></button>
+      <button class="btn ghost" id="zipAll" disabled>すべてZIPでダウンロード</button>
+      <button class="btn ghost" id="clearAll">クリア</button>
+      <span class="nameOpt"><label for="nameSuffix">結果ファイル名の接尾辞</label><input type="text" id="nameSuffix" placeholder="例: _converted" maxlength="40"><label><input type="checkbox" id="nameSerial"> 連番を付ける</label></span>
+    </div>
+    <p style="text-align:center;color:var(--sub);font-size:13px;margin-top:6px">複数ファイルは「すべて変換」で順に処理され、結果は「すべてZIPでダウンロード」で1つのZIPに、または「1つずつ全部ダウンロード」でZIPにせず全部保存できます（Chromeで複数ダウンロードの許可が出たら「許可」を選んでください）。</p>
+  </div>
 
   <div class="adSlot" data-ad-slot="tool"></div>
 
@@ -124,9 +215,9 @@ footer nav a{color:#e2e8f0;margin:0 10px}
     <h2>対応形式</h2>
     <p class="lead">動画・音声・画像の主要形式に対応しています。PDFやZIPなどは<a href="../">ブラウザ内変換</a>を使ってください。</p>
     <div class="cards">
-      <div class="card"><h3>動画</h3><p>MP4 / WebM / MOV / MKV / AVI / GIF へ変換。画質は4段階から選べます。</p></div>
-      <div class="card"><h3>音声</h3><p>MP3 / WAV / OGG / M4A / FLAC / AAC / OPUS へ変換。動画から音声だけ取り出すこともできます。</p></div>
-      <div class="card"><h3>画像</h3><p>JPG / PNG / WebP / BMP / TIFF へ変換。</p></div>
+      <div class="card"><h3>動画</h3><p>MP4 / WebM / MOV / MKV / AVI / GIF、音声取り出し（MP3 / WAV / M4A）へ変換。歯車から画質・サイズ・メタデータ削除を設定できます。</p></div>
+      <div class="card"><h3>音声</h3><p>MP3 / WAV / OGG / M4A / FLAC / AAC / OPUS / WMA / AIFF へ変換。ビットレートも選べます。</p></div>
+      <div class="card"><h3>画像</h3><p>JPG / PNG / WebP / GIF / BMP / ICO / TIFF へ変換。品質・サイズ・背景色を設定できます。</p></div>
     </div>
   </section>
 
@@ -136,13 +227,18 @@ footer nav a{color:#e2e8f0;margin:0 10px}
     <details><summary>ブラウザ内変換と何が違いますか？</summary><p>通常の変換はあなたの端末の中で行われます。クラウド変換はサーバーで処理するので、大きい動画や性能の低い端末でも速く終わります。その代わりファイルが一度サーバーへ送信されます。</p></details>
     <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要で、法人・商用利用も可能です。混み合っているときは少し待ってからお試しください。</p></details>
   </section>
-</main>
+</div>
 
 <footer>
   <nav><a href="../">トップ</a><a href="./">クラウド変換</a><a href="../tools/">ツール一覧</a><a href="../privacy.html">プライバシーポリシー</a><a href="../terms.html">利用規約</a><a href="../contact/">お問い合わせ</a></nav>
   <p style="margin-top:14px">© 2026 変換ポケット</p>
 </footer>
-<script src="../assets/cloud-convert.js?v=20261231b"></script>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="../assets/cloud-convert.js?v=20261231c"></script>
+<script src="../assets/cloud-save-config.js"></script>
+<script src="../assets/cloud-open.js?v=20261231c"></script>
+<script src="../assets/url-open.js?v=20261231c"></script>
 <script src="../assets/cp-ui.js?v=20261231i"></script>
 <script src="../assets/i18n.js"></script>
 </body>
