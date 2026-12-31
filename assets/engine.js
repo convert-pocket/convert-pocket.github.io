@@ -398,6 +398,10 @@ async function loadExtModule(){
   if(!window.CPExt)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=new URL('./ext-convert.js',import.meta.url).href;sc.onload=res;sc.onerror=()=>rej(new Error('変換モジュールの読み込みに失敗しました'));document.head.appendChild(sc)});
   return window.CPExt;
 }
+async function loadSvgTraceModule(){
+  if(!window.CPSvgTrace)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=new URL('./svg-trace.js?v=20261231a',import.meta.url).href;sc.onload=res;sc.onerror=()=>rej(new Error('ベクター化モジュールの読み込みに失敗しました'));document.head.appendChild(sc)});
+  return window.CPSvgTrace;
+}
 async function loadSvgBitmap(file){
   // SVGは書き出し元によって xmlns が無い / width・height が % や無指定 /
   // viewBox だけ、という形が多く、そのまま <img> に渡すと読めなかったり
@@ -604,25 +608,11 @@ function cpEncodeGifBlob(c){
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
   if(job.target==='svg'){
-    // ラスタ画像をSVGに埋め込む（ベクター化ではないため拡大すると粗くなる）。
-    // JPG入力でサイズ変更がなければ元のJPGをそのまま埋め込み、画質を落とさない。
-    const maxW0=Math.max(0,Math.round(Number(job.maxWidth)||0));
-    let w=bmp.width,h=bmp.height;
-    if(maxW0&&w>maxW0){h=Math.max(1,Math.round(h*maxW0/w));w=maxW0}
-    let dataUrl;
-    if(['jpg','jpeg'].includes(job.ext)&&w===bmp.width){
-      const buf=new Uint8Array(await job.file.arrayBuffer());
-      let bin='';for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
-      dataUrl='data:image/jpeg;base64,'+btoa(bin);
-    }else{
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      const ctx=c.getContext('2d');
-      if(['jpg','jpeg'].includes(job.ext)){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)}
-      ctx.drawImage(bmp,0,0,w,h);
-      dataUrl=c.toDataURL(['jpg','jpeg'].includes(job.ext)?'image/jpeg':'image/png',0.92);
-    }
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="${dataUrl}"/></svg>`;
-    return[{blob:new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name:baseOf(job.file.name)+'.svg'}];
+    // 本物のベクター化（トレース）: 色ごとに輪郭をなぞって<path>だけのSVGを作る。
+    // 画像埋め込みではないため、拡大しても粗くならない。
+    const trace=await loadSvgTraceModule();
+    const blob=await trace.traceBitmap(bmp,{maxWidth:job.maxWidth,onStatus:m=>statusMsg(m)});
+    return[{blob,name:baseOf(job.file.name)+'.svg'}];
   }
   if(job.target==='border'){
     // 枠・余白追加: frame=周囲に均等余白 / square=Instagram用に正方形キャンバス中央配置
@@ -2222,7 +2212,8 @@ function estimateOutputSizeSync(file,target,opts,meta){
       return px*coef*complexity;
     }
     const outFmt=target==='noexif'?(opts.format==='png'?'png':'jpg'):target==='iresize'?(opts.fmt==='jpg'||opts.format==='jpg'?'jpg':'png'):target;
-    const bpp={jpg:0.3,webp:0.2,png:1.15,bmp:3,ico:0.08,pdf:0.28}[outFmt]||1.0;
+    const bpp={jpg:0.3,webp:0.2,png:1.15,bmp:3,ico:0.08,pdf:0.28,svg:1.6}[outFmt]||1.0;
+    if(target==='svg'&&Math.max(w,h)>1024)px*=Math.pow(1024/Math.max(w,h),2);
     let est=px*bpp*complexity;
     if(target==='bgremove')est*=0.75;
     if(target==='mono')est*=0.55;

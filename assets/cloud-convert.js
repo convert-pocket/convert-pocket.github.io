@@ -31,6 +31,7 @@
   var DL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
 
   var jobs = [], nextId = 1, converting = false;
+  var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmtSize(n) {
@@ -109,6 +110,10 @@
     return stem + suffix + (serial && idx >= 0 ? '_' + (idx + 1) : '') + '.' + j.target;
   }
   function overallPct(j) {
+    if (j.mode === 'local') {
+      if (j.status === 'done') return 100;
+      return Math.min(99, Math.round((j.pct.up || 0) * 0.2 + (j.pct.conv || 0) * 0.7 + (j.pct.dl || 0) * 0.1));
+    }
     if (j.mode === 'stream') {
       if (j.status === 'done') return 100;
       return Math.min(99, Math.round((j.pct.up || 0) * 0.7 + (j.pct.dl || 0) * 0.3));
@@ -135,7 +140,7 @@
       var pop = allT.filter(function (t) { return POPULAR.indexOf(t) >= 0; })
         .sort(function (a, b) { return POPULAR.indexOf(a) - POPULAR.indexOf(b); });
       var rest = allT.filter(function (t) { return POPULAR.indexOf(t) < 0; });
-      function opt(t) { return '<option value="' + t + '"' + (t === j.target ? ' selected' : '') + '>→ ' + t.toUpperCase() + '</option>'; }
+      function opt(t) { return '<option value="' + t + '"' + (t === j.target ? ' selected' : '') + '>→ ' + (t === 'svg' ? 'SVG（ベクター化）' : t.toUpperCase()) + '</option>'; }
       var opts = (pop.length ? '<optgroup label="よく使う変換先">' + pop.map(opt).join('') + '</optgroup>' : '') +
                  (rest.length ? '<optgroup label="その他">' + rest.map(opt).join('') + '</optgroup>' : '');
       var statusText = { ready: '待機中', working: j.stage || '変換中…', done: '完了', error: 'エラー' }[j.status];
@@ -143,7 +148,9 @@
         ? '<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="' + j.id + ':0">' + DL_SVG + 'ダウンロード</button>' : '';
       var stepLabels = j.mode === 'stream'
         ? [['送信', 'up'], ['変換（送信と同時）', 'conv'], ['受信', 'dl']]
-        : [['アップロード', 'up'], ['変換', 'conv'], ['ダウンロード', 'dl']];
+        : j.mode === 'local'
+          ? [['読み込み', 'up'], ['ベクター化（トレース）', 'conv'], ['完了', 'dl']]
+          : [['アップロード', 'up'], ['変換', 'conv'], ['ダウンロード', 'dl']];
       var steps = j.status === 'working' || (j.status === 'done' && j.pct.dl)
         ? '<div class="ccSteps">' +
           stepLabels.map(function (s) {
@@ -177,6 +184,7 @@
   // (select, gear, buttons) many times a second -> visible flicker
   // (ちかちか) and lost focus. Update only text/bar widths, throttled.
   function renderProgress(j) {
+    if (j.status !== 'working') return; // 完了後に遅れて発火したタイマーが表示を戻さないように
     var now = Date.now();
     if (j._progAt && now - j._progAt < 150) {
       if (!j._progTimer) j._progTimer = setTimeout(function () {
@@ -416,6 +424,7 @@
         render();
         return;
       }
+      if (j.target === 'svg') return convertJobSvg(j);
       return prepareSendFile(j).then(function () {
         return needsTempFile(j).then(function (temp) {
           return temp ? convertJobTemp(j) : convertJobStream(j);
@@ -423,6 +432,77 @@
       }).catch(function (e) {
         j.status = 'error'; j.error = e.message || '変換に失敗しました'; render();
       });
+    });
+  }
+  // SVG出力は本物のベクター化（トレース）。サーバー側の埋め込み生成は使わず、
+  // ブラウザ内で輪郭をなぞって<path>だけのSVGを作る（svg-trace.js）。
+  // ブラウザが読めない形式（HEIC/TIFF等）や巨大ファイルだけ、サーバーで
+  // 一度PNGに変換してからトレースする。
+  function loadSvgTrace() {
+    if (window.CPSvgTrace) return Promise.resolve(window.CPSvgTrace);
+    return new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = SCRIPT_SRC ? SCRIPT_SRC.replace(/cloud-convert\.js(\?.*)?$/, 'svg-trace.js?v=20261231a')
+                          : '../assets/svg-trace.js?v=20261231a';
+      sc.onload = function () {
+        if (window.CPSvgTrace) resolve(window.CPSvgTrace);
+        else reject(new Error('ベクター化モジュールの読み込みに失敗しました'));
+      };
+      sc.onerror = function () { reject(new Error('ベクター化モジュールの読み込みに失敗しました')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function convertJobSvg(j) {
+    j.mode = 'local';
+    j.status = 'working'; j.error = ''; j.result = null;
+    j.pct = { up: 100, conv: 5, dl: 0 };
+    j.stage = 'ベクター化（トレース）中…';
+    render();
+    if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud-svg-trace' });
+    var traceOpts = {
+      maxWidth: j.maxWidth,
+      onStatus: function (m) { j.stage = m; j.pct.conv = Math.max(j.pct.conv, 30); renderProgress(j); }
+    };
+    function finishSvg(blob) {
+      j.result = blob;
+      j.pct = { up: 100, conv: 100, dl: 100 };
+      j.status = 'done'; j.stage = '';
+      render();
+      if (window.cpServerAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
+    }
+    function traceViaServer(trace) {
+      // サーバーでPNG化（中間ファイルは自動保存しない）してからトレース
+      j.target = 'png';
+      j._noAutoSave = true;
+      j.stage = 'サーバーで読み込んでからベクター化します…';
+      render();
+      return needsTempFile(j).then(function (temp) {
+        return temp ? convertJobTemp(j) : convertJobStream(j);
+      }).then(function () {
+        j._noAutoSave = false;
+        var pngBlob = j.result;
+        j.target = 'svg';
+        if (j.status === 'error' || !pngBlob) { render(); return; }
+        j.mode = 'local';
+        j.status = 'working'; j.result = null;
+        j.pct = { up: 100, conv: 40, dl: 0 };
+        j.stage = 'ベクター化（トレース）中…';
+        render();
+        return trace.traceBlob(pngBlob, traceOpts).then(finishSvg);
+      });
+    }
+    return loadSvgTrace().then(function (trace) {
+      if (j.file.size > 100 * 1024 * 1024) return traceViaServer(trace);
+      return trace.traceBlob(j.file, traceOpts).then(finishSvg, function (e) {
+        if (e && e.cpDecodeError) return traceViaServer(trace);
+        throw e;
+      });
+    }).catch(function (e) {
+      j.target = 'svg';
+      j._noAutoSave = false;
+      j.status = 'error';
+      j.error = e.message || 'ベクター化に失敗しました';
+      render();
     });
   }
   // ストリーム方式: 保存せず、送りながら変換してそのまま受け取る
@@ -460,7 +540,7 @@
           j.pct = { up: 100, conv: 100, dl: 100 };
           j.status = 'done'; j.stage = '';
           render();
-          if (window.cpServerAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
+          if (window.cpServerAutoSave && !j._noAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
           resolve(); return;
         }
         // JSONエラー: 流しながら変換できない形式なら一時ファイル方式へ
@@ -567,7 +647,7 @@
       j.result = xhr.response;
       j.pct.dl = 100; j.status = 'done'; j.stage = '';
       render();
-      if (window.cpServerAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
+      if (window.cpServerAutoSave && !j._noAutoSave) { try { cpServerAutoSave(j.result, resultName(j)); } catch (e) {} }
       resolve();
     };
     xhr.send();

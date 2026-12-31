@@ -11,12 +11,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="変換ポケット">
 <title>JPGをSVGに変換 - 無料・アップロード不要 | 変換ポケット</title>
-<meta name="description" content="JPG画像をSVGファイルに変換。元のJPGをそのまま埋め込むため画質は落ちません（ベクター化ではありません）。アップロード不要、ブラウザ内処理、無料・登録不要。">
+<meta name="description" content="JPG画像をSVGにベクター化（トレース）変換。色ごとに輪郭をなぞって本物のベクターパスにするため、拡大しても粗くなりません。ロゴ・イラストに最適。アップロード不要、ブラウザ内処理、無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/jpg-to-svg/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
 <meta property="og:title" content="JPGをSVGに変換 - 変換ポケット">
-<meta property="og:description" content="JPG画像をSVGファイルに変換。元のJPGをそのまま埋め込むため画質は落ちません（ベクター化ではありません）。アップロード不要、ブラウザ内処理、無料・登録不要。">
+<meta property="og:description" content="JPG画像をSVGにベクター化（トレース）変換。色ごとに輪郭をなぞって本物のベクターパスにするため、拡大しても粗くなりません。ロゴ・イラストに最適。アップロード不要、ブラウザ内処理、無料・登録不要。">
 <meta property="og:url" content="https://convert-pocket.github.io/jpg-to-svg/">
 <meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
 <link rel="icon" href="../favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" href="../favicon-192.png?v=3" sizes="192x192">
 <link rel="apple-touch-icon" href="../favicon-192.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット JPGをSVGに変換","url":"https://convert-pocket.github.io/jpg-to-svg/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"JPG画像をSVGファイルに変換。元のJPGをそのまま埋め込むため画質は落ちません（ベクター化ではありません）。アップロード不要、ブラウザ内処理、無料・登録不要。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット JPGをSVGに変換","url":"https://convert-pocket.github.io/jpg-to-svg/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"JPG画像をSVGにベクター化（トレース）変換。色ごとに輪郭をなぞって本物のベクターパスにするため、拡大しても粗くなりません。ロゴ・イラストに最適。アップロード不要、ブラウザ内処理、無料・登録不要。"}</script>
 <style>
 :root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -283,7 +283,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
 
 <div class="hero">
   <h1>JPG → SVG 変換</h1>
-  <p>JPGをSVGファイルに変換します。元のJPG画像をSVGの中に埋め込む方式のため画質はそのままですが、拡大しても粗くならないベクター化ではありません。</p>
+  <p>JPGをSVGにベクター化（トレース）します。画像を埋め込むのではなく、色ごとに輪郭をなぞってベクターパスを作るため、拡大しても粗くなりません。ロゴやイラストの変換に最適です。写真も変換できますが、色数が多いため容量が大きくなることがあります。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>アップロードなし</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>回数・容量制限なし</span>
@@ -345,7 +345,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
   <section>
     <h2>よくある質問</h2>
     <p class="lead"></p>
-    <details><summary>ベクター化（トレース）されますか？</summary><p>いいえ。元のJPG画像をSVGファイルの中に埋め込む方式です。画質は落ちませんが、拡大すると元のJPGと同じように粗くなります。</p></details>
+    <details><summary>ベクター化（トレース）されますか？</summary><p>はい。色ごとに輪郭をなぞってベクターパスだけのSVGを作ります。画像の埋め込みではないため、拡大しても粗くなりません。ロゴ・イラスト・図形が得意で、写真は色数が多く容量が大きくなりがちです。</p></details>
+    <details><summary>写真でも使えますか？容量はどうなりますか？</summary><p>使えます。ただし写真は色や細部が多いため、元のJPGより容量が大きくなることがあります。ロゴ・イラスト・図形のような色数の少ない画像が最も向いています。</p></details>
     <details><summary>本当にアップロードされないのですか？</summary><p>はい。変換処理はブラウザ内のプログラムで行われ、ファイルの内容がネットワークに送られることはありません。</p></details>
     <details><summary>料金はかかりますか？法人利用はできますか？</summary><p>無料です。登録も不要で、個人利用はもちろん法人・団体での業務利用（商用利用）も可能です。</p></details>
   </section>
