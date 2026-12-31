@@ -69,7 +69,7 @@ async function convertMedia(job){
   else if(job.target==='mp4')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
   if(job.target==='mov')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac');
   if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart')}
-  if(job.target==='webm')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus'); // VP9(libvpx-vp9)は単一スレッドwasmでクラッシュするためVP8を使う
+  if(job.target==='webm')args.push('-map','0:v:0','-map','0:a?','-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus','-b:a','128k','-ar','48000'); // VP9は重いためVP8。字幕/データ等の余分なストリームは map で除外
   if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a',br+'k');
   if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a',br+'k');
   if(job.target==='mute')args.push('-an','-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf);
@@ -142,6 +142,13 @@ async function convertMedia(job){
     if(code!==0)code=await ff.exec(['-ss','0',...args]);
   }else{
     code=await ff.exec(args);
+    if(code!==0&&job.target==='webm'){
+      // 音声コーデック/チャンネル構成で失敗する入力向け: Vorbis→無音の順に再試行
+      const vf=scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p';
+      const meta=job.stripMeta!==false?['-map_metadata','-1']:[];
+      code=await ff.exec(['-i',inName,'-map','0:v:0','-map','0:a?','-vf',vf,'-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libvorbis','-b:a','128k',...meta,outName]);
+      if(code!==0)code=await ff.exec(['-i',inName,'-map','0:v:0','-vf',vf,'-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-an',...meta,outName]);
+    }
     if(code!==0&&job.target==='vcrop'){
       const R={'1:1':[1,1],'9:16':[9,16],'16:9':[16,9]}[job.ratio]||[9,16];
       code=await ff.exec(['-i',inName,'-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
