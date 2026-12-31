@@ -87,7 +87,7 @@
           .catch(function(){})
           .then(function(){
             auth.onAuthStateChanged(function(u){
-              currentUser=u;authResolved=true;setAuthHint(!!u);removeServerSaveSections();updateLoginButton();
+              currentUser=u;authResolved=true;setAuthHint(!!u);removeServerSaveSections();updateLoginButton();renderProfilePage();
               if(u&&pendingSave){var ps=pendingSave;pendingSave=null;saveToServer(ps.blob,ps.name);}
             });
             return auth;
@@ -325,11 +325,39 @@
       img.src=url;
     });
   }
+  function profilePageUrl(){
+    var sc=document.querySelector('script[src*="server-save.js"]');
+    var src=sc?sc.getAttribute('src')||'':'';
+    var base=src.replace(/assets\/server-save\.js.*$/,'');
+    return (base||'/')+'profile/';
+  }
   function openProfileSettings(){
-    if(!currentUser)return;
+    if(/\/profile\/?$/.test(location.pathname)){renderProfilePage();return;}
+    location.href=profilePageUrl();
+  }
+  function renderProfilePage(){
+    var root=document.getElementById('cpProfilePage');
+    if(!root)return;
+    injectLoginCss();
+    if(!authResolved&&!currentUser){
+      root.innerHTML='<div class="cpProfileLoading" role="status">読み込んでいます…</div>';
+      ensureAuth().catch(function(){
+        root.innerHTML='<div class="cpProfileLogin"><h2>ログインが必要です</h2><p>プロフィールを表示するには、Googleアカウントでログインしてください。</p><button type="button" class="btn" id="cpProfileLoginBtn">ログイン</button></div>';
+        var b=root.querySelector('#cpProfileLoginBtn');if(b)b.onclick=function(){login();};
+      });
+      return;
+    }
+    if(!currentUser){
+      root.innerHTML='<div class="cpProfileLogin"><h2>ログインが必要です</h2><p>プロフィールを表示するには、Googleアカウントでログインしてください。</p><button type="button" class="btn" id="cpProfileLoginBtn">ログイン</button></div>';
+      var btn=root.querySelector('#cpProfileLoginBtn');if(btn)btn.onclick=function(){login();};
+      return;
+    }
+    root.innerHTML='<div class="cpTsCard cpAcctCard cpProfileCard">'+profileHtml()+'</div>';
+    bindProfile(root);
+  }
+  function profileHtml(){
     var curPhoto=currentUser.photoURL||'';
-    var m=acctModal('プロフィール詳細',
-      '<div class="cpFishCard">'+
+    return '<div class="cpFishCard">'+
         '<div class="cpFishGrid">'+
           '<div><label class="cpFishLabel" for="cpProfileName"><span class="cpFishReq" aria-hidden="true">* </span>ニックネーム</label>'+
           '<input class="cpFishInput" id="cpProfileName" type="text" maxlength="50" autocomplete="name" placeholder="ニックネーム" value="'+escHtml(currentUser.displayName||'')+'"></div>'+
@@ -344,10 +372,8 @@
           '</div>'+
         '</div>'+
         '<p class="cpIconNote">アイコンをクリックして画像を選ぶと、正方形に切り抜いて縮小し、保存時にアップロードします。</p>'+
-        '<label class="cpFishLabel" for="cpProfilePhoto" style="margin-top:14px">アイコン画像URL（任意・アップロードしない場合）</label>'+
-        '<input class="cpFishInput" id="cpProfilePhoto" type="url" maxlength="2048" placeholder="https://…" value="'+escHtml(curPhoto)+'">'+
         '<p class="cpTsMsg" role="status"></p>'+
-        '<div class="cpFishSaveRow"><button type="button" class="cpTsCancel" data-close>キャンセル</button>'+
+        '<div class="cpFishSaveRow">'+
         '<button type="button" class="cpFishSave" id="cpProfileSave">変更を保存</button></div>'+
       '</div>'+
       '<div class="cpFishSection"><h3>ログインとセキュリティ</h3>'+
@@ -366,17 +392,16 @@
           '<div class="cpFishRowMain"><div class="cpFishRowSub">変換ポケットのアカウントとサーバー保存中のファイルを完全に削除します。Googleアカウント自体は削除されません。</div></div>'+
           '<button type="button" class="cpFishDanger" id="cpProfileDelete">アカウントを削除</button>'+
         '</div></div>'+
-      '</div>');
-    m.overlay.querySelector('.cpTsCard').classList.add('cpProfileCard');
-    var nameEl=m.overlay.querySelector('#cpProfileName');
-    var photoEl=m.overlay.querySelector('#cpProfilePhoto');
-    var fileEl=m.overlay.querySelector('#cpProfileIconFile');
-    var preview=m.overlay.querySelector('#cpIconPreview');
-    var removeBtn=m.overlay.querySelector('#cpIconRemove');
-    var msg=m.overlay.querySelector('.cpTsMsg');
-    var save=m.overlay.querySelector('#cpProfileSave');
+      '</div>';
+  }
+  function bindProfile(root){
+    var nameEl=root.querySelector('#cpProfileName');
+    var fileEl=root.querySelector('#cpProfileIconFile');
+    var preview=root.querySelector('#cpIconPreview');
+    var removeBtn=root.querySelector('#cpIconRemove');
+    var msg=root.querySelector('.cpTsMsg');
+    var save=root.querySelector('#cpProfileSave');
     var pendingIcon=null,removeIcon=false,previewUrl='';
-    nameEl.focus();
     fileEl.onchange=function(){
       var file=fileEl.files&&fileEl.files[0];
       if(!file)return;
@@ -401,20 +426,17 @@
       });
     };
     if(removeBtn)removeBtn.onclick=function(){
-      pendingIcon=null;removeIcon=true;photoEl.value='';msg.textContent='';
+      pendingIcon=null;removeIcon=true;msg.textContent='';
       var div=document.createElement('div');
       div.className='cpIconPreview cpIconFallback';div.id='cpIconPreview';div.innerHTML=USER_ICON;
       preview.replaceWith(div);preview=div;
       removeBtn.remove();removeBtn=null;
     };
-    m.overlay.querySelector('#cpProfileLogout').onclick=function(){m.close();logout();};
-    m.overlay.querySelector('#cpProfileDelete').onclick=function(){m.close();openAccountDelete();};
+    root.querySelector('#cpProfileLogout').onclick=function(){logout();};
+    root.querySelector('#cpProfileDelete').onclick=function(){openAccountDelete();};
     save.onclick=function(){
-      var name=nameEl.value.trim(),photo=photoEl.value.trim();
+      var name=nameEl.value.trim();
       if(!name){msg.textContent='表示名を入力してください。';nameEl.focus();return;}
-      if(!pendingIcon&&!removeIcon&&photo&&!/^https:\/\//.test(photo)){
-        msg.textContent='アイコン画像URLは https:// で始まるURLを入力してください。';photoEl.focus();return;
-      }
       save.disabled=true;msg.textContent=pendingIcon?'アイコンをアップロードしています…':'';
       var photoPromise;
       if(pendingIcon){
@@ -427,12 +449,12 @@
         photoPromise=(workerUrl?api('/profile-icon',{method:'DELETE'}).catch(function(){return null;})
                                :Promise.resolve(null)).then(function(){return null;});
       }else{
-        photoPromise=Promise.resolve(photo||null);
+        photoPromise=Promise.resolve(currentUser.photoURL||null);
       }
       photoPromise.then(function(photoUrl){
         return currentUser.updateProfile({displayName:name,photoURL:photoUrl});
       }).then(function(){
-        ga('profile_update');toast('プロフィールを保存しました');updateLoginButton();m.close();
+        ga('profile_update');toast('プロフィールを保存しました');updateLoginButton();renderProfilePage();
       }).catch(function(){
         save.disabled=false;
         msg.textContent='保存に失敗しました。もう一度お試しください。';
@@ -699,6 +721,7 @@
 
   function init(){
     initLoginButton();
+    renderProfilePage();
     removeManualSaveButtons();
     watchAnchors();
     if(workerUrl&&hasAuthHint()){
