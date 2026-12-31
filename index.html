@@ -60,12 +60,16 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 #cpMoreToggle svg{transition:transform .15s}
 #cpMoreToggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 #cpMoreSources[hidden]{display:none!important}
-.cpSources{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
-.cpSources .btn{margin-top:0;padding:11px 18px;font-size:14.5px;border-radius:999px}
-.drop .cpSources .btn svg,.drop .cpUrlRow .btn svg{width:18px;height:18px;color:var(--blue);flex:none}
-.cpUrlRow{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:14px}
+#cpMoreSources{max-width:360px;margin:14px auto 0;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,.14);padding:8px;text-align:left}
+.cpSources{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;border:0}
+#cpMoreSources .cpSourceBtn{width:100%;justify-content:flex-start;gap:12px;padding:12px 14px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;text-align:left;box-shadow:none}
+#cpMoreSources .cpSourceBtn svg{color:var(--ink)}
+.cpSources .cpSourceBtn:hover{background:#eff6ff}
+.cpSources .btn{margin-top:0}
+.drop .cpSources .btn svg{width:22px;height:22px;flex:none}.drop .cpUrlRow .btn svg{width:18px;height:18px;flex:none}
+.cpUrlRow{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:8px;padding:8px;border-top:1px solid var(--line)}
 .cpUrlRow .btn{margin-top:0}
-@media(max-width:640px){.drop{padding:44px 16px 28px;border-radius:22px}.cpSources .btn{flex:1 1 30%;justify-content:center;padding:11px 8px;font-size:13.5px}}
+@media(max-width:640px){.drop{padding:44px 16px 28px;border-radius:22px}#cpMoreSources{max-width:100%}}
 .drop.over{border-color:var(--blue);background:#eff6ff;transform:scale(1.005)}
 .drop svg{width:56px;height:56px;color:var(--blue)}
 .drop h2{font-size:22px;margin:10px 0 4px}
@@ -350,7 +354,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
     <h2 id="dropTitle">ファイルをここにドロップ</h2>
     <p>画像 / 音声 / 動画 / PDF / ZIP に対応。複数ファイルもまとめてOK</p>
     <div class="cpPickRow">
-      <button class="btn" type="button" id="cpPickFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>ファイルを選択</button><button class="btn" type="button" id="cpMoreToggle" aria-expanded="false" aria-controls="cpMoreSources" aria-label="その他の追加方法（Drive・Dropbox・URL）を表示" title="Drive・Dropbox・URLから追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="btn" type="button" id="cpPickFile"><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><path d="M250.939,199.426l-66.086,87.23c-3.164,4.18-0.184,10.184,5.062,10.184h28.191 c3.508,0,6.352,2.843,6.352,6.351v89.817c0,3.508,2.839,6.351,6.347,6.351h50.391c3.503,0,6.347-2.843,6.347-6.351v-89.817 c0-3.508,2.844-6.351,6.352-6.351h28.191c5.246,0,8.226-6.004,5.058-10.184l-66.082-87.23 C258.522,196.07,253.478,196.07,250.939,199.426z" fill="currentColor"/><path d="M488.576,136.156l-63.015-63.015l-6.649-6.649L355.897,3.477C353.67,1.25,350.646,0,347.498,0H31.826 c-6.559,0-11.879,5.317-11.879,11.875v488.246c0,6.559,5.32,11.879,11.879,11.879h448.351c6.558,0,11.875-5.32,11.875-11.879 V144.554C492.053,141.406,490.802,138.383,488.576,136.156z M324.123,179.809h89.558c6.562,0,11.879,5.316,11.879,11.874v241.946 c0,6.558-5.317,11.875-11.879,11.875H98.322c-6.562,0-11.879-5.317-11.879-11.875V78.371c0-6.562,5.317-11.879,11.879-11.879 h202.046c6.559,0,11.875,5.317,11.875,11.879v89.558C312.244,174.488,317.564,179.809,324.123,179.809z" fill="currentColor"/></svg>ファイルを選択</button><button class="btn" type="button" id="cpMoreToggle" aria-expanded="false" aria-controls="cpMoreSources" aria-label="その他の追加方法（デバイス・Dropbox・Googleドライブ・URL）を表示" title="デバイス・Dropbox・Googleドライブ・URLから追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="cpMoreSources" hidden style="display:none"></div>
     <input type="file" id="fileInput" multiple hidden>
@@ -1199,7 +1203,7 @@ let jobs=[],seq=0;
 const drop=$('#drop'),input=$('#fileInput');
 drop.onclick=e=>{if(!e.target.closest('button,input,a,.cpSources,.cpUrlRow'))input.click()};
 $('#cpPickFile').onclick=()=>input.click();
-$('#cpMoreToggle').onclick=()=>{const p=$('#cpMoreSources'),t=$('#cpMoreToggle'),open=p.hidden;p.hidden=!open;p.style.display=open?'':'none';t.setAttribute('aria-expanded',String(open));t.setAttribute('aria-label',open?'その他の追加方法（Drive・Dropbox・URL）を隠す':'その他の追加方法（Drive・Dropbox・URL）を表示')};
+$('#cpMoreToggle').onclick=()=>{const p=$('#cpMoreSources'),t=$('#cpMoreToggle'),open=p.hidden;p.hidden=!open;p.style.display=open?'':'none';t.setAttribute('aria-expanded',String(open));t.setAttribute('aria-label',open?'その他の追加方法（デバイス・Dropbox・Googleドライブ・URL）を隠す':'その他の追加方法（デバイス・Dropbox・Googleドライブ・URL）を表示')};
 input.onchange=()=>{addFiles([...input.files]);input.value=''};
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
@@ -3486,8 +3490,8 @@ render();
 <script src="assets/ext-convert.js"></script>
 <script src="assets/cloud-save-config.js"></script>
 <script src="assets/cloud-save.js"></script>
-<script src="assets/cloud-open.js?v=20261231a"></script>
-<script src="assets/url-open.js?v=20261231a"></script>
+<script src="assets/cloud-open.js?v=20261231b"></script>
+<script src="assets/url-open.js?v=20261231b"></script>
 <script src="assets/cp-ui.js"></script>
 <script src="assets/i18n.js"></script>
 </body>

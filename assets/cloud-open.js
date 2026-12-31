@@ -167,28 +167,33 @@
   }
 
   /* ---------- ボタン設置 ---------- */
-  function svgDrive() { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.7 3h8.6L22 13l-2.9 5H4.9L2 13z"/><path d="M7.7 3L2 13h5.7L13.4 3M16.3 3L22 13h-5.7L10.6 3M4.9 18l2.8-5h8.6l2.8 5"/></svg>'; }
-  function svgDropbox() { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l7 4.5L12 11 5 6.5z"/><path d="M5 6.5L12 11l7-4.5M5 13l7 4.5L19 13M12 11v7"/></svg>'; }
+  function svgDrive() { return '<svg viewBox="0 0 87.3 78" width="22" height="22" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>'; }
+  function svgDropbox() { return '<svg viewBox="0 0 43 40" width="22" height="22" aria-hidden="true"><path d="m12.5 0l-12.5 8.1 8.7 7 12.5-7.8-8.7-7.3zm-12.5 21.9l12.5 8.2 8.7-7.3-12.5-7.7-8.7 6.8zm21.2 0.9l8.8 7.3 12.4-8.1-8.6-6.9-12.6 7.7zm21.2-14.7l-12.4-8.1-8.8 7.3 12.6 7.8 8.6-7zm-21.1 16.3l-8.8 7.3-3.7-2.5v2.8l12.5 7.5 12.5-7.5v-2.8l-3.8 2.5-8.7-7.3z" fill="#007EE5"/></svg>'; }
+  function svgFolder() { return '<svg viewBox="0 0 40 40" width="22" height="22" aria-hidden="true"><path d="M33,10H20.5L18.3999,7.19971A3.2325,3.2325,0,0,0,16,6H7A3.00328,3.00328,0,0,0,4,9V31a3.00328,3.00328,0,0,0,3,3H33a3.00328,3.00328,0,0,0,3-3V13A3.00328,3.00328,0,0,0,33,10Zm1,21a1.0013,1.0013,0,0,1-1,1H7a1.0013,1.0013,0,0,1-1-1V9A1.0013,1.0013,0,0,1,7,8h9a1.31455,1.31455,0,0,1,.80029.3999l2.39991,3.2002A.9997.9997,0,0,0,20,12H33a1.0013,1.0013,0,0,1,1,1Z" fill="currentColor"/></svg>'; }
   function init() {
     var drop = document.getElementById('drop');
     if (!drop || document.getElementById('cpCloudOpen')) return;
-    if (!(gCfg.clientId && gCfg.pickerApiKey) && !dCfg.appKey) return;
     var row = document.createElement('div');
     row.id = 'cpCloudOpen';
     row.className = 'cpSources';
-    if (gCfg.clientId && gCfg.pickerApiKey) {
-      var b1 = document.createElement('button');
-      b1.type = 'button'; b1.className = 'btn ghost'; b1.id = 'cpOpenDrive';
-      b1.innerHTML = svgDrive() + 'Driveから選ぶ';
-      b1.onclick = openDrivePicker;
-      row.appendChild(b1);
-    }
+    var b0 = document.createElement('button');
+    b0.type = 'button'; b0.className = 'btn ghost cpSourceBtn'; b0.id = 'cpOpenDevice';
+    b0.innerHTML = svgFolder() + '<span>デバイスから</span>';
+    b0.onclick = function () { var fi = document.getElementById('fileInput'); if (fi) fi.click(); };
+    row.appendChild(b0);
     if (dCfg.appKey) {
       var b2 = document.createElement('button');
-      b2.type = 'button'; b2.className = 'btn ghost'; b2.id = 'cpOpenDropbox';
-      b2.innerHTML = svgDropbox() + 'Dropboxから選ぶ';
+      b2.type = 'button'; b2.className = 'btn ghost cpSourceBtn'; b2.id = 'cpOpenDropbox';
+      b2.innerHTML = svgDropbox() + '<span>Dropboxから</span>';
       b2.onclick = openDropboxChooser;
       row.appendChild(b2);
+    }
+    if (gCfg.clientId && gCfg.pickerApiKey) {
+      var b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'btn ghost cpSourceBtn'; b1.id = 'cpOpenDrive';
+      b1.innerHTML = svgDrive() + '<span>Googleドライブから</span>';
+      b1.onclick = openDrivePicker;
+      row.appendChild(b1);
     }
     var panel=document.getElementById('cpMoreSources');
     if(!panel){panel=document.createElement('div');panel.id='cpMoreSources';panel.hidden=true;panel.style.display='none';drop.appendChild(panel);}
