@@ -178,5 +178,35 @@ ok(res.status === 502 && (await res.json()).error.includes('HTTP 404'), '/fetch 
 ok(fetchFileName('https://x.example/a/', "attachment; filename*=UTF-8''%E3%83%86%E3%82%B9%E3%83%88.pdf", 'application/pdf') === 'テスト.pdf', 'Content-Disposition日本語名');
 try { validateFetchUrl('https://8.8.8.8/x.png'); ok(true, '公開IPは許可'); } catch { ok(false, '公開IPは許可'); }
 
+/* --- プロフィールアイコン --- */
+const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+res = await call('POST', '/profile-icon', { body: pngBytes, headers: { 'Content-Type': 'image/png' } });
+ok(res.status === 401, 'アイコン未ログインは401');
+res = await call('POST', '/profile-icon', { uid: 'uid1', body: new Uint8Array([1, 2, 3]),
+  headers: { 'Content-Type': 'image/png' } });
+ok(res.status === 400, 'アイコンPNG以外は400');
+res = await call('POST', '/profile-icon', { uid: 'uid1',
+  body: new Uint8Array(512 * 1024 + 1).fill(0), headers: { 'Content-Type': 'image/png' } });
+ok(res.status === 413, 'アイコン512KB超は413');
+res = await call('POST', '/profile-icon', { uid: 'uid1', body: pngBytes,
+  headers: { 'Content-Type': 'image/png' } });
+const iconUp = await res.json();
+ok(res.status === 200 && iconUp.url.startsWith('https://worker.example/profile-icon/uid1.png?v='),
+  'アイコンアップロード成功＋URL');
+res = await handle(new Request('https://worker.example/profile-icon/uid1.png', { headers: ORIGIN }), env);
+const iconDl = new Uint8Array(await res.arrayBuffer());
+ok(res.status === 200 && res.headers.get('Content-Type') === 'image/png' &&
+  iconDl.length === pngBytes.length && iconDl[0] === 0x89, 'アイコン公開GET（認証なし）');
+res = await handle(new Request('https://worker.example/profile-icon/uid9.png', { headers: ORIGIN }), env);
+ok(res.status === 404, '無いアイコンは404');
+res = await call('GET', '/list', { uid: 'uid1' });
+ok((await res.json()).files.length === 0, 'アイコンは1時間保存の一覧に出ない');
+res = await call('DELETE', '/profile-icon', { uid: 'uid2' });
+res = await handle(new Request('https://worker.example/profile-icon/uid1.png', { headers: ORIGIN }), env);
+ok(res.status === 200, '他人のアイコン削除は効かない');
+res = await call('DELETE', '/all', { uid: 'uid1' });
+res = await handle(new Request('https://worker.example/profile-icon/uid1.png', { headers: ORIGIN }), env);
+ok(res.status === 404, '全削除でアイコンも消える');
+
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

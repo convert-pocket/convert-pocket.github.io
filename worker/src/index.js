@@ -14,6 +14,7 @@ const TTL_MS = 60 * 60 * 1000;            // 1時間
 const MAX_FILE_BYTES = 25 * 1024 * 1024;  // 1ファイル 25MB
 const MAX_TOTAL_BYTES = 100 * 1024 * 1024; // 1ユーザー合計 100MB
 const MAX_FILES = 20;                      // 1ユーザー 20件
+const MAX_ICON_BYTES = 512 * 1024;         // プロフィールアイコン 512KB（クライアントで256px PNGに縮小済み）
 const ALLOWED_ORIGINS = [
   'https://convert-pocket.github.io',
   'http://localhost:8000',
@@ -73,6 +74,14 @@ export function parseKey(key) {
   let name;
   try { name = decodeURIComponent(m[4]); } catch { name = m[4]; }
   return { uid: m[1], expiresAt: Number(m[2]), id: key, name };
+}
+/* プロフィールアイコン: p/<uid>/icon.png（期限なし。1時間保存の u/ とは別。
+   配信は <img> で読めるよう公開GET。アップロード・削除は本人のみ） */
+export function profileIconKey(uid) { return `p/${uid}/icon.png`; }
+export function isPng(bytes) {
+  return !!bytes && bytes.length > 8 &&
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
 }
 function randomId() {
   const a = new Uint8Array(9);
@@ -365,6 +374,21 @@ export function createHandler(deps = {}) {
     const url = new URL(request.url);
     const now = nowFn();
     try {
+      /* プロフィールアイコン配信（公開・認証なし。<img>表示用） */
+      const iconMatch = /^\/profile-icon\/([A-Za-z0-9_-]{1,128})\.png$/.exec(url.pathname);
+      if (iconMatch && request.method === 'GET') {
+        const res = await s3(env, fetchFn, now, 'GET', profileIconKey(iconMatch[1]));
+        if (!res.ok) return jsonResponse(404, { error: 'アイコンが見つかりません' }, cors);
+        return new Response(res.body, {
+          status: 200,
+          headers: {
+            ...cors,
+            'Content-Type': 'image/png',
+            'Cache-Control': 'public, max-age=86400',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
+      }
       const auth = request.headers.get('Authorization') || '';
       const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
       let user;
@@ -372,6 +396,27 @@ export function createHandler(deps = {}) {
         user = await verifyIdToken(token, fetchFn, now);
       } catch {
         return jsonResponse(401, { error: 'ログインが必要です' }, cors);
+      }
+
+      if (url.pathname === '/profile-icon' && request.method === 'POST') {
+        const body = new Uint8Array(await request.arrayBuffer());
+        if (!body.length) return jsonResponse(400, { error: '画像が空です' }, cors);
+        if (body.length > MAX_ICON_BYTES) {
+          return jsonResponse(413, { error: 'アイコン画像が大きすぎます' }, cors);
+        }
+        if (!isPng(body)) return jsonResponse(400, { error: 'PNG画像を選んでください' }, cors);
+        const res = await s3(env, fetchFn, now, 'PUT', profileIconKey(user.uid),
+          { body, contentType: 'image/png' });
+        if (!res.ok) return jsonResponse(502, { error: 'アイコンの保存に失敗しました' }, cors);
+        return jsonResponse(200, {
+          ok: true,
+          url: `${url.origin}/profile-icon/${user.uid}.png?v=${now}`,
+        }, cors);
+      }
+
+      if (url.pathname === '/profile-icon' && request.method === 'DELETE') {
+        await s3(env, fetchFn, now, 'DELETE', profileIconKey(user.uid)).catch(() => {});
+        return jsonResponse(200, { ok: true }, cors);
       }
 
       if (url.pathname === '/fetch' && request.method === 'POST') {
@@ -438,6 +483,7 @@ export function createHandler(deps = {}) {
       if (url.pathname === '/all' && request.method === 'DELETE') {
         const files = await listUserFiles(env, fetchFn, now, user.uid);
         for (const f of files) await s3(env, fetchFn, now, 'DELETE', f.id).catch(() => {});
+        await s3(env, fetchFn, now, 'DELETE', profileIconKey(user.uid)).catch(() => {});
         return jsonResponse(200, { ok: true, deleted: files.length }, cors);
       }
 

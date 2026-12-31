@@ -152,6 +152,44 @@
       '.cpAcctCard label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}'+
       '.cpAcctCard input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);color:var(--ink,#111);font-size:16px}'+
       '.cpAcctCard .cpAcctMail{font-size:13px;color:var(--sub,#64748b);overflow-wrap:anywhere}'+
+      '.cpIconRow{display:flex;align-items:center;gap:14px;margin:14px 0 4px}'+
+      '.cpIconPreview{width:72px;height:72px;border-radius:50%;flex:none;object-fit:cover;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff)}'+
+      '.cpIconFallback{width:72px;height:72px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#e2e8f0);color:var(--sub,#64748b)}'+
+      '.cpIconFallback svg{width:38px;height:38px}'+
+      '.cpIconBtns{display:flex;flex-direction:column;gap:7px;align-items:flex-start}'+
+      '.cpAcctCard label.cpIconUpload{display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 16px;border:1px solid var(--blue,#2563eb);background:var(--blue,#2563eb);color:#fff;border-radius:999px;font-weight:700;font-size:13.5px;cursor:pointer}'+
+      '.cpIconUpload svg{width:16px;height:16px}.cpIconUpload:hover{opacity:.9}'+
+      '.cpIconRemove{padding:2px 4px;background:none;border:0;color:var(--err,#dc2626);font-size:12.5px;cursor:pointer}'+
+      '.cpIconNote{font-size:12px;color:var(--sub,#64748b);line-height:1.55;margin:6px 0 0}'+
+      '.cpAcctCard.cpProfileCard{max-width:560px;max-height:92vh;overflow-y:auto;padding:24px}'+
+      '.cpProfileCard h2{font-size:20px;font-weight:600;margin:0 0 16px}'+
+      '.cpFishSection{margin-top:26px}.cpFishSection>h3{font-size:17px;font-weight:600;margin:0 0 12px}'+
+      '.cpFishCard{border:1px solid var(--line,#e5e7eb);border-radius:16px;background:var(--card,#fff);box-shadow:0 1px 3px rgba(15,23,42,.06);padding:20px}'+
+      '.cpFishCard.flush{padding:0;overflow:hidden}'+
+      '.cpFishGrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}'+
+      '.cpFishLabel{display:block;font-size:14px;font-weight:500;margin:0 0 6px}'+
+      '.cpFishReq{color:var(--err,#dc2626)}'+
+      '.cpAcctCard .cpFishInput{height:42px;border-radius:999px;padding:0 16px;font-size:14.5px}'+
+      '.cpFishAvatarWrap{display:flex;flex-direction:column;align-items:center;gap:6px}'+
+      '.cpAcctCard label.cpFishAvatar{position:relative;display:block;width:60px;height:60px;margin:0;border-radius:50%;cursor:pointer;flex:none}'+
+      '.cpFishAvatar .cpIconPreview{width:60px;height:60px}'+
+      '.cpFishAvatar .cpIconFallback{width:60px;height:60px}'+
+      '.cpFishCam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--ink,#111);color:var(--card,#fff);display:flex;align-items:center;justify-content:center;border:2px solid var(--card,#fff)}'+
+      '.cpFishCam svg{width:12px;height:12px}'+
+      '.cpFishSaveRow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px}'+
+      '.cpFishSave{height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--ink,#111);color:var(--card,#fff);font-weight:600;font-size:14px;cursor:pointer}'+
+      '.cpFishSave:hover{opacity:.85}.cpFishSave:disabled{opacity:.45;cursor:not-allowed}'+
+      '.cpFishRow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px;border-bottom:1px solid var(--line,#e5e7eb)}'+
+      '.cpFishRow:last-child{border-bottom:0}'+
+      '.cpFishRowIcon{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e5e7eb);display:flex;align-items:center;justify-content:center;flex:none;color:var(--sub,#64748b)}'+
+      '.cpFishRowIcon svg{width:19px;height:19px}'+
+      '.cpFishRowMain{flex:1;min-width:0}.cpFishRowTitle{font-size:14.5px;font-weight:500}'+
+      '.cpFishRowSub{font-size:13px;color:var(--sub,#64748b);overflow-wrap:anywhere;line-height:1.5}'+
+      '.cpFishPill{height:34px;padding:0 16px;border:0;border-radius:999px;background:rgba(100,116,139,.14);color:var(--ink,#111);font-weight:600;font-size:13.5px;cursor:pointer;flex:none}'+
+      '.cpFishPill:hover{background:rgba(100,116,139,.24)}'+
+      '.cpFishDanger{height:34px;padding:0 16px;border:0;border-radius:999px;background:rgba(220,38,38,.1);color:var(--err,#dc2626);font-weight:600;font-size:13.5px;cursor:pointer;flex:none}'+
+      '.cpFishDanger:hover{background:rgba(220,38,38,.18)}'+
+      '@media(max-width:520px){.cpFishGrid{grid-template-columns:minmax(0,1fr) auto;gap:14px}.cpAcctCard.cpProfileCard{padding:18px}}'+
       '.cpAcctCard ul{font-size:13px;color:var(--sub,#64748b);line-height:1.7;margin:0 0 6px;padding-left:18px}'+
       '.cpAcctBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}'+
       '.cpAcctSave{padding:11px 22px;border:1px solid var(--blue,#2563eb);background:var(--blue,#2563eb);color:#fff;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer}'+
@@ -256,30 +294,149 @@
     overlay.querySelectorAll('[data-close]').forEach(function(b){b.onclick=close;});
     return {overlay:overlay,close:close};
   }
+  var CAMERA_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  var MAIL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>';
+  var UPLOAD_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>';
+  /* 選んだ画像を正方形に切り抜いて256px PNGにする（サーバー上限512KBに収める） */
+  function makeIconBlob(file){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        URL.revokeObjectURL(url);
+        try{
+          var side=Math.min(img.naturalWidth,img.naturalHeight);
+          if(!side)throw new Error('empty');
+          var sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+          function render(px,cb){
+            var c=document.createElement('canvas');c.width=px;c.height=px;
+            c.getContext('2d').drawImage(img,sx,sy,side,side,0,0,px,px);
+            c.toBlob(cb,'image/png');
+          }
+          render(256,function(blob){
+            if(blob&&blob.size<=512*1024){resolve(blob);return;}
+            render(128,function(small){
+              if(small)resolve(small);else reject(new Error('encode'));
+            });
+          });
+        }catch(e){reject(e);}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('decode'));};
+      img.src=url;
+    });
+  }
   function openProfileSettings(){
     if(!currentUser)return;
-    var m=acctModal('プロフィール設定',
-      '<p class="cpAcctMail">'+escHtml(currentUser.email||'')+'</p>'+
-      '<label for="cpProfileName">表示名</label>'+
-      '<input id="cpProfileName" type="text" maxlength="50" autocomplete="name" value="'+escHtml(currentUser.displayName||'')+'">'+
-      '<label for="cpProfilePhoto">アイコン画像URL（任意）</label>'+
-      '<input id="cpProfilePhoto" type="url" maxlength="2048" placeholder="https://…" value="'+escHtml(currentUser.photoURL||'')+'">'+
-      '<p class="cpTsMsg" role="status"></p>'+
-      '<div class="cpAcctBtns"><button type="button" class="cpTsCancel" data-close>キャンセル</button>'+
-      '<button type="button" class="cpAcctSave" id="cpProfileSave">保存する</button></div>');
+    var curPhoto=currentUser.photoURL||'';
+    var m=acctModal('プロフィール詳細',
+      '<div class="cpFishCard">'+
+        '<div class="cpFishGrid">'+
+          '<div><label class="cpFishLabel" for="cpProfileName"><span class="cpFishReq" aria-hidden="true">* </span>ニックネーム</label>'+
+          '<input class="cpFishInput" id="cpProfileName" type="text" maxlength="50" autocomplete="name" placeholder="ニックネーム" value="'+escHtml(currentUser.displayName||'')+'"></div>'+
+          '<div class="cpFishAvatarWrap"><p class="cpFishLabel">アイコン</p>'+
+            '<label class="cpFishAvatar" for="cpProfileIconFile" title="アイコン画像を選ぶ" aria-label="アイコン画像を選ぶ">'+
+              (curPhoto?'<img class="cpIconPreview" id="cpIconPreview" src="'+escHtml(curPhoto)+'" alt="現在のアイコン">'
+                       :'<span class="cpIconPreview cpIconFallback" id="cpIconPreview">'+USER_ICON+'</span>')+
+              '<span class="cpFishCam">'+CAMERA_ICON+'</span>'+
+            '</label>'+
+            '<input id="cpProfileIconFile" type="file" accept="image/*" hidden>'+
+            (curPhoto?'<button type="button" class="cpIconRemove" id="cpIconRemove">削除</button>':'')+
+          '</div>'+
+        '</div>'+
+        '<p class="cpIconNote">アイコンをクリックして画像を選ぶと、正方形に切り抜いて縮小し、保存時にアップロードします。</p>'+
+        '<label class="cpFishLabel" for="cpProfilePhoto" style="margin-top:14px">アイコン画像URL（任意・アップロードしない場合）</label>'+
+        '<input class="cpFishInput" id="cpProfilePhoto" type="url" maxlength="2048" placeholder="https://…" value="'+escHtml(curPhoto)+'">'+
+        '<p class="cpTsMsg" role="status"></p>'+
+        '<div class="cpFishSaveRow"><button type="button" class="cpTsCancel" data-close>キャンセル</button>'+
+        '<button type="button" class="cpFishSave" id="cpProfileSave">変更を保存</button></div>'+
+      '</div>'+
+      '<div class="cpFishSection"><h3>ログインとセキュリティ</h3>'+
+        '<div class="cpFishCard flush">'+
+          '<div class="cpFishRow"><span class="cpFishRowIcon">'+MAIL_ICON+'</span>'+
+            '<div class="cpFishRowMain"><div class="cpFishRowTitle">メールアドレス</div>'+
+            '<div class="cpFishRowSub">'+escHtml(currentUser.email||'')+'</div></div></div>'+
+          '<div class="cpFishRow"><span class="cpFishRowIcon">'+OUT_ICON+'</span>'+
+            '<div class="cpFishRowMain"><div class="cpFishRowTitle">ログアウト</div>'+
+            '<div class="cpFishRowSub">このデバイスからログアウトします</div></div>'+
+            '<button type="button" class="cpFishPill" id="cpProfileLogout">ログアウト</button></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="cpFishSection"><h3>アカウントを削除</h3>'+
+        '<div class="cpFishCard flush"><div class="cpFishRow">'+
+          '<div class="cpFishRowMain"><div class="cpFishRowSub">変換ポケットのアカウントとサーバー保存中のファイルを完全に削除します。Googleアカウント自体は削除されません。</div></div>'+
+          '<button type="button" class="cpFishDanger" id="cpProfileDelete">アカウントを削除</button>'+
+        '</div></div>'+
+      '</div>');
+    m.overlay.querySelector('.cpTsCard').classList.add('cpProfileCard');
     var nameEl=m.overlay.querySelector('#cpProfileName');
     var photoEl=m.overlay.querySelector('#cpProfilePhoto');
+    var fileEl=m.overlay.querySelector('#cpProfileIconFile');
+    var preview=m.overlay.querySelector('#cpIconPreview');
+    var removeBtn=m.overlay.querySelector('#cpIconRemove');
     var msg=m.overlay.querySelector('.cpTsMsg');
     var save=m.overlay.querySelector('#cpProfileSave');
+    var pendingIcon=null,removeIcon=false,previewUrl='';
     nameEl.focus();
+    fileEl.onchange=function(){
+      var file=fileEl.files&&fileEl.files[0];
+      if(!file)return;
+      if(file.type&&file.type.indexOf('image/')!==0){
+        msg.textContent='画像ファイルを選んでください。';fileEl.value='';return;
+      }
+      if(file.size>20*1024*1024){
+        msg.textContent='20MBを超える画像は選べません。';fileEl.value='';return;
+      }
+      msg.textContent='画像を読み込んでいます…';
+      makeIconBlob(file).then(function(blob){
+        pendingIcon=blob;removeIcon=false;msg.textContent='';
+        if(previewUrl)URL.revokeObjectURL(previewUrl);
+        previewUrl=URL.createObjectURL(blob);
+        var img=document.createElement('img');
+        img.className='cpIconPreview';img.id='cpIconPreview';img.alt='新しいアイコンのプレビュー';
+        img.src=previewUrl;
+        preview.replaceWith(img);preview=img;
+      }).catch(function(){
+        msg.textContent='この画像は読み込めませんでした。別の画像（PNG・JPGなど）を選んでください。';
+        fileEl.value='';
+      });
+    };
+    if(removeBtn)removeBtn.onclick=function(){
+      pendingIcon=null;removeIcon=true;photoEl.value='';msg.textContent='';
+      var div=document.createElement('div');
+      div.className='cpIconPreview cpIconFallback';div.id='cpIconPreview';div.innerHTML=USER_ICON;
+      preview.replaceWith(div);preview=div;
+      removeBtn.remove();removeBtn=null;
+    };
+    m.overlay.querySelector('#cpProfileLogout').onclick=function(){m.close();logout();};
+    m.overlay.querySelector('#cpProfileDelete').onclick=function(){m.close();openAccountDelete();};
     save.onclick=function(){
       var name=nameEl.value.trim(),photo=photoEl.value.trim();
       if(!name){msg.textContent='表示名を入力してください。';nameEl.focus();return;}
-      if(photo&&!/^https:\/\//.test(photo)){msg.textContent='アイコン画像URLは https:// で始まるURLを入力してください。';photoEl.focus();return;}
-      save.disabled=true;msg.textContent='';
-      currentUser.updateProfile({displayName:name,photoURL:photo||null})
-        .then(function(){ga('profile_update');toast('プロフィールを保存しました');updateLoginButton();m.close();})
-        .catch(function(){save.disabled=false;msg.textContent='保存に失敗しました。もう一度お試しください。';});
+      if(!pendingIcon&&!removeIcon&&photo&&!/^https:\/\//.test(photo)){
+        msg.textContent='アイコン画像URLは https:// で始まるURLを入力してください。';photoEl.focus();return;
+      }
+      save.disabled=true;msg.textContent=pendingIcon?'アイコンをアップロードしています…':'';
+      var photoPromise;
+      if(pendingIcon){
+        if(!workerUrl){save.disabled=false;msg.textContent='アイコンのアップロードは準備中です。';return;}
+        photoPromise=api('/profile-icon',{
+            method:'POST',headers:{'Content-Type':'image/png'},body:pendingIcon
+          }).then(function(res){return res.json();})
+          .then(function(d){ga('profile_icon_upload');return d.url;});
+      }else if(removeIcon){
+        photoPromise=(workerUrl?api('/profile-icon',{method:'DELETE'}).catch(function(){return null;})
+                               :Promise.resolve(null)).then(function(){return null;});
+      }else{
+        photoPromise=Promise.resolve(photo||null);
+      }
+      photoPromise.then(function(photoUrl){
+        return currentUser.updateProfile({displayName:name,photoURL:photoUrl});
+      }).then(function(){
+        ga('profile_update');toast('プロフィールを保存しました');updateLoginButton();m.close();
+      }).catch(function(){
+        save.disabled=false;
+        msg.textContent='保存に失敗しました。もう一度お試しください。';
+      });
     };
   }
   function openAccountDelete(){
