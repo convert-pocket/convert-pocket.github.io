@@ -66,7 +66,7 @@ async function convertMedia(job){
   if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
   else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
   if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
-  if(job.target==='webm')args.push('-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus');
+  if(job.target==='webm')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus'); // VP9(libvpx-vp9)は単一スレッドwasmでクラッシュするためVP8を使う
   if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a',br+'k');
   if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a',br+'k');
   if(job.target==='mute')args.push('-an','-c:v','libx264','-preset','fast','-crf','23');
@@ -393,7 +393,9 @@ async function loadBitmap(file){
     return ext.decodeImage(file);
   }
   if(['heic','heif'].includes(extOf(file.name))){
-    const out=await heic2any({blob:file,toType:'image/png'});
+    let out;
+    try{out=await heic2any({blob:file,toType:'image/png'})}
+    catch(e){throw new Error('HEIC画像を読み取れませんでした。ファイルが壊れているか、対応していないHEIC形式の可能性があります')}
     return createImageBitmap(Array.isArray(out)?out[0]:out);
   }
   if(extOf(file.name)==='svg'){
@@ -426,6 +428,132 @@ function sharpenCanvas(ctx,w,h){
     }
   }
   ctx.putImageData(out,0,0);
+}
+/* BMP/GIF自前エンコーダ: canvas.toBlob('image/bmp'|'image/gif')はChrome等で未対応で
+   PNGにフォールバックしてしまう（拡張子だけBMP/GIFのPNGになる）ため、ピクセルから直接符号化する */
+function cpEncodeBmpBlob(c){
+  const w=c.width,h=c.height;
+  const data=c.getContext('2d').getImageData(0,0,w,h).data;
+  const rowBytes=Math.ceil(w*3/4)*4;
+  const fileSize=54+rowBytes*h;
+  const buf=new ArrayBuffer(fileSize),dv=new DataView(buf),u8=new Uint8Array(buf);
+  u8[0]=0x42;u8[1]=0x4d; // 'BM'
+  dv.setUint32(2,fileSize,true);dv.setUint32(10,54,true);
+  dv.setUint32(14,40,true);dv.setInt32(18,w,true);dv.setInt32(22,h,true);
+  dv.setUint16(26,1,true);dv.setUint16(28,24,true);dv.setUint32(34,rowBytes*h,true);
+  dv.setInt32(38,2835,true);dv.setInt32(42,2835,true);
+  for(let y=0;y<h;y++){
+    const srcY=h-1-y; // BMPは下から上
+    let o=54+y*rowBytes;
+    for(let x=0;x<w;x++){
+      const i=(srcY*w+x)*4,a=data[i+3]/255;
+      u8[o++]=Math.round(data[i+2]*a+255*(1-a));
+      u8[o++]=Math.round(data[i+1]*a+255*(1-a));
+      u8[o++]=Math.round(data[i]*a+255*(1-a));
+    }
+  }
+  return new Blob([buf],{type:'image/bmp'});
+}
+function cpEncodeGifBlob(c){
+  const w=c.width,h=c.height;
+  const data=c.getContext('2d').getImageData(0,0,w,h).data;
+  const total=w*h;
+  let hasAlpha=false;
+  for(let i=3;i<data.length;i+=4)if(data[i]<128){hasAlpha=true;break}
+  const maxColors=hasAlpha?255:256;
+  // サンプリングして中央値分割（median cut）で最大256色のパレットを作る
+  const step=Math.max(1,Math.floor(total/32768));
+  let samples=[];
+  for(let p=0;p<total;p+=step){const i=p*4;if(data[i+3]>=128)samples.push([data[i],data[i+1],data[i+2]])}
+  if(!samples.length)samples=[[255,255,255]];
+  let boxes=[samples];
+  while(boxes.length<maxColors){
+    let bi=-1,bRange=-1,bCh=0;
+    for(let i=0;i<boxes.length;i++){
+      const box=boxes[i];if(box.length<2)continue;
+      for(let ch=0;ch<3;ch++){
+        let mn=255,mx=0;
+        for(const px of box){if(px[ch]<mn)mn=px[ch];if(px[ch]>mx)mx=px[ch]}
+        if(mx-mn>bRange){bRange=mx-mn;bi=i;bCh=ch}
+      }
+    }
+    if(bi<0||bRange<=0)break;
+    const box=boxes.splice(bi,1)[0].sort((a,b)=>a[bCh]-b[bCh]);
+    const mid=box.length>>1;
+    boxes.push(box.slice(0,mid),box.slice(mid));
+  }
+  const palette=boxes.map(box=>{
+    let r=0,g=0,b=0;for(const px of box){r+=px[0];g+=px[1];b+=px[2]}
+    return[Math.round(r/box.length),Math.round(g/box.length),Math.round(b/box.length)];
+  });
+  const colorCount=palette.length;
+  const transIdx=hasAlpha?palette.length:-1;
+  if(hasAlpha)palette.push([0,0,0]);
+  while(palette.length<256)palette.push([0,0,0]);
+  // 5bit/チャンネルのキャッシュで最近傍パレット色を引く
+  const cache=new Int16Array(32768).fill(-1);
+  const indices=new Uint8Array(total);
+  for(let p=0;p<total;p++){
+    const i=p*4;
+    if(data[i+3]<128){indices[p]=transIdx;continue}
+    const key=((data[i]>>3)<<10)|((data[i+1]>>3)<<5)|(data[i+2]>>3);
+    let idx=cache[key];
+    if(idx<0){
+      let best=1e18;idx=0;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      for(let k=0;k<colorCount;k++){
+        const dr=r-palette[k][0],dg=g-palette[k][1],db=b-palette[k][2];
+        const d=dr*dr+dg*dg+db*db;
+        if(d<best){best=d;idx=k}
+      }
+      cache[key]=idx;
+    }
+    indices[p]=idx;
+  }
+  // GIF89a + LZW圧縮
+  const out=[];
+  const pushStr=s=>{for(let i=0;i<s.length;i++)out.push(s.charCodeAt(i))};
+  pushStr('GIF89a');
+  out.push(w&255,(w>>8)&255,h&255,(h>>8)&255,0xf7,0,0); // 256色グローバルカラーテーブル
+  for(const col of palette)out.push(col[0],col[1],col[2]);
+  if(hasAlpha)out.push(0x21,0xf9,4,1,0,0,transIdx,0); // 透過色指定
+  out.push(0x2c,0,0,0,0,w&255,(w>>8)&255,h&255,(h>>8)&255,0);
+  const minCode=8;
+  out.push(minCode);
+  let block=[];
+  const flushBlock=()=>{if(block.length){out.push(block.length,...block);block=[]}};
+  let bitBuf=0,bitCnt=0;
+  const emit=(code,size)=>{
+    bitBuf|=code<<bitCnt;bitCnt+=size;
+    while(bitCnt>=8){block.push(bitBuf&255);bitBuf>>=8;bitCnt-=8;if(block.length===255)flushBlock()}
+  };
+  const clearCode=1<<minCode,endCode=clearCode+1;
+  let dict,nextCode,codeSize;
+  const resetDict=()=>{dict=new Map();nextCode=endCode+1;codeSize=minCode+1};
+  resetDict();
+  emit(clearCode,codeSize);
+  let prefix=indices[0];
+  for(let p=1;p<total;p++){
+    const k=indices[p];
+    const key=prefix*256+k;
+    const found=dict.get(key);
+    if(found!==undefined){prefix=found;continue}
+    emit(prefix,codeSize);
+    if(nextCode<4096){
+      dict.set(key,nextCode++);
+      if(nextCode-1>=(1<<codeSize)&&codeSize<12)codeSize++; // デコーダより1エントリ先行するため、512番を割り当てた後に広げる
+    }else{
+      emit(clearCode,codeSize);
+      resetDict();
+    }
+    prefix=k;
+  }
+  emit(prefix,codeSize);
+  emit(endCode,codeSize);
+  if(bitCnt>0)block.push(bitBuf&255);
+  flushBlock();
+  out.push(0,0x3b);
+  return new Blob([new Uint8Array(out)],{type:'image/gif'});
 }
 async function convertImage(job){
   const bmp=await loadBitmap(job.file);
@@ -626,6 +754,8 @@ async function convertImage(job){
   }
   if(job.target==='tiff'){const ext=await loadExtModule();return[{blob:ext.encodeTiff(c),name:baseOf(job.file.name)+'.tiff'}]}
   if(job.target==='ico'){const ext=await loadExtModule();return[{blob:await ext.encodeIco(c),name:baseOf(job.file.name)+'.ico'}]}
+  if(job.target==='bmp')return[{blob:cpEncodeBmpBlob(c),name:baseOf(job.file.name)+'.bmp'}];
+  if(job.target==='gif')return[{blob:cpEncodeGifBlob(c),name:baseOf(job.file.name)+'.gif'}];
   const mime=job.target==='noexif'?(job.format==='png'?'image/png':'image/jpeg'):job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
   const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
@@ -851,7 +981,7 @@ async function extractZip(job){
   const results=[];
   for(const [path,entry] of Object.entries(zip.files)){
     if(entry.dir)continue;
-    results.push({blob:await entry.async('blob'),name:path.split('/').pop()});
+    results.push({blob:await entry.async('blob'),name:path.split('/').pop(),path});
   }
   if(!results.length)throw new Error('ZIPの中身が空です');
   return results;

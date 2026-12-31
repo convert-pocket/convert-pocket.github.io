@@ -201,7 +201,7 @@ function parseTar(bytes){
     const data=bytes.subarray(p+512,p+512+size);
     const full=prefix?prefix+'/'+name:name;
     if((type==='0'||type==='\0')&&name&&!name.endsWith('/'))
-      files.push({name:full.split('/').pop(),blob:new Blob([data.slice()])});
+      files.push({name:full.split('/').pop(),path:full,blob:new Blob([data.slice()])});
     p+=512+Math.ceil(size/512)*512;
   }
   return files;
@@ -435,7 +435,7 @@ async function convertDoc(job){
       return[{blob:new Blob([htmlDoc(base,r.value)],{type:'text/html'}),name:base+'.html'}];
     }
     const r=await window.mammoth.extractRawText({arrayBuffer:buf});
-    if(target==='pdf')return[{blob:textToPdfBlob(r.value,base),name:base+'.pdf'}];
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(r.value,base),name:base+'.pdf'}]}
     return[{blob:new Blob([r.value],{type:'text/plain'}),name:base+'.txt'}];
   }
   if(ext==='xlsx'||ext==='xls'){
@@ -470,12 +470,13 @@ async function convertDoc(job){
   if(ext==='md'||ext==='markdown'){
     const text=await job.file.text();
     if(target==='html')return[{blob:new Blob([htmlDoc(base,mdToHtml(text))],{type:'text/html'}),name:base+'.html'}];
-    if(target==='pdf')return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}];
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}]}
     return[{blob:new Blob([text.replace(/[#>*`\-]/g,'')],{type:'text/plain'}),name:base+'.txt'}];
   }
   if(ext==='txt'){
     const text=await job.file.text();
     if(target==='html')return[{blob:new Blob([htmlDoc(base,'<pre>'+escHtml(text)+'</pre>')],{type:'text/html'}),name:base+'.html'}];
+    if(!window.jspdf)await loadScript(CDN.jspdf);
     return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}];
   }
   if(ext==='epub'){
@@ -526,7 +527,7 @@ async function convertDoc(job){
       .replace(/<[^>]+>/g,'')
       .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')
       .replace(/\n{3,}/g,'\n\n').trim();
-    if(target==='pdf')return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}];
+    if(target==='pdf'){if(!window.jspdf)await loadScript(CDN.jspdf);return[{blob:textToPdfBlob(text,base),name:base+'.pdf'}]}
     return[{blob:new Blob([text],{type:'text/plain'}),name:base+'.txt'}];
   }
   return convertDocExtra(job);
@@ -535,6 +536,8 @@ async function convertDoc(job){
 /* ===== フォント変換（fonteditor-core） ===== */
 async function convertFont(job){
   const ext=extOf(job.file.name),target=job.target,base=baseOf(job.file.name);
+  // fonteditor-coreはOTF(CFF)書き出し未対応のため、OTFは入力のみ対応
+  if(target==='otf')throw new Error('OTF形式への変換には対応していません。変換先にTTF・WOFF・WOFF2をお選びください');
   if(ext==='woff2'||target==='woff2'){
     const mod=await import('https://cdn.jsdelivr.net/npm/woff2-encoder@2.0.0/+esm');
     const wawoff=mod.default||mod;
@@ -554,8 +557,8 @@ async function convertFont(job){
     }
     const dec=await wawoff.decompress(buf);
     const sfnt=dec instanceof Uint8Array?dec:new Uint8Array(dec);
-    if(target==='ttf'||target==='otf')
-      return[{blob:new Blob([sfnt],{type:target==='ttf'?'font/ttf':'font/otf'}),name:base+'.'+target}];
+    if(target==='ttf')
+      return[{blob:new Blob([sfnt],{type:'font/ttf'}),name:base+'.ttf'}];
     const fe=await import('https://cdn.jsdelivr.net/npm/fonteditor-core@2.6.3/+esm');
     const Font=fe.Font||(fe.default&&fe.default.Font);
     const f=Font.create(sfnt.buffer.slice(sfnt.byteOffset,sfnt.byteOffset+sfnt.byteLength),{type:'ttf'});
@@ -567,10 +570,13 @@ async function convertFont(job){
   const Font=mod.Font||(mod.default&&mod.default.Font);
   if(!Font)throw new Error('フォントライブラリの読み込みに失敗しました');
   const buf=await job.file.arrayBuffer();
-  const font=Font.create(buf,{type:ext,subset:[],hinting:true,compound2simple:false});
-  const out=font.write({type:target,hinting:true});
+  let font,out;
+  try{
+    font=Font.create(buf,{type:ext,subset:[],hinting:true,compound2simple:false});
+    out=font.write({type:target,hinting:true});
+  }catch(e){throw new Error('フォントを変換できませんでした。ファイルが壊れているか、対応していないフォント形式の可能性があります')}
   const bytes=out instanceof ArrayBuffer?new Uint8Array(out):new Uint8Array(out.buffer||out);
-  const mime={ttf:'font/ttf',otf:'font/otf',woff:'font/woff'}[target]||'application/octet-stream';
+  const mime={ttf:'font/ttf',woff:'font/woff'}[target]||'application/octet-stream';
   return[{blob:new Blob([bytes],{type:mime}),name:base+'.'+target}];
 }
 
