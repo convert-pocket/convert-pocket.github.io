@@ -212,6 +212,20 @@ footer nav{margin:14px 0 4px}footer nav a{color:#e2e8f0;margin:0 10px;text-decor
 .job .params input.pages{width:150px}
 .job .params input[type=range]{width:110px;padding:0;border:0;background:none}
 .job .params input[type=checkbox]{width:auto}
+.gearBtn{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border:1.5px solid #bfdbfe;background:#f8fbff;border-radius:10px;cursor:pointer;color:var(--sub);padding:0}
+.gearBtn svg{width:19px;height:19px;display:block}
+.gearBtn:hover{color:var(--blue);border-color:var(--blue)}
+.gearBtn[aria-expanded="true"]{color:#fff;background:var(--blue);border-color:var(--blue)}
+.advPanel{flex:1 1 100%;display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#f8fbff;border:1.5px solid #bfdbfe;border-radius:12px;padding:11px 14px}
+.advPanel label{font-size:12.5px;font-weight:700;color:var(--sub)}
+.advPanel select{padding:8px 10px;border:1.5px solid #bfdbfe;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit;background:#fff;min-width:0}
+.advPanel input[type=range]{width:120px}
+.advPanel input[type=color]{width:48px;height:36px;padding:2px;border:1.5px solid #bfdbfe;border-radius:10px;background:#fff}
+.advPanel .advNote{font-size:12px;color:var(--sub)}
+.advPanel .advBtn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:8px 13px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+.advPanel .advBtn:hover{background:#eff6ff}
+html[data-theme="dark"] .gearBtn,html[data-theme="dark"] .advPanel,html[data-theme="dark"] .advPanel select{background:#1e293b}
+@media(max-width:640px){.job .targetWrap{flex:1 1 100%;min-width:0}.job .targetWrap select{flex:1 1 0;min-width:0}}
 .checker{background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 0 0/16px 16px}
 .resultThumb{width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;flex:none}
 .sizeGuide{text-align:center;color:var(--sub);font-size:12.5px;margin-top:10px}
@@ -1236,7 +1250,7 @@ function addFiles(files){
     if(!cat){toast(`未対応の形式です: ${file.name}`);continue}
     const targets=targetsFor(ext);
     const target=presetTarget&&targets.includes(presetTarget)?presetTarget:targets[0];
-    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:28,bitrate:192,text:'',textPos:'bottom',textColor:'#ffffff',textSize:'medium',textStroke:true,filter:'sepia',opacity:0.35,gifFps:12,gifWidth:480,fadeIn:2,fadeOut:2,pitch:1.25,shape:'round',radius:'medium',scale:2,loopCount:2,wmText:'機密文書',wmOpacity:0.2,wmColor:'gray',mosaicMode:'mosaic',mosaicSize:'medium',splitSec:30,faceMode:'mosaic',faceStrength:'medium',asrModel:'base',asrLang:'japanese',bgMode:'ai',bgTolerance:32,bgSharp:true,bgModel:'small',volPercent:150,borderMode:'frame',borderColor:'#ffffff',borderWidth:40,pageNumPos:'bottom-center',pageNumStart:1,pageNumFormat:'n',adjBrightness:100,adjContrast:100,adjSaturate:100,adjTemp:0,splitCols:3,splitRows:3,collageCols:0,collageGap:10,collageBg:'#ffffff',vigMode:'vignette',vigStrength:55,thumbText:'',thumbSize:'1280x720',thumbBg:'#2563eb',thumbColor:'#ffffff',thumbFont:110,thumbPos:'center',thumbDim:35,silenceDb:-40,waveSize:'1280x360',waveColor:'#2563eb',waveBg:'#ffffff',metaTitle:'',metaAuthor:'',metaSubject:'',metaKeywords:'',sharpenAmt:100,duoDark:'#1e1b4b',duoLight:'#fef3c7',pixelDots:64,asciiCols:100,asciiInvert:false,eqPreset:'bass',reverbPreset:'hall',bookletMode:'order',cropL:5,cropR:5,cropT:5,cropB:5,rotAngle:15,rotBg:'transparent',flipDir:'h',partX:50,partY:50,partR:35,gamma:1.4,channelMode:'mono',blankMode:'remove',blankCount:1,blankPos:'end',oilMode:'oil',oilStrength:5,glitchAmt:5,panSec:8});
+    jobs.push({id:++seq,file,ext,cat,target,status:'ready',progress:0,results:[],start:0,end:10,pages:'1',dir:'cw',width:1280,fmt:'png',ratio:'1:1',ratioW:3,ratioH:2,rate:1.5,interval:0.5,angle:90,compMode:'lossy',quality:75,compFormat:'jpg',crf:23,bitrate:192,imgQuality:92,maxWidth:0,bgColor:'#ffffff',stripMeta:true,maxHeight:0,advGifFps:12,advGifWidth:640,text:'',textPos:'bottom',textColor:'#ffffff',textSize:'medium',textStroke:true,filter:'sepia',opacity:0.35,gifFps:12,gifWidth:480,fadeIn:2,fadeOut:2,pitch:1.25,shape:'round',radius:'medium',scale:2,loopCount:2,wmText:'機密文書',wmOpacity:0.2,wmColor:'gray',mosaicMode:'mosaic',mosaicSize:'medium',splitSec:30,faceMode:'mosaic',faceStrength:'medium',asrModel:'base',asrLang:'japanese',bgMode:'ai',bgTolerance:32,bgSharp:true,bgModel:'small',volPercent:150,borderMode:'frame',borderColor:'#ffffff',borderWidth:40,pageNumPos:'bottom-center',pageNumStart:1,pageNumFormat:'n',adjBrightness:100,adjContrast:100,adjSaturate:100,adjTemp:0,splitCols:3,splitRows:3,collageCols:0,collageGap:10,collageBg:'#ffffff',vigMode:'vignette',vigStrength:55,thumbText:'',thumbSize:'1280x720',thumbBg:'#2563eb',thumbColor:'#ffffff',thumbFont:110,thumbPos:'center',thumbDim:35,silenceDb:-40,waveSize:'1280x360',waveColor:'#2563eb',waveBg:'#ffffff',metaTitle:'',metaAuthor:'',metaSubject:'',metaKeywords:'',sharpenAmt:100,duoDark:'#1e1b4b',duoLight:'#fef3c7',pixelDots:64,asciiCols:100,asciiInvert:false,eqPreset:'bass',reverbPreset:'hall',bookletMode:'order',cropL:5,cropR:5,cropT:5,cropB:5,rotAngle:15,rotBg:'transparent',flipDir:'h',partX:50,partY:50,partR:35,gamma:1.4,channelMode:'mono',blankMode:'remove',blankCount:1,blankPos:'end',oilMode:'oil',oilStrength:5,glitchAmt:5,panSec:8});
     added++;
   }
   if(added){render();$('#jobs').scrollIntoView({behavior:'smooth'});}
@@ -1244,7 +1258,7 @@ function addFiles(files){
 
 /* 推定出力サイズ表示（変換先・パラメータ変更で再計算） */
 const _estSig=new Map();
-function _jobEstSig(j){return [j.target,j.bitrate,j.crf,j.quality,j.compMode,j.compFormat,j.width,j.fmt,j.scale,j.rate,j.start,j.end,j.pages,j.ratio,j.gifFps,j.gifWidth,j.loopCount,j.format].join('|')}
+function _jobEstSig(j){return [j.target,j.bitrate,j.crf,j.quality,j.imgQuality,j.maxWidth,j.maxHeight,j.compMode,j.compFormat,j.width,j.fmt,j.scale,j.rate,j.start,j.end,j.pages,j.ratio,j.gifFps,j.gifWidth,j.loopCount,j.format].join('|')}
 async function updateEstimate(j,force){
   const el=document.querySelector('[data-est="'+j.id+'"]');
   if(!el)return;
@@ -1277,6 +1291,42 @@ document.addEventListener('change',e=>{
   const j=jobs.find(x=>x.id==sel.dataset.est);
   if(j)setTimeout(()=>updateEstimate(j,true),0);
 });
+/* 詳細設定（歯車）: FreeConvert風に変換先の横から開く。変換ごとに効く設定 */
+const ADV_DEFAULTS={imgQuality:92,maxWidth:0,bgColor:'#ffffff',stripMeta:true,maxHeight:0,crf:23,bitrate:192,advGifFps:12,advGifWidth:640};
+const GEAR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+function advKind(j){
+  if(['mp3','m4a','ogg','aac','opus','wav','flac','wma','aiff'].includes(j.target))return 'audio';
+  if(j.target==='gif')return 'gif';
+  if(['mp4','webm','mov','mute'].includes(j.target))return 'video';
+  if(j.cat==='pdf'&&['jpg','png'].includes(j.target))return 'pdf';
+  if(j.cat==='image'&&!['ocr','bgremove','facemosaic','transcribe','palette','ascii'].includes(j.target))return 'image';
+  return null;
+}
+function advPanel(j){
+  const kind=advKind(j);if(!kind||!j._advOpen)return '';
+  const sel=(field,opts)=>`<select data-adv="${j.id}:${field}">${opts.map(([v,t])=>`<option value="${v}" ${String(j[field])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+  let h='<div class="advPanel" role="group" aria-label="詳細設定">';
+  if(kind==='image'||kind==='pdf'){
+    h+=`<label>品質</label><input type="range" min="10" max="100" step="1" value="${j.imgQuality}" data-adv="${j.id}:imgQuality" aria-label="品質"><span data-advval="${j.id}">${j.imgQuality}</span>`;
+    h+=`<label>サイズ変更（最大幅）</label>${sel('maxWidth',[[0,'元のサイズ'],[1920,'1920px'],[1280,'1280px'],[800,'800px'],[480,'480px']])}`;
+    if(kind==='image')h+=`<label>背景色（透過部分）</label><input type="color" value="${j.bgColor}" data-adv="${j.id}:bgColor" aria-label="背景色">`;
+    h+='<span class="advNote">メタデータ（EXIF・位置情報）は再変換で自動削除されます</span>';
+  }else if(kind==='video'){
+    h+=`<label>画質</label>${sel('crf',[[18,'高画質'],[23,'標準'],[28,'軽量'],[35,'最軽量']])}`;
+    h+=`<label>サイズ変更（最大の高さ）</label>${sel('maxHeight',[[0,'元のサイズ'],[1080,'1080p'],[720,'720p'],[480,'480p']])}`;
+    h+=`<label>メタデータ削除</label><input type="checkbox" data-adv="${j.id}:stripMeta" ${j.stripMeta?'checked':''} aria-label="メタデータ削除">`;
+  }else if(kind==='audio'){
+    h+=`<label>ビットレート</label>${sel('bitrate',[[128,'128kbps（軽量）'],[192,'192kbps（標準）'],[320,'320kbps（高音質）']])}`;
+    h+=`<label>メタデータ削除</label><input type="checkbox" data-adv="${j.id}:stripMeta" ${j.stripMeta?'checked':''} aria-label="メタデータ削除">`;
+  }else if(kind==='gif'){
+    h+=`<label>fps</label>${sel('advGifFps',[[8,'8fps'],[12,'12fps'],[15,'15fps'],[24,'24fps']])}`;
+    h+=`<label>幅</label>${sel('advGifWidth',[[320,'320px'],[480,'480px'],[640,'640px'],[800,'800px']])}`;
+    h+=`<label>メタデータ削除</label><input type="checkbox" data-adv="${j.id}:stripMeta" ${j.stripMeta?'checked':''} aria-label="メタデータ削除">`;
+  }
+  if(jobs.length>1)h+=`<button type="button" class="advBtn" data-advall="${j.id}">すべてのファイルに適用</button>`;
+  h+=`<button type="button" class="advBtn" data-advreset="${j.id}">設定をリセット</button></div>`;
+  return h;
+}
 function render(){
   $('#jobs').classList.toggle('show',jobs.length>0);
   
@@ -1294,7 +1344,7 @@ function render(){
       <div class="ic" style="background:${st.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${st.icon}</svg></div>
       <div class="meta"><div class="name">${escHtml(j.file.name)}<span class="fmtBadge">${j.ext.toUpperCase()}</span></div><div class="sub">${st.label} ・ ${fmtSize(j.file.size)}${j.status==='done'&&j.results.length?` → ${fmtSize(j.results.reduce((a,r)=>a+r.blob.size,0))}${j.file.size>j.results.reduce((a,r)=>a+r.blob.size,0)?`（${Math.round((1-j.results.reduce((a,r)=>a+r.blob.size,0)/j.file.size)*100)}%削減）`:''}`:''}${j.error?' ・ '+(j.status==='error'?'失敗: ':'')+escHtml(j.error):''} ・ <span class="estSize" data-est="${j.id}">推定出力サイズ ~計算中</span></div>
       <div class="bar" style="display:${j.status==='working'?'block':'none'}"><i style="width:${Math.round(j.progress*100)}%"></i></div></div>
-      <div class="targetWrap"><label>変換先</label><span class="arrow">→</span><select data-sel="${j.id}" aria-label="変換先" ${j.status==='working'?'disabled':''}>${opts}</select></div>
+      <div class="targetWrap"><label>変換先</label><span class="arrow">→</span><select data-sel="${j.id}" aria-label="変換先" ${j.status==='working'?'disabled':''}>${opts}</select>${advKind(j)?`<button type="button" class="gearBtn" data-advtoggle="${j.id}" aria-expanded="${j._advOpen?'true':'false'}" aria-label="詳細設定" title="詳細設定（品質・サイズなど）">${GEAR_SVG}</button>`:''}</div>
       ${['vtrim','atrim'].includes(j.target)?`<div class="params"><label>開始秒</label><input type="number" min="0" step="0.1" value="${j.start}" data-start="${j.id}"><label>終了秒</label><input type="number" min="0" step="0.1" value="${j.end}" data-end="${j.id}"></div>`:''}
       ${j.target==='pdfpages'?`<div class="params"><label>ページ</label><input type="text" class="pages" value="${j.pages}" placeholder="例: 1-3,5" data-pages="${j.id}"></div>`:''}
       ${j.target==='vrotate'?`<div class="params"><label>方向</label><select data-dir="${j.id}"><option value="cw" ${j.dir==='cw'?'selected':''}>右回り90°</option><option value="ccw" ${j.dir==='ccw'?'selected':''}>左回り90°</option></select></div>`:''}
@@ -1303,7 +1353,7 @@ function render(){
       ${j.target==='pdfrotate'?`<div class="params"><label>角度</label><select data-angle="${j.id}"><option value="90" ${j.angle===90?'selected':''}>90度</option><option value="180" ${j.angle===180?'selected':''}>180度</option><option value="270" ${j.angle===270?'selected':''}>270度</option></select></div>`:''}
       ${j.target==='vspeed'?`<div class="params"><label>速度</label><select data-rate="${j.id}"><option value="0.5" ${j.rate===0.5?'selected':''}>0.5倍</option><option value="1.5" ${j.rate===1.5?'selected':''}>1.5倍</option><option value="2" ${j.rate===2?'selected':''}>2倍</option></select></div>`:''}
       ${j.target==='compress'?`<div class="params"><label>圧縮方式</label><select data-compmode="${j.id}"><option value="lossy" ${j.compMode==='lossy'?'selected':''}>不可逆圧縮（小さく）</option><option value="lossless" ${j.compMode==='lossless'?'selected':''}>可逆圧縮（画質そのまま・PNG）</option></select>${j.compMode==='lossy'?`<label>形式</label><select data-compfmt="${j.id}"><option value="jpg" ${j.compFormat==='jpg'?'selected':''}>JPG</option><option value="webp" ${j.compFormat==='webp'?'selected':''}>WebP</option></select><label>品質</label><input type="range" min="10" max="100" step="1" value="${j.quality}" data-quality="${j.id}" style="width:110px"><span data-qualityval="${j.id}">${j.quality}</span>`:''}</div>`:''}
-      ${j.target==='v720'?`<div class="params"><label>画質</label><select data-crf="${j.id}"><option value="18" ${j.crf===18?'selected':''}>高画質（CRF18）</option><option value="28" ${j.crf===28?'selected':''}>標準（CRF28）</option><option value="35" ${j.crf===35?'selected':''}>軽量（CRF35）</option></select></div>`:''}
+      ${j.target==='v720'?`<div class="params"><label>画質</label><select data-crf="${j.id}"><option value="18" ${j.crf===18?'selected':''}>高画質（CRF18）</option><option value="23" ${j.crf===23?'selected':''}>標準（CRF23）</option><option value="28" ${j.crf===28?'selected':''}>軽量（CRF28）</option><option value="35" ${j.crf===35?'selected':''}>最軽量（CRF35）</option></select></div>`:''}
       ${['mp3','m4a','ogg','volume','speed','atrim','denoise','normalize','fade','pitch','areverse','asplit','silence','audioeq','reverb'].includes(j.target)?`<div class="params"><label>ビットレート</label><select data-bitrate="${j.id}"><option value="128" ${j.bitrate===128?'selected':''}>128kbps（軽量）</option><option value="192" ${j.bitrate===192?'selected':''}>192kbps（標準）</option><option value="320" ${j.bitrate===320?'selected':''}>320kbps（高音質）</option></select></div>`:''}
       ${j.target==='imgtext'?`<div class="params"><label>文字</label><input type="text" class="pages" value="${escHtml(j.text)}" placeholder="入れる文字" data-text="${j.id}" style="width:160px"><label>位置</label><select data-textpos="${j.id}"><option value="top" ${j.textPos==='top'?'selected':''}>上</option><option value="center" ${j.textPos==='center'?'selected':''}>中央</option><option value="bottom" ${j.textPos==='bottom'?'selected':''}>下</option></select><label>色</label><input type="color" value="${j.textColor}" data-textcolor="${j.id}" style="width:48px"><label>サイズ</label><select data-textsize="${j.id}"><option value="small" ${j.textSize==='small'?'selected':''}>小</option><option value="medium" ${j.textSize==='medium'?'selected':''}>中</option><option value="large" ${j.textSize==='large'?'selected':''}>大</option></select><label>縁取り</label><select data-textstroke="${j.id}"><option value="on" ${j.textStroke?'selected':''}>あり</option><option value="off" ${!j.textStroke?'selected':''}>なし</option></select></div>`:''}
       ${j.target==='watermark'?`<div class="params"><label>透かし文字</label><input type="text" class="pages" value="${escHtml(j.text)}" placeholder="透かし文字" data-text="${j.id}" style="width:160px"><label>透明度</label><input type="range" min="5" max="100" step="1" value="${Math.round(j.opacity*100)}" data-opacity="${j.id}" style="width:90px"><label>配置</label><select data-textpos="${j.id}"><option value="center" ${j.textPos==='center'?'selected':''}>中央</option><option value="bottom-right" ${j.textPos==='bottom-right'?'selected':''}>右下</option><option value="tile" ${j.textPos==='tile'?'selected':''}>繰り返し</option></select><label>色</label><select data-textcolor="${j.id}"><option value="#ffffff" ${j.textColor==='#ffffff'?'selected':''}>白</option><option value="#000000" ${j.textColor==='#000000'?'selected':''}>黒</option></select></div>`:''}
@@ -1356,6 +1406,7 @@ function render(){
       ${j.target==='waveform'?`<div class="params"><label>サイズ</label><select data-wavesize="${j.id}"><option value="1280x360" ${j.waveSize==='1280x360'?'selected':''}>1280×360</option><option value="1920x540" ${j.waveSize==='1920x540'?'selected':''}>1920×540</option><option value="800x240" ${j.waveSize==='800x240'?'selected':''}>800×240</option></select><label>波形の色</label><input type="color" value="${j.waveColor}" data-wavecolor="${j.id}" style="width:48px"><label>背景色</label><input type="color" value="${j.waveBg}" data-wavebg="${j.id}" style="width:48px"></div>`:''}
       ${j.target==='pdfmeta'?`<div class="params"><label>タイトル</label><input type="text" class="pages" value="${escHtml(j.metaTitle)}" placeholder="空欄で削除" data-metatitle="${j.id}" style="width:140px"><label>作者</label><input type="text" class="pages" value="${escHtml(j.metaAuthor)}" placeholder="空欄で削除" data-metaauthor="${j.id}" style="width:120px"></div>`:''}
       ${j.target==='bgremove'&&j.status==='done'&&j.results.length?j.results.map(r=>`<img class="resultThumb checker" alt="透過結果プレビュー" src="${r._url||(r._url=URL.createObjectURL(r.blob))}">`).join(''):''}
+      ${advPanel(j)}
       <span class="st ${j.status}">${statusText}</span>
       ${dl}
       <button class="iconbtn" data-del="${j.id}" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -1363,6 +1414,19 @@ function render(){
   }).join('');
   updateAllEstimates();
   document.querySelectorAll('[data-sel]').forEach(s=>s.onchange=()=>{const j=jobs.find(x=>x.id==s.dataset.sel);j.target=s.value;j.status='ready';j.results=[];render()});
+  document.querySelectorAll('[data-advtoggle]').forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id==b.dataset.advtoggle);j._advOpen=!j._advOpen;render()});
+  document.querySelectorAll('[data-adv]').forEach(inp=>{
+    const [id,field]=inp.dataset.adv.split(':');const j=jobs.find(x=>x.id==id);if(!j)return;
+    const apply=()=>{j[field]=inp.type==='checkbox'?inp.checked:(inp.type==='color'?inp.value:(parseInt(inp.value,10)||0));
+      if(field==='imgQuality'){const v=document.querySelector('[data-advval="'+id+'"]');if(v)v.textContent=inp.value}
+      updateEstimate(j,true)};
+    inp.oninput=apply;inp.onchange=apply;
+  });
+  document.querySelectorAll('[data-advall]').forEach(b=>b.onclick=()=>{const src=jobs.find(x=>x.id==b.dataset.advall);
+    for(const j of jobs)for(const k of Object.keys(ADV_DEFAULTS))j[k]=src[k];
+    toast('設定をすべてのファイルに適用しました');render()});
+  document.querySelectorAll('[data-advreset]').forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id==b.dataset.advreset);
+    Object.assign(j,ADV_DEFAULTS);toast('設定をリセットしました');render()});
   document.querySelectorAll('[data-start]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.start).start=parseFloat(inp.value)||0});
   document.querySelectorAll('[data-end]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.end).end=parseFloat(inp.value)||0});
   document.querySelectorAll('[data-pages]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.pages).pages=inp.value});
@@ -1378,7 +1442,7 @@ function render(){
   document.querySelectorAll('[data-compmode]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.compmode).compMode=inp.value;render()});
   document.querySelectorAll('[data-compfmt]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.compfmt).compFormat=inp.value});
   document.querySelectorAll('[data-quality]').forEach(inp=>inp.oninput=()=>{jobs.find(x=>x.id==inp.dataset.quality).quality=parseInt(inp.value,10)||75;const v=document.querySelector('[data-qualityval="'+inp.dataset.quality+'"]');if(v)v.textContent=inp.value});
-  document.querySelectorAll('[data-crf]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.crf).crf=parseInt(inp.value,10)||28});
+  document.querySelectorAll('[data-crf]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.crf).crf=parseInt(inp.value,10)||23});
   document.querySelectorAll('[data-bitrate]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.bitrate).bitrate=parseInt(inp.value,10)||192});
   document.querySelectorAll('[data-text]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.text).text=inp.value});
   document.querySelectorAll('[data-textpos]').forEach(inp=>inp.onchange=()=>{jobs.find(x=>x.id==inp.dataset.textpos).textPos=inp.value});
@@ -1556,10 +1620,12 @@ async function convertMedia(job){
   const loopN=[2,3].includes(Number(job.loopCount))?Number(job.loopCount):2;
   const args=job.target==='vloop'?['-stream_loop',String(loopN-1),'-i',inName]:isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
   const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
-  const crf=['18','28','35'].includes(String(job.crf))?String(job.crf):'28';
-  if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
+  const crf=['18','23','28','35'].includes(String(job.crf))?String(job.crf):(['v720','v1080','v480'].includes(job.target)?'28':'23');
+  const maxH=[480,720,1080].includes(Number(job.maxHeight))?Number(job.maxHeight):0;
+  const scaleVf=maxH?('scale=-2:min('+maxH+String.fromCharCode(92)+',ih),'):'';
+  if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
   if(job.target==='atrim')args.push('-vn','-b:a',br+'k');
-  if(job.target==='gif')args.push('-vf','fps=12,scale=640:-1:flags=lanczos');
+  if(job.target==='gif'){const gf=[8,12,15,24].includes(Number(job.advGifFps))?Number(job.advGifFps):12;const gw=[320,480,640,800].includes(Number(job.advGifWidth))?Number(job.advGifWidth):640;args.push('-vf','fps='+gf+',scale='+gw+':-1:flags=lanczos')}
   if(job.target==='mp3')args.push('-vn','-b:a',br+'k');
   if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a',br+'k');
   if(job.target==='wav')args.push('-vn');
@@ -1568,13 +1634,14 @@ async function convertMedia(job){
   if(job.target==='opus')args.push('-vn','-c:a','libopus','-b:a',br+'k');
   if(job.target==='aiff')args.push('-vn','-c:a','pcm_s16be');
   if(job.target==='wma')args.push('-vn','-c:a','wmav2','-b:a',br+'k');
-  if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
-  else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
-  if(job.target==='vrotate'){const tr=job.dir==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
-  if(job.target==='webm')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus'); // VP9(libvpx-vp9)は単一スレッドwasmでクラッシュするためVP8を使う
+  if(job.target==='mp4'&&job.ext==='gif')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-an','-movflags','+faststart');
+  else if(job.target==='mp4')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
+  if(job.target==='mov')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac');
+  if(job.target==='vrotate'){const tr=job.dir==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart')}
+  if(job.target==='webm')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus'); // VP9(libvpx-vp9)は単一スレッドwasmでクラッシュするためVP8を使う
   if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a',br+'k');
   if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a',br+'k');
-  if(job.target==='mute')args.push('-an','-c:v','libx264','-preset','fast','-crf','23');
+  if(job.target==='mute')args.push('-an','-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf);
   if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-b:a','128k','-movflags','+faststart')}
   if(job.target==='thumb')args.push('-vf','thumbnail','-frames:v','1');
   if(job.target==='normalize')args.push('-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar','44100','-b:a',br+'k');
@@ -1587,14 +1654,14 @@ async function convertMedia(job){
     const gw=[320,480,640].includes(Number(job.gifWidth))?Number(job.gifWidth):480;
     args.push('-vf',`fps=${fps},scale='min(${gw},iw)':-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse`,'-loop','0');}
   if(job.target==='vcrop'){const R={'1:1':[1,1],'9:16':[9,16],'16:9':[16,9]}[job.ratio]||[9,16];
-    args.push('-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');}
+    args.push('-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');}
   if(job.target==='pitch'){const f=[0.8,0.9,1.1,1.25].includes(Number(job.pitch))?Number(job.pitch):1.25;
     args.push('-vn','-af',`aresample=44100,asetrate=44100*${f},aresample=44100,atempo=${(1/f).toFixed(4)}`,'-b:a',br+'k');}
-  if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
+  if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart')}
   if(job.target==='areverse')args.push('-vn','-af','areverse','-b:a',br+'k');
-  if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
+  if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
   if(job.target==='voladj'){const v=Math.max(0,Math.min(400,Number(job.volPercent)||100));const f=(v/100).toFixed(3);
-    if(isVidIn)args.push('-map','0:v:0','-map','0:a','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-af','volume='+f,'-c:a','aac','-movflags','+faststart');
+    if(isVidIn)args.push('-map','0:v:0','-map','0:a','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-af','volume='+f,'-c:a','aac','-movflags','+faststart');
     else args.push('-vn','-af','volume='+f,'-b:a',br+'k');}
   if(job.target==='gifspeed'){const r=[0.5,1.5,2].includes(Number(job.rate))?Number(job.rate):1.5;
     args.push('-vf',`setpts=PTS/${r},fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse`,'-loop','0');}
@@ -1607,6 +1674,7 @@ async function convertMedia(job){
     else if(m==='swap')args.push('-vn','-af','pan=stereo|c0=c1|c1=c0','-b:a',br+'k');
     else if(m==='left')args.push('-vn','-af','pan=stereo|c0=c0|c1=c0','-b:a',br+'k');
     else args.push('-vn','-af','pan=stereo|c0=c1|c1=c1','-b:a',br+'k');}
+  if(job.stripMeta!==false)args.push('-map_metadata','-1');
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -1618,14 +1686,14 @@ async function convertMedia(job){
     code=await ff.exec(args);
     if(code!==0&&job.target==='vcrop'){
       const R={'1:1':[1,1],'9:16':[9,16],'16:9':[16,9]}[job.ratio]||[9,16];
-      code=await ff.exec(['-i',inName,'-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+      code=await ff.exec(['-i',inName,'-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
     if(code!==0&&job.target==='vspeed'){
       const r=Number(job.rate)||1.5;
-      code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+      code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
     if(code!==0&&job.target==='vloop'){
-      code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+      code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
   }
   if(code!==0)throw new Error('変換に失敗しました');
@@ -2066,7 +2134,7 @@ async function convertImage(job){
     const pdf=new jsPDF({orientation:landscape?'landscape':'portrait',unit:'px',format:[bmp.width,bmp.height],hotfix:'px_scaling'});
     const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
     c.getContext('2d').drawImage(bmp,0,0);
-    pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,bmp.width,bmp.height);
+    pdf.addImage(c.toDataURL('image/jpeg',Math.max(10,Math.min(100,Number(job.imgQuality)||92))/100),'JPEG',0,0,bmp.width,bmp.height);
     return[{blob:pdf.output('blob'),name:baseOf(job.file.name)+'.pdf'}];
   }
   let w=bmp.width,h=bmp.height,sx=0,sy=0,sw=w,sh=h;
@@ -2087,12 +2155,14 @@ async function convertImage(job){
   if(job.target==='svgtopng'){const tw=Math.max(16,Math.min(8000,Math.round(Number(job.width)||1024)));h=Math.max(1,Math.round(h*tw/w));w=tw}
   if(job.target==='rotate'){const t=w;w=h;h=t}
   if(job.target==='upscale'){const f=[2,3].includes(Number(job.scale))?Number(job.scale):2;const nf=Math.max(1,Math.min(f,8000/Math.max(w,h)));w=Math.round(w*nf);h=Math.round(h*nf)}
+  const maxW=Math.max(0,Math.round(Number(job.maxWidth)||0));
+  if(maxW&&w>maxW&&!['ico','upscale','iresize','svgtopng'].includes(job.target)){h=Math.max(1,Math.round(h*maxW/w));w=maxW}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
-  if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.fmt==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+  if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.fmt==='jpg')){ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(job.bgColor||'')?job.bgColor:'#ffffff';ctx.fillRect(0,0,w,h)}
   if(job.target==='rotate'){
     // 右回り（時計回り）に90°回転
-    ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0);
+    ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0,h,w);
   }else if(job.target==='imground'){
     const rad=job.shape==='circle'?w/2:Math.min(w,h)*({small:0.06,medium:0.15,large:0.3}[job.radius]||0.15);
     ctx.beginPath();
@@ -2205,7 +2275,7 @@ async function convertImage(job){
   if(job.target==='bmp')return[{blob:cpEncodeBmpBlob(c),name:baseOf(job.file.name)+'.bmp'}];
   if(job.target==='gif')return[{blob:cpEncodeGifBlob(c),name:baseOf(job.file.name)+'.gif'}];
   const mime=job.target==='noexif'?(job.format==='png'?'image/png':'image/jpeg'):job.target==='iresize'?(job.fmt==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
-  const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+  const blob=await new Promise(r=>c.toBlob(r,mime,Math.max(10,Math.min(100,Number(job.imgQuality)||92))/100));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
   const suffix=job.target==='iresize'?'_resized.'+(job.fmt==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.'+(job.format==='png'?'png':'jpg'),blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png',mosaic:'_mosaic.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
@@ -2217,12 +2287,14 @@ async function convertPdf(job){
   const results=[];
   for(let i=1;i<=doc.numPages;i++){
     const page=await doc.getPage(i);
-    const vp=page.getViewport({scale:2});
+    let vp=page.getViewport({scale:2});
+    const maxW=Math.max(0,Math.round(Number(job.maxWidth)||0));
+    if(maxW&&vp.width>maxW)vp=page.getViewport({scale:2*maxW/vp.width});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
     const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
     await page.render({canvasContext:ctx,viewport:vp}).promise;
     const mime=job.target==='jpg'?'image/jpeg':'image/png';
-    const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+    const blob=await new Promise(r=>c.toBlob(r,mime,Math.max(10,Math.min(100,Number(job.imgQuality)||92))/100));
     results.push({blob,name:`${baseOf(job.file.name)}-${i}.${job.target}`});
     job.progress=i/doc.numPages;render();
   }
@@ -3508,7 +3580,7 @@ render();
 <script src="assets/cloud-save.js"></script>
 <script src="assets/cloud-open.js?v=20261231c"></script>
 <script src="assets/url-open.js?v=20261231c"></script>
-<script src="assets/cp-ui.js?v=20261231g"></script>
+<script src="assets/cp-ui.js?v=20261231h"></script>
 <script src="assets/i18n.js"></script>
 </body>
 </html>

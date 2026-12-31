@@ -51,10 +51,12 @@ async function convertMedia(job){
   const loopN=[2,3].includes(Number(job.loopCount))?Number(job.loopCount):2;
   const args=job.target==='vloop'?['-stream_loop',String(loopN-1),'-i',inName]:isTrim?['-ss',String(job._trimStart),'-i',inName,'-t',String(trimDur)]:['-i',inName];
   const br=['128','192','320'].includes(String(job.bitrate))?String(job.bitrate):'192';
-  const crf=['18','28','35'].includes(String(job.crf))?String(job.crf):'28';
-  if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
+  const crf=['18','23','28','35'].includes(String(job.crf))?String(job.crf):(['v720','v1080','v480'].includes(job.target)?'28':'23');
+  const maxH=[480,720,1080].includes(Number(job.maxHeight))?Number(job.maxHeight):0;
+  const scaleVf=maxH?('scale=-2:min('+maxH+String.fromCharCode(92)+',ih),'):'';
+  if(job.target==='vtrim')args.push('-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
   if(job.target==='atrim')args.push('-vn','-b:a',br+'k');
-  if(job.target==='gif')args.push('-vf','fps=12,scale=640:-1:flags=lanczos');
+  if(job.target==='gif'){const gf=[8,12,15,24].includes(Number(job.advGifFps))?Number(job.advGifFps):12;const gw=[320,480,640,800].includes(Number(job.advGifWidth))?Number(job.advGifWidth):640;args.push('-vf','fps='+gf+',scale='+gw+':-1:flags=lanczos')}
   if(job.target==='mp3')args.push('-vn','-b:a',br+'k');
   if(job.target==='m4a')args.push('-vn','-c:a','aac','-b:a',br+'k');
   if(job.target==='wav')args.push('-vn');
@@ -63,13 +65,14 @@ async function convertMedia(job){
   if(job.target==='opus')args.push('-vn','-c:a','libopus','-b:a',br+'k');
   if(job.target==='aiff')args.push('-vn','-c:a','pcm_s16be');
   if(job.target==='wma')args.push('-vn','-c:a','wmav2','-b:a',br+'k');
-  if(job.target==='mp4'&&job.ext==='gif')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-an','-movflags','+faststart');
-  else if(job.target==='mp4')args.push('-c:v','libx264','-preset','fast','-crf','23','-c:a','aac');
-  if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
-  if(job.target==='webm')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus'); // VP9(libvpx-vp9)は単一スレッドwasmでクラッシュするためVP8を使う
+  if(job.target==='mp4'&&job.ext==='gif')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-an','-movflags','+faststart');
+  else if(job.target==='mp4')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
+  if(job.target==='mov')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac');
+  if(job.target==='vrotate'){const tr=job.direction==='ccw'?2:1;args.push('-map','0:v:0','-map','0:a?','-vf',`transpose=${tr},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart')}
+  if(job.target==='webm')args.push('-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libvpx','-deadline','realtime','-cpu-used','5','-b:v','1M','-c:a','libopus'); // VP9(libvpx-vp9)は単一スレッドwasmでクラッシュするためVP8を使う
   if(job.target==='volume')args.push('-vn','-af','volume=6dB','-b:a',br+'k');
   if(job.target==='speed')args.push('-vn','-af','atempo=1.5','-b:a',br+'k');
-  if(job.target==='mute')args.push('-an','-c:v','libx264','-preset','fast','-crf','23');
+  if(job.target==='mute')args.push('-an','-vf',scaleVf+'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf);
   if(['v720','v1080','v480'].includes(job.target)){const H={v720:720,v1080:1080,v480:480}[job.target];args.push('-vf',`scale=-2:min(${H}\\,ih)`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-b:a','128k','-movflags','+faststart')}
   if(job.target==='thumb')args.push('-vf','thumbnail','-frames:v','1');
   if(job.target==='normalize')args.push('-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar','44100','-b:a',br+'k');
@@ -82,14 +85,14 @@ async function convertMedia(job){
     const gw=[320,480,640].includes(Number(job.gifWidth))?Number(job.gifWidth):480;
     args.push('-vf',`fps=${fps},scale='min(${gw},iw)':-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse`,'-loop','0');}
   if(job.target==='vcrop'){const R={'1:1':[1,1],'9:16':[9,16],'16:9':[16,9]}[job.ratio]||[9,16];
-    args.push('-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');}
+    args.push('-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');}
   if(job.target==='pitch'){const f=[0.8,0.9,1.1,1.25].includes(Number(job.pitch))?Number(job.pitch):1.25;
     args.push('-vn','-af',`aresample=44100,asetrate=44100*${f},aresample=44100,atempo=${(1/f).toFixed(4)}`,'-b:a',br+'k');}
-  if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart')}
+  if(job.target==='vspeed'){const r=Number(job.rate)||1.5;args.push('-vf',`setpts=PTS/${r}`,'-af',`atempo=${r}`,'-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart')}
   if(job.target==='areverse')args.push('-vn','-af','areverse','-b:a',br+'k');
-  if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-c:a','aac','-movflags','+faststart');
+  if(job.target==='vloop')args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-c:a','aac','-movflags','+faststart');
   if(job.target==='voladj'){const v=Math.max(0,Math.min(400,Number(job.volPercent)||100));const f=(v/100).toFixed(3);
-    if(isVidIn)args.push('-map','0:v:0','-map','0:a','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf','23','-af','volume='+f,'-c:a','aac','-movflags','+faststart');
+    if(isVidIn)args.push('-map','0:v:0','-map','0:a','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-c:v','libx264','-preset','fast','-crf',crf,'-af','volume='+f,'-c:a','aac','-movflags','+faststart');
     else args.push('-vn','-af','volume='+f,'-b:a',br+'k');}
   if(job.target==='gifspeed'){const r=[0.5,1.5,2].includes(Number(job.rate))?Number(job.rate):1.5;
     args.push('-vf',`setpts=PTS/${r},fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse`,'-loop','0');}
@@ -129,6 +132,7 @@ async function convertMedia(job){
     fc+=fades.length?'[cat];[cat]'+fades.join(',')+'[out]':'[out]';
     args.push('-filter_complex',fc,'-map','[out]','-b:a',br+'k');
   }
+  if(job.stripMeta!==false)args.push('-map_metadata','-1');
   args.push(outName);
   let code;
   if(job.target==='thumb'){
@@ -140,16 +144,16 @@ async function convertMedia(job){
     code=await ff.exec(args);
     if(code!==0&&job.target==='vcrop'){
       const R={'1:1':[1,1],'9:16':[9,16],'16:9':[16,9]}[job.ratio]||[9,16];
-      code=await ff.exec(['-i',inName,'-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+      code=await ff.exec(['-i',inName,'-vf',`crop=w='trunc(min(iw\\,ih*${R[0]}/${R[1]})/2)*2':h='trunc(min(ih\\,iw*${R[1]}/${R[0]})/2)*2',format=yuv420p`,'-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
     if(code!==0&&job.target==='vspeed'){
       // 音声トラックがない動画は無音で再試行
       const r=Number(job.rate)||1.5;
-      code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+      code=await ff.exec(['-i',inName,'-vf',`setpts=PTS/${r}`,'-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
     if(code!==0&&job.target==='vloop'){
       // 音声トラックがない動画は無音で再試行
-      code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf','23','-movflags','+faststart',outName]);
+      code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
   }
   if(code!==0)throw new Error('変換に失敗しました');
@@ -616,7 +620,7 @@ async function convertImage(job){
     const pdf=new jsPDF({orientation:landscape?'landscape':'portrait',unit:'px',format:[bmp.width,bmp.height],hotfix:'px_scaling'});
     const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
     c.getContext('2d').drawImage(bmp,0,0);
-    pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,bmp.width,bmp.height);
+    pdf.addImage(c.toDataURL('image/jpeg',Math.max(10,Math.min(100,Number(job.imgQuality)||92))/100),'JPEG',0,0,bmp.width,bmp.height);
     return[{blob:pdf.output('blob'),name:baseOf(job.file.name)+'.pdf'}];
   }
   let w=bmp.width,h=bmp.height,sx=0,sy=0,sw=w,sh=h;
@@ -637,12 +641,14 @@ async function convertImage(job){
   if(job.target==='svgtopng'){const tw=Math.max(16,Math.min(8000,Math.round(Number(job.width)||1024)));h=Math.max(1,Math.round(h*tw/w));w=tw}
   if(job.target==='rotate'){const t=w;w=h;h=t}
   if(job.target==='upscale'){const f=[2,3].includes(Number(job.scale))?Number(job.scale):2;const nf=Math.max(1,Math.min(f,8000/Math.max(w,h)));w=Math.round(w*nf);h=Math.round(h*nf)}
+  const maxW=Math.max(0,Math.round(Number(job.maxWidth)||0));
+  if(maxW&&w>maxW&&!['ico','upscale','iresize','svgtopng'].includes(job.target)){h=Math.max(1,Math.round(h*maxW/w));w=maxW}
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const ctx=c.getContext('2d');
-  if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.format==='jpg')){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+  if(['jpg','bmp','noexif'].includes(job.target)||(job.target==='compress'&&job.compMode!=='lossless'&&job.compFormat!=='webp')||(job.target==='iresize'&&job.format==='jpg')){ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(job.bgColor||'')?job.bgColor:'#ffffff';ctx.fillRect(0,0,w,h)}
   if(job.target==='rotate'){
     // 右回り（時計回り）に90°回転
-    ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0);
+    ctx.translate(w,0);ctx.rotate(Math.PI/2);ctx.drawImage(bmp,0,0,h,w);
   }else if(job.target==='imground'){
     const rad=job.shape==='circle'?w/2:Math.min(w,h)*({small:0.06,medium:0.15,large:0.3}[job.radius]||0.15);
     ctx.beginPath();
@@ -757,7 +763,7 @@ async function convertImage(job){
   if(job.target==='bmp')return[{blob:cpEncodeBmpBlob(c),name:baseOf(job.file.name)+'.bmp'}];
   if(job.target==='gif')return[{blob:cpEncodeGifBlob(c),name:baseOf(job.file.name)+'.gif'}];
   const mime=job.target==='noexif'?(job.format==='png'?'image/png':'image/jpeg'):job.target==='iresize'?(job.format==='jpg'?'image/jpeg':'image/png'):{png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',ico:'image/png',resize:'image/png',mono:'image/png',rotate:'image/png',noexif:'image/jpeg',blur:'image/png',icrop:'image/png',imgtext:'image/png',imgfilter:'image/png',watermark:'image/png',svgtopng:'image/png',imground:'image/png',upscale:'image/png',mosaic:'image/png'}[job.target];
-  const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+  const blob=await new Promise(r=>c.toBlob(r,mime,Math.max(10,Math.min(100,Number(job.imgQuality)||92))/100));
   if(!blob)throw new Error('この形式への変換はブラウザが対応していません');
   const suffix=job.target==='iresize'?'_resized.'+(job.format==='jpg'?'jpg':'png'):{resize:'_resized.png',mono:'_mono.png',rotate:'_rotated.png',noexif:'_noexif.'+(job.format==='png'?'png':'jpg'),blur:'_blurred.png',icrop:'_cropped.png',imgtext:'_text.png',imgfilter:'_filtered.png',watermark:'_watermark.png',svgtopng:'.png',imground:'_rounded.png',upscale:'_upscale'+([2,3].includes(Number(job.scale))?Number(job.scale):2)+'x.png',mosaic:'_mosaic.png'}[job.target];
   return[{blob,name:suffix?baseOf(job.file.name)+suffix:baseOf(job.file.name)+'.'+job.target}];
@@ -769,12 +775,14 @@ async function convertPdf(job){
   const results=[];
   for(let i=1;i<=doc.numPages;i++){
     const page=await doc.getPage(i);
-    const vp=page.getViewport({scale:2});
+    let vp=page.getViewport({scale:2});
+    const maxW=Math.max(0,Math.round(Number(job.maxWidth)||0));
+    if(maxW&&vp.width>maxW)vp=page.getViewport({scale:2*maxW/vp.width});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
     const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
     await page.render({canvasContext:ctx,viewport:vp}).promise;
     const mime=job.target==='jpg'?'image/jpeg':'image/png';
-    const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+    const blob=await new Promise(r=>c.toBlob(r,mime,Math.max(10,Math.min(100,Number(job.imgQuality)||92))/100));
     results.push({blob,name:`${baseOf(job.file.name)}-${i}.${job.target}`});
     job.progress=i/doc.numPages;notifyProgress(job);
   }
@@ -2164,10 +2172,15 @@ function estimateOutputSizeSync(file,target,opts,meta){
   return size;
 }
 export async function convertFile(file,target,opts={}){
+  // 歯車（詳細設定）の保存値: 個別ページ用。明示optsが優先
+  try{const adv=JSON.parse(localStorage.getItem('cp-adv-settings')||'{}');
+    if(['jpg','png','webp','bmp','mp3','m4a','ogg','aac','opus','mp4','webm','mov','gif','mute'].includes(target)){
+      for(const k of ['imgQuality','maxWidth','bgColor','stripMeta','maxHeight','crf','bitrate','advGifFps','advGifWidth'])if(opts[k]===undefined&&adv[k]!==undefined)opts[k]=adv[k];
+    }}catch(e){}
   statusMsg=opts.onStatus||(()=>{});
   progressCb=opts.onProgress||(()=>{});
   const ext=extOf(file.name);
-  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos,metaTitle:opts.metaTitle,metaArtist:opts.metaArtist,metaComment:opts.metaComment,metaDesc:opts.metaDesc,metaClear:opts.metaClear,loopTimes:opts.loopTimes,oilMode:opts.oilMode,oilStrength:opts.oilStrength,glitchAmt:opts.glitchAmt,panSec:opts.panSec};
+  const job={file,ext,target,progress:0,start:opts.start,end:opts.end,pages:opts.pages,direction:opts.direction,width:opts.width,format:opts.format,rate:opts.rate,ratio:opts.ratio,ratioW:opts.ratioW,ratioH:opts.ratioH,interval:opts.interval,angle:opts.angle,zipName:opts.zipName,imageFile:opts.imageFile,compMode:opts.compMode,quality:opts.quality,compFormat:opts.compFormat,crf:opts.crf,bitrate:opts.bitrate,text:opts.text,textPos:opts.textPos,textColor:opts.textColor,textSize:opts.textSize,textStroke:opts.textStroke,filter:opts.filter,opacity:opts.opacity,gifFps:opts.gifFps,gifWidth:opts.gifWidth,fadeIn:opts.fadeIn,fadeOut:opts.fadeOut,pitch:opts.pitch,shape:opts.shape,radius:opts.radius,scale:opts.scale,loopCount:opts.loopCount,wmText:opts.wmText,wmOpacity:opts.wmOpacity,wmColor:opts.wmColor,mosaicMode:opts.mosaicMode,mosaicSize:opts.mosaicSize,splitSec:opts.splitSec,signImage:opts.signImage,signPos:opts.signPos,signSize:opts.signSize,bgMode:opts.bgMode,bgTolerance:opts.bgTolerance,bgSharp:opts.bgSharp,bgModel:opts.bgModel,faceMode:opts.faceMode,faceStrength:opts.faceStrength,faceBoxes:opts.faceBoxes,asrModel:opts.asrModel,asrLang:opts.asrLang,volPercent:opts.volPercent,borderMode:opts.borderMode,borderColor:opts.borderColor,borderWidth:opts.borderWidth,pageNumPos:opts.pageNumPos,pageNumStart:opts.pageNumStart,pageNumFormat:opts.pageNumFormat,adjBrightness:opts.adjBrightness,adjContrast:opts.adjContrast,adjSaturate:opts.adjSaturate,adjTemp:opts.adjTemp,splitCols:opts.splitCols,splitRows:opts.splitRows,collageCols:opts.collageCols,collageGap:opts.collageGap,collageBg:opts.collageBg,vigMode:opts.vigMode,vigStrength:opts.vigStrength,thumbText:opts.thumbText,thumbSize:opts.thumbSize,thumbBg:opts.thumbBg,thumbColor:opts.thumbColor,thumbFont:opts.thumbFont,thumbPos:opts.thumbPos,thumbDim:opts.thumbDim,silenceDb:opts.silenceDb,waveSize:opts.waveSize,waveColor:opts.waveColor,waveBg:opts.waveBg,subtitleFile:opts.subtitleFile,metaReadOnly:opts.metaReadOnly,metaTitle:opts.metaTitle,metaAuthor:opts.metaAuthor,metaSubject:opts.metaSubject,metaKeywords:opts.metaKeywords,sharpenAmt:opts.sharpenAmt,duoDark:opts.duoDark,duoLight:opts.duoLight,pixelDots:opts.pixelDots,asciiCols:opts.asciiCols,asciiInvert:opts.asciiInvert,eqPreset:opts.eqPreset,reverbPreset:opts.reverbPreset,bookletMode:opts.bookletMode,cropL:opts.cropL,cropR:opts.cropR,cropT:opts.cropT,cropB:opts.cropB,rotBg:opts.rotBg,flipDir:opts.flipDir,partX:opts.partX,partY:opts.partY,partR:opts.partR,gamma:opts.gamma,channelMode:opts.channelMode,blankMode:opts.blankMode,blankCount:opts.blankCount,blankPos:opts.blankPos,metaTitle:opts.metaTitle,metaArtist:opts.metaArtist,metaComment:opts.metaComment,metaDesc:opts.metaDesc,metaClear:opts.metaClear,loopTimes:opts.loopTimes,oilMode:opts.oilMode,oilStrength:opts.oilStrength,glitchAmt:opts.glitchAmt,panSec:opts.panSec,imgQuality:opts.imgQuality,maxWidth:opts.maxWidth,bgColor:opts.bgColor,stripMeta:opts.stripMeta,maxHeight:opts.maxHeight,advGifFps:opts.advGifFps,advGifWidth:opts.advGifWidth};
   mergeGroup=(opts.mergeFiles||[file]).map(f=>({file:f}));
   if(target==='bgremove')return convertBgRemove(job);
   if(target==='facemosaic')return convertFaceMosaic(job);

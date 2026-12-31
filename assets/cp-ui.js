@@ -451,7 +451,92 @@
   }
 
 
+  /* ===== 詳細設定（歯車）: 個別ページの「変換する」の横 =====
+     設定は localStorage 'cp-adv-settings' に保存し、engine.js の convertFile が読む */
+  function initAdvGear(){
+    var go=document.getElementById('go');
+    if(!go||document.querySelector('.cpGearBtn'))return;
+    var slug=(location.pathname.replace(/\/+$/,'').split('/').pop()||'');
+    var m=slug.match(/-to-(jpg|jpeg|png|webp|bmp|mp3|m4a|ogg|aac|opus|mp4|webm|mov|gif)$/);
+    if(!m)return;
+    var out=m[1]==='jpeg'?'jpg':m[1];
+    var kind=['jpg','png','webp','bmp'].includes(out)?'image'
+      :['mp3','m4a','ogg','aac','opus'].includes(out)?'audio'
+      :out==='gif'?'gif':'video';
+    var DEF={imgQuality:92,maxWidth:0,bgColor:'#ffffff',stripMeta:true,maxHeight:0,crf:23,bitrate:192,advGifFps:12,advGifWidth:640};
+    var adv={};try{adv=JSON.parse(localStorage.getItem('cp-adv-settings')||'{}')}catch(e){}
+    for(var k in DEF)if(adv[k]===undefined)adv[k]=DEF[k];
+    function save(){try{localStorage.setItem('cp-adv-settings',JSON.stringify(adv))}catch(e){}}
+    var st=document.createElement('style');
+    st.textContent='.cpGearBtn{display:inline-grid;place-items:center;width:42px;height:42px;vertical-align:middle;margin-left:8px;border:1.5px solid #bfdbfe;background:#f8fbff;border-radius:12px;cursor:pointer;color:var(--sub,#64748b);padding:0}'
+      +'.cpGearBtn svg{width:20px;height:20px;display:block}.cpGearBtn:hover{color:var(--blue,#2563eb);border-color:var(--blue,#2563eb)}'
+      +'.cpGearBtn[aria-expanded="true"]{color:#fff;background:var(--blue,#2563eb);border-color:var(--blue,#2563eb)}'
+      +'.cpAdvPanel{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#f8fbff;border:1.5px solid #bfdbfe;border-radius:12px;padding:11px 14px;margin-top:12px;text-align:left}'
+      +'.cpAdvPanel label{font-size:12.5px;font-weight:700;color:var(--sub,#64748b)}'
+      +'.cpAdvPanel select{padding:8px 10px;border:1.5px solid #bfdbfe;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit;background:#fff}'
+      +'.cpAdvPanel input[type=range]{width:120px}.cpAdvPanel input[type=color]{width:48px;height:36px;padding:2px;border:1.5px solid #bfdbfe;border-radius:10px;background:#fff}'
+      +'.cpAdvPanel .cpAdvNote{font-size:12px;color:var(--sub,#64748b)}'
+      +'.cpAdvPanel .cpAdvBtn{border:1.5px solid var(--blue,#2563eb);background:#fff;color:var(--blue,#2563eb);border-radius:10px;padding:8px 13px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}'
+      +'html[data-theme="dark"] .cpGearBtn,html[data-theme="dark"] .cpAdvPanel,html[data-theme="dark"] .cpAdvPanel select{background:#1e293b}';
+    document.head.appendChild(st);
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='cpGearBtn';btn.title='詳細設定（品質・サイズなど）';
+    btn.setAttribute('aria-label','詳細設定');btn.setAttribute('aria-expanded','false');
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+    go.parentNode.insertBefore(btn,go.nextSibling);
+    var panel=document.createElement('div');
+    panel.className='cpAdvPanel';panel.setAttribute('role','group');panel.setAttribute('aria-label','詳細設定');
+    panel.style.display='none';
+    function sel(field,opts){
+      return '<select data-cpadv="'+field+'">'+opts.map(function(o){
+        return '<option value="'+o[0]+'"'+(String(adv[field])===String(o[0])?' selected':'')+'>'+o[1]+'</option>';
+      }).join('')+'</select>';
+    }
+    function build(){
+      var h='';
+      if(kind==='image'){
+        h+='<label>品質</label><input type="range" min="10" max="100" step="1" value="'+adv.imgQuality+'" data-cpadv="imgQuality" aria-label="品質"><span data-cpadvval>'+adv.imgQuality+'</span>';
+        h+='<label>サイズ変更（最大幅）</label>'+sel('maxWidth',[[0,'元のサイズ'],[1920,'1920px'],[1280,'1280px'],[800,'800px'],[480,'480px']]);
+        h+='<label>背景色（透過部分）</label><input type="color" value="'+adv.bgColor+'" data-cpadv="bgColor" aria-label="背景色">';
+        h+='<span class="cpAdvNote">メタデータ（EXIF・位置情報）は再変換で自動削除されます</span>';
+      }else if(kind==='video'){
+        h+='<label>画質</label>'+sel('crf',[[18,'高画質'],[23,'標準'],[28,'軽量'],[35,'最軽量']]);
+        h+='<label>サイズ変更（最大の高さ）</label>'+sel('maxHeight',[[0,'元のサイズ'],[1080,'1080p'],[720,'720p'],[480,'480p']]);
+        h+='<label>メタデータ削除</label><input type="checkbox" data-cpadv="stripMeta"'+(adv.stripMeta?' checked':'')+' aria-label="メタデータ削除">';
+      }else if(kind==='audio'){
+        if(!document.getElementById('bitrate'))h+='<label>ビットレート</label>'+sel('bitrate',[[128,'128kbps（軽量）'],[192,'192kbps（標準）'],[320,'320kbps（高音質）']]);
+        h+='<label>メタデータ削除</label><input type="checkbox" data-cpadv="stripMeta"'+(adv.stripMeta?' checked':'')+' aria-label="メタデータ削除">';
+      }else{
+        h+='<label>fps</label>'+sel('advGifFps',[[8,'8fps'],[12,'12fps'],[15,'15fps'],[24,'24fps']]);
+        h+='<label>幅</label>'+sel('advGifWidth',[[320,'320px'],[480,'480px'],[640,'640px'],[800,'800px']]);
+        h+='<label>メタデータ削除</label><input type="checkbox" data-cpadv="stripMeta"'+(adv.stripMeta?' checked':'')+' aria-label="メタデータ削除">';
+      }
+      h+='<button type="button" class="cpAdvBtn" data-cpadvreset>設定をリセット</button>';
+      panel.innerHTML=h;
+      panel.querySelectorAll('[data-cpadv]').forEach(function(inp){
+        var field=inp.getAttribute('data-cpadv');
+        var apply=function(){
+          adv[field]=inp.type==='checkbox'?inp.checked:(inp.type==='color'?inp.value:(parseInt(inp.value,10)||0));
+          if(field==='imgQuality'){var v=panel.querySelector('[data-cpadvval]');if(v)v.textContent=inp.value;}
+          save();
+        };
+        inp.addEventListener('input',apply);inp.addEventListener('change',apply);
+      });
+      var rb=panel.querySelector('[data-cpadvreset]');
+      if(rb)rb.onclick=function(){for(var k in DEF)adv[k]=DEF[k];save();build();};
+    }
+    build();
+    var ctl=go.closest('.ctl')||go.parentNode;
+    ctl.parentNode.insertBefore(panel,ctl.nextSibling);
+    btn.onclick=function(){
+      var open=panel.style.display==='none';
+      panel.style.display=open?'flex':'none';
+      btn.setAttribute('aria-expanded',open?'true':'false');
+    };
+  }
+
   function init(){
+    initAdvGear();
     initDlIconSwap();
     initDlEach();
     loadServerSave();
