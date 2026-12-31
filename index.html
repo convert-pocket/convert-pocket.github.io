@@ -53,6 +53,13 @@ header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:bl
 .trust svg{width:15px;height:15px;color:var(--ok)}
 .wrap{max-width:1100px;margin:auto;padding:0 20px}
 .drop{margin:-6px auto 0;background:linear-gradient(180deg,var(--card),#f8fbff);border:2.5px dashed #93c5fd;border-radius:28px;padding:64px 28px 40px;text-align:center;transition:.15s;cursor:pointer;box-shadow:0 18px 45px rgba(37,99,235,.08)}
+.cpPickRow{display:flex;justify-content:center;align-items:stretch;margin-top:18px}
+.drop .cpPickRow .btn{margin-top:0}
+.drop .cpPickRow #cpPickFile{border-radius:12px 0 0 12px}
+.drop .cpPickRow #cpMoreToggle{padding:13px 14px;border-radius:0 12px 12px 0;border-left:1px solid rgba(255,255,255,.4)}
+#cpMoreToggle svg{transition:transform .15s}
+#cpMoreToggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+#cpMoreSources[hidden]{display:none}
 .cpSources{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
 .cpSources .btn{margin-top:0;padding:11px 18px;font-size:14.5px;border-radius:999px}
 .drop .cpSources .btn svg,.drop .cpUrlRow .btn svg{width:18px;height:18px;color:var(--blue);flex:none}
@@ -342,7 +349,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.qu
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
     <h2 id="dropTitle">ファイルをここにドロップ</h2>
     <p>画像 / 音声 / 動画 / PDF / ZIP に対応。複数ファイルもまとめてOK</p>
-    <button class="btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>ファイルを選択</button>
+    <div class="cpPickRow">
+      <button class="btn" type="button" id="cpPickFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>ファイルを選択</button><button class="btn" type="button" id="cpMoreToggle" aria-expanded="false" aria-controls="cpMoreSources" aria-label="その他の追加方法（Drive・Dropbox・URL）を表示" title="Drive・Dropbox・URLから追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div id="cpMoreSources" hidden></div>
     <input type="file" id="fileInput" multiple hidden>
   </div>
   <p class="sizeGuide">ファイルサイズの目安: 画像 50MB / 音声 200MB / 動画 500MB / PDF 100MB まで（制限ではなく目安です。大きいほど端末のメモリを使い、処理に時間がかかります）</p>
@@ -1188,6 +1198,8 @@ function setupMore(gridSel,btnSel,initial){
 let jobs=[],seq=0;
 const drop=$('#drop'),input=$('#fileInput');
 drop.onclick=e=>{if(!e.target.closest('button,input,a,.cpSources,.cpUrlRow'))input.click()};
+$('#cpPickFile').onclick=()=>input.click();
+$('#cpMoreToggle').onclick=()=>{const p=$('#cpMoreSources'),t=$('#cpMoreToggle'),open=p.hidden;p.hidden=!open;t.setAttribute('aria-expanded',String(open));t.setAttribute('aria-label',open?'その他の追加方法（Drive・Dropbox・URL）を隠す':'その他の追加方法（Drive・Dropbox・URL）を表示')};
 input.onchange=()=>{addFiles([...input.files]);input.value=''};
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));

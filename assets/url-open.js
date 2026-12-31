@@ -205,15 +205,16 @@
     note.setAttribute('role', 'status');
     note.style.cssText = 'display:none;max-width:720px;margin:10px auto 0;text-align:center;' +
       'color:var(--sub,#5b6b82);font-size:13px;line-height:1.7';
+    var panel = document.getElementById('cpMoreSources') || drop;
     var sources = document.getElementById('cpCloudOpen');
-    if (!sources) { sources = document.createElement('div'); sources.id = 'cpCloudOpen'; sources.className = 'cpSources'; drop.appendChild(sources); }
+    if (!sources) { sources = document.createElement('div'); sources.id = 'cpCloudOpen'; sources.className = 'cpSources'; panel.appendChild(sources); }
     var urlBtn = document.createElement('button');
     urlBtn.type = 'button'; urlBtn.className = 'btn ghost'; urlBtn.id = 'cpOpenUrl';
     urlBtn.innerHTML = svgLink() + 'URLから';
     urlBtn.onclick = function () { input.focus(); input.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     sources.appendChild(urlBtn);
-    drop.appendChild(row);
-    drop.appendChild(note);
+    panel.appendChild(row);
+    panel.appendChild(note);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
