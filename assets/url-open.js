@@ -205,7 +205,8 @@
     note.setAttribute('role', 'status');
     note.style.cssText = 'display:none;max-width:720px;margin:10px auto 0;text-align:center;' +
       'color:var(--sub,#5b6b82);font-size:13px;line-height:1.7';
-    var panel = document.getElementById('cpMoreSources') || drop;
+    var panel = document.getElementById('cpMoreSources');
+    if (!panel) { panel = document.createElement('div'); panel.id = 'cpMoreSources'; panel.hidden = true; panel.style.display = 'none'; drop.appendChild(panel); }
     var sources = document.getElementById('cpCloudOpen');
     if (!sources) { sources = document.createElement('div'); sources.id = 'cpCloudOpen'; sources.className = 'cpSources'; panel.appendChild(sources); }
     var urlBtn = document.createElement('button');

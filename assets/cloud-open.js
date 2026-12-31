@@ -190,7 +190,9 @@
       b2.onclick = openDropboxChooser;
       row.appendChild(b2);
     }
-    (document.getElementById('cpMoreSources') || drop).appendChild(row);
+    var panel=document.getElementById('cpMoreSources');
+    if(!panel){panel=document.createElement('div');panel.id='cpMoreSources';panel.hidden=true;panel.style.display='none';drop.appendChild(panel);}
+    panel.appendChild(row);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
