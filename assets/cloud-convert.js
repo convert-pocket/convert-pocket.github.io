@@ -320,6 +320,13 @@
   // 先頭の箱(box)をたどって、映像データ(mdat)より前に moov があるか調べる。
   function needsTempFile(j) {
     if (j.target === 'ico' || j.target === 'svg') return Promise.resolve(true);
+    // 大きいファイルは「送りながら受け取る」ストリーム方式だと回線や
+    // 中継の相性で途中で止まることがあるため、一時ファイル方式
+    // （アップロード→変換→ダウンロードの順番方式）にする。
+    // 巨大ファイル（256MB超）は一時ファイルの容量都合でストリームのまま。
+    var sendSize = (j._sendFile || j.file).size;
+    if (sendSize >= 16 * 1024 * 1024 && sendSize <= 256 * 1024 * 1024)
+      return Promise.resolve(true);
     if (['mp4', 'mov', 'm4v', 'm4a', '3gp'].indexOf(j.ext) < 0 || j.file.size < 4 * 1024 * 1024)
       return Promise.resolve(false);
     var offset = 0, hops = 0;
@@ -506,7 +513,7 @@
     });
   }
   // ストリーム方式: 保存せず、送りながら変換してそのまま受け取る
-  function convertJobStream(j) {
+  function convertJobStream(j, noFallback) {
     return new Promise(function (resolve) {
       j.mode = 'stream';
       j.status = 'working'; j.error = ''; j.result = null;
@@ -514,10 +521,25 @@
       render();
       if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud-stream->' + j.target });
       var xhr = new XMLHttpRequest();
+      // 進捗（送信・受信）が45秒止まったら、止まったままにせず
+      // 一時ファイル方式へ切り替えてやり直す
+      var lastMove = Date.now(), settled = false;
+      var watchdog = setInterval(function () {
+        if (settled) { clearInterval(watchdog); return; }
+        if (Date.now() - lastMove > 45000) {
+          clearInterval(watchdog);
+          settled = true;
+          try { xhr.abort(); } catch (e) {}
+          if (!noFallback) { j.stage = '止まったため方式を変えてやり直します…'; render(); convertJobTemp(j, true).then(resolve); }
+          else { j.status = 'error'; j.error = '変換が途中で止まりました。もう一度お試しください'; render(); resolve(); }
+        }
+      }, 5000);
+      function settle() { settled = true; clearInterval(watchdog); }
       xhr.open('POST', API + '/stream?' + jobParams(j));
       xhr.setRequestHeader('X-Filename', encodeURIComponent((j._sendFile || j.file).name));
       xhr.responseType = 'blob';
       xhr.upload.onprogress = function (e) {
+        lastMove = Date.now();
         if (e.lengthComputable) {
           j.pct.up = Math.round(e.loaded / e.total * 100);
           j.pct.conv = j.pct.up;
@@ -525,16 +547,23 @@
         }
       };
       xhr.onprogress = function (e) {
+        lastMove = Date.now();
         // 受信総量は変換が終わるまで分からないため、元ファイル比の目安で表示
         j.pct.dl = Math.min(99, Math.round(e.loaded / Math.max(1, j.file.size) * 100));
         j.stage = '変換しながら受信中… ' + fmtSize(e.loaded);
         renderProgress(j);
       };
       xhr.onerror = function () {
+        if (settled) return;
+        settle();
+        // 途中で切れたら一時ファイル方式で一度だけやり直す
+        if (!noFallback) { j.stage = '切断されたため方式を変えてやり直します…'; render(); convertJobTemp(j, true).then(resolve); return; }
         j.status = 'error'; j.error = 'サーバーに接続できませんでした。時間をおいてお試しください';
         render(); resolve();
       };
       xhr.onload = function () {
+        if (settled) return;
+        settle();
         if (xhr.status === 200) {
           j.result = xhr.response;
           j.pct = { up: 100, conv: 100, dl: 100 };
@@ -606,7 +635,8 @@
       xhr.send(j._sendFile || j.file);
     });
   }
-  function poll(id, j, resolve) {
+  function poll(id, j, resolve, state) {
+    state = state || { fails: 0, lastPct: -1, lastMove: Date.now() };
     fetch(API + '/jobs/' + encodeURIComponent(id))
       .then(function (r) { return r.json(); })
       .then(function (r) {
@@ -618,12 +648,27 @@
           j.pct.conv = 100; j.stage = 'ダウンロード中…'; render();
           downloadResult(id, j, resolve); return;
         }
+        state.fails = 0;
         j.pct.conv = Math.max(j.pct.conv, r.percent || 0);
+        if (j.pct.conv !== state.lastPct || r.state === 'queued') {
+          state.lastPct = j.pct.conv; state.lastMove = Date.now();
+        } else if (Date.now() - state.lastMove > 180000) {
+          j.status = 'error';
+          j.error = '変換が途中で止まりました。もう一度お試しください';
+          render(); resolve(); return;
+        }
         j.stage = r.state === 'queued' ? '変換待ち（順番待ち）…' : '変換中…';
         renderProgress(j);
-        setTimeout(function () { poll(id, j, resolve); }, 600);
+        setTimeout(function () { poll(id, j, resolve, state); }, 600);
       })
-      .catch(function () { setTimeout(function () { poll(id, j, resolve); }, 1500); });
+      .catch(function () {
+        if (++state.fails > 20) {
+          j.status = 'error';
+          j.error = 'サーバーに接続できませんでした。時間をおいてお試しください';
+          render(); resolve(); return;
+        }
+        setTimeout(function () { poll(id, j, resolve, state); }, 1500);
+      });
   }
   function downloadResult(id, j, resolve) {
     var xhr = new XMLHttpRequest();

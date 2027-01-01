@@ -1,9 +1,10 @@
 /* 変換ポケット service worker（PWA）
    - 静的アセット（同一オリジンのJS/CSS/画像/manifest）は stale-while-revalidate
    - ページ遷移は network-first（更新をすぐ反映し、オフライン時はキャッシュのトップを表示）
-   - CDN（ffmpeg.wasm等）のクロスオリジン取得はキャッシュしない
-     そのためオフラインで使えるのはページ表示と、エンジン不要の軽い処理が中心 */
-const CACHE='cp-cache-v55';
+   - CDNの変換エンジン（ffmpeg.wasm等）は初回だけ取得してキャッシュし、
+     以降はキャッシュから読み込む（オフラインでも変換できる） */
+const CACHE='cp-cache-v56';
+const ENGINE_CACHE='cp-engine-v1'; // エンジン（CDN）専用。初回だけ取得し以降キャッシュ。バージョン更新でも消さない
 const PRECACHE=[
   './',
   './index.html',
@@ -15,7 +16,7 @@ const PRECACHE=[
   './favicon-192.png?v=3',
   './assets/cp-ui.js?v=20261231p',
   './assets/target-picker.js?v=20261231b',
-  './assets/cloud-convert.js?v=20261231h',
+  './assets/cloud-convert.js?v=20270101a',
   './assets/svg-trace.js?v=20261231a',
   './cloud/',
   './profile/',
@@ -43,7 +44,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+      .then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!==ENGINE_CACHE).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
   );
 });
@@ -52,7 +53,24 @@ self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
-  if(url.origin!==self.location.origin)return; // CDN等は素通し
+  if(url.origin!==self.location.origin){
+    // 変換エンジン（ffmpeg.wasm等のCDNライブラリ・モデル）は初回だけ
+    // ネットワークから読み込み、以降はキャッシュから返す（URLは
+    // バージョン固定）。それ以外のクロスオリジンは素通し。
+    if(url.hostname==='cdn.jsdelivr.net'||url.hostname==='storage.googleapis.com'){
+      event.respondWith(
+        caches.open(ENGINE_CACHE).then(cache=>
+          cache.match(req).then(hit=>hit||fetch(req).then(res=>{
+            if(res&&(res.ok||res.type==='opaque')){
+              cache.put(req,res.clone()).catch(()=>{});
+            }
+            return res;
+          }))
+        )
+      );
+    }
+    return;
+  }
 
   if(req.mode==='navigate'){
     event.respondWith(
