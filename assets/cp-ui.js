@@ -677,13 +677,13 @@
     else{var bar=document.querySelector('.nav');if(bar)bar.appendChild(a);}
   }
 
-  /* ===== フッター「サーバーの状態」リンク（全ページ共通） ===== */
+  /* ===== フッター「サーバーの状態」リンク（全ページ共通・UptimeRobot公開ステータス） ===== */
   function initStatusLink(){
     var footer=document.querySelector('footer');if(!footer)return;
-    if(footer.querySelector('a[href^="https://convert-pocket.nth.tw"]'))return;
+    if(footer.querySelector('a[href^="https://stats.uptimerobot.com/"]'))return;
     var a=document.createElement('a');
     a.className='cpStatusLink';
-    a.href='https://convert-pocket.nth.tw/';
+    a.href='https://stats.uptimerobot.com/kKnigHS8A6';
     a.target='_blank';a.rel='noopener';
     a.innerHTML='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#22c55e"/></svg>サーバーの状態';
     var bottom=footer.querySelector('.footBottom');
