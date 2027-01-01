@@ -10,8 +10,8 @@
   var AUD_FMT = 'mp3 wav ogg m4a flac aac opus aiff aif wma'.split(' ');
   var VID_FMT = 'mp4 webm mov mkv avi'.split(' ');
   var DOC_FMT = 'txt html csv json xlsx ttf woff woff2'.split(' ');
-  var IMAGE = 'bgremove compress resize iresize icrop mono rotate noexif blur imgtext imgfilter watermark imground upscale mosaic facemosaic border imgadjust imgsplit collage vignette thumbnail sharpen duotone pixel ascii rotfree flip partcolor tone oil glitch imggif svgtopng gifcompress gifspeed'.split(' ');
-  var AV = 'denoise volume voladj speed mute v720 thumb vtrim atrim vrotate vspeed vcrop vloop normalize fade pitch areverse vreverse boomerang videofade gifhq silence waveform audioeq reverb speedpitch channel audio8d amerge asplit'.split(' ');
+  var IMAGE = 'bgremove compress imgcompress resize iresize icrop mono rotate noexif blur imgtext imgfilter watermark imground upscale mosaic facemosaic border imgadjust imgsplit collage vignette thumbnail sharpen duotone pixel ascii rotfree flip partcolor tone oil glitch imggif svgtopng gifcompress gifspeed'.split(' ');
+  var AV = 'denoise volume voladj speed aspeed acompress vcompress mute v720 thumb vtrim atrim vrotate vspeed vcrop vloop normalize fade pitch areverse vreverse boomerang videofade gifhq silence waveform spectrogram audioeq reverb speedpitch channel audio8d amerge asplit'.split(' ');
   var PDF = 'merge pdfpages pdfcompress pdfrotate pdftext pdfwm pdfpagenum pdfsplit pdfmeta pdfbooklet pdfcrop pdfimages pdfblank pdfredact'.split(' ');
   var CATS = [
     ['all', 'すべて'],

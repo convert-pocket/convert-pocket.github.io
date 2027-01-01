@@ -193,7 +193,7 @@ async function convertMedia(job){
       code=await ff.exec(['-stream_loop',String(loopN-1),'-i',inName,'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-an','-c:v','libx264','-preset','fast','-crf',crf,'-movflags','+faststart',outName]);
     }
   }
-  if(code!==0)throw new Error('変換に失敗しました');
+  if(code!==0)throw new Error('処理に失敗しました');
   const data=await ff.readFile(outName);
   await ff.deleteFile(inName);await ff.deleteFile(outName);
   const mime={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',gif:'image/gif',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',png:'image/png',aac:'audio/aac',opus:'audio/opus',aiff:'audio/aiff',wma:'audio/x-ms-wma'}[outExt];
@@ -1422,7 +1422,7 @@ async function convertImgAdjust(job){
     ctx.putImageData(img,0,0);
   }
   const blob=await cpCanvasBlob(c,'image/png');
-  if(!blob)throw new Error('変換に失敗しました');
+  if(!blob)throw new Error('処理に失敗しました');
   return[{blob,name:baseOf(job.file.name)+'_adjusted.png'}];
 }
 
@@ -1543,7 +1543,7 @@ async function cpFfmpegSimple(job,args,outName,mime,outFileName,extraFiles){
   const written=[inName];
   if(extraFiles)for(const ef of extraFiles){await ff.writeFile(ef.name,ef.data);written.push(ef.name)}
   const code=await ff.exec(args(inName,outName));
-  if(code!==0){for(const f of written)try{await ff.deleteFile(f)}catch(e){}throw new Error('変換に失敗しました。形式や設定を確認してください')}
+  if(code!==0){for(const f of written)try{await ff.deleteFile(f)}catch(e){}throw new Error('処理に失敗しました。形式や設定を確認してください')}
   const data=await ff.readFile(outName);
   for(const f of[...written,outName])try{await ff.deleteFile(f)}catch(e){}
   return[{blob:new Blob([data.buffer],{type:mime}),name:outFileName}];

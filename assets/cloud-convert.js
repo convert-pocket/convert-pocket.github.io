@@ -1,5 +1,5 @@
 /* クラウド変換 (/cloud/): 通常変換（トップ）と同じUI・機能で、
-   変換だけ NothingHost 上のサーバーで行う。
+   変換・圧縮・加工を NothingHost 上のサーバーで行う。
    基本はストリーム方式: サーバーに保存せず、送りながら変換してそのまま受け取る。
    流しながら変換できない形式（MP4/MOVで目次が末尾にあるもの、ICO出力など）だけ
    一時ファイル方式に自動で切り替え、変換・ダウンロード後にすぐ削除する。
@@ -20,6 +20,48 @@
   var AUD_OUT = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'aiff', 'wma'];
   var VID_OUT = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif', 'mp3', 'wav', 'm4a'];
   var POPULAR = ['mp3', 'jpg', 'png', 'mp4', 'webp', 'gif'];
+  // 圧縮・加工: target に加工キーを持ち、サーバーへ to=出力形式&op=加工キー を送る。
+  // to:'same' は入力と同形式 (jpg/png/webp、それ以外は jpg)。
+  var OPS = {
+    vcompress:   { label: '動画圧縮（MP4・720p）', to: 'mp4', kind: 'video', preset: { crf: 28, maxHeight: 720 } },
+    mute:        { label: '音声を消す（MP4）', to: 'mp4', kind: 'video' },
+    vrotate:     { label: '動画を90°回転（MP4）', to: 'mp4', kind: 'video' },
+    vspeed:      { label: '動画速度1.5倍（MP4）', to: 'mp4', kind: 'video' },
+    vreverse:    { label: '動画逆再生（MP4）', to: 'mp4', kind: 'video' },
+    thumb:       { label: 'サムネイル抽出（PNG）', to: 'png', kind: 'thumb' },
+    gifcompress: { label: 'GIF圧縮（GIF）', to: 'gif', kind: 'gif', preset: { advGifFps: 10, advGifWidth: 480 } },
+    acompress:   { label: '音声圧縮（MP3）', to: 'mp3', kind: 'audio', preset: { bitrate: 128 } },
+    normalize:   { label: '音量正規化（MP3）', to: 'mp3', kind: 'audio' },
+    volume:      { label: '音量アップ（MP3）', to: 'mp3', kind: 'audio' },
+    aspeed:      { label: '速度1.5倍（MP3）', to: 'mp3', kind: 'audio' },
+    areverse:    { label: '逆再生（MP3）', to: 'mp3', kind: 'audio' },
+    waveform:    { label: '波形画像（PNG）', to: 'png', kind: null },
+    spectrogram: { label: 'スペクトログラム（PNG）', to: 'png', kind: null },
+    imgcompress: { label: '画像圧縮', to: 'same', kind: 'image', preset: { imgQuality: 80 } },
+    mono:        { label: 'モノクロ（PNG）', to: 'png', kind: 'image' },
+    blur:        { label: 'ぼかし（PNG）', to: 'png', kind: 'image' },
+    rotate:      { label: '右90°回転（PNG）', to: 'png', kind: 'image' },
+    flip:        { label: '反転（PNG）', to: 'png', kind: 'image' },
+    sharpen:     { label: 'シャープ（PNG）', to: 'png', kind: 'image' },
+    noexif:      { label: 'EXIF削除', to: 'same', kind: 'image' }
+  };
+  var TEMP_ONLY_OPS = ['vreverse', 'areverse', 'waveform', 'spectrogram'];
+  function sameExt(j) {
+    if (j.ext === 'jpg' || j.ext === 'jpeg') return 'jpg';
+    if (j.ext === 'png' || j.ext === 'webp') return j.ext;
+    return 'jpg';
+  }
+  function outExt(j) {
+    var op = OPS[j.target];
+    if (!op) return j.target;
+    return op.to === 'same' ? sameExt(j) : op.to;
+  }
+  function opLabel(j, t) {
+    var op = OPS[t];
+    if (!op) return null;
+    if (op.to === 'same') return op.label + '（' + sameExt(j).toUpperCase() + '）';
+    return op.label;
+  }
   var CAT_STYLE = {
     image: { label: '画像', c: '#7c3aed', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>' },
     audio: { label: '音声', c: '#db2777', icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
@@ -54,9 +96,14 @@
     return 'other';
   }
   function targetsFor(j) {
-    if (j.cat === 'image') return IMG_OUT.filter(function (t) { return t !== j.ext && !(j.ext === 'jpeg' && t === 'jpg'); });
-    if (j.cat === 'audio') return AUD_OUT.filter(function (t) { return t !== j.ext; });
-    if (j.cat === 'video') return VID_OUT.slice();
+    if (j.cat === 'image') return IMG_OUT.filter(function (t) { return t !== j.ext && !(j.ext === 'jpeg' && t === 'jpg'); })
+      .concat(j.ext === 'gif' ? ['gifcompress'] : [],
+        ['imgcompress', 'mono', 'blur', 'rotate', 'flip', 'sharpen', 'noexif']);
+    if (j.cat === 'audio') return AUD_OUT.filter(function (t) { return t !== j.ext; })
+      .concat(['acompress', 'normalize', 'volume', 'aspeed', 'areverse', 'waveform', 'spectrogram']);
+    if (j.cat === 'video') return VID_OUT.slice()
+      .concat(['vcompress', 'mute', 'vrotate', 'vspeed', 'vreverse', 'thumb', 'gifcompress',
+        'acompress', 'normalize', 'volume', 'aspeed', 'areverse', 'waveform', 'spectrogram']);
     return [];
   }
   function defaultTarget(j) {
@@ -66,6 +113,7 @@
     return '';
   }
   function advKind(j) {
+    if (OPS[j.target]) return OPS[j.target].kind;
     if (AUD_OUT.indexOf(j.target) >= 0) return 'audio';
     if (j.target === 'gif') return 'gif';
     if (['mp4', 'webm', 'mov', 'mkv', 'avi'].indexOf(j.target) >= 0) return 'video';
@@ -93,8 +141,10 @@
     } else if (kind === 'audio') {
       h += '<label>ビットレート</label>' + sel('bitrate', [[128, '128kbps（軽量）'], [192, '192kbps（標準）'], [320, '320kbps（高音質）']]);
       h += '<label>メタデータ削除</label><input type="checkbox" data-adv="' + j.id + ':stripMeta"' + (j.stripMeta ? ' checked' : '') + ' aria-label="メタデータ削除">';
+    } else if (kind === 'thumb') {
+      h += '<label>サイズ変更（最大幅）</label>' + sel('maxWidth', [[0, '元のサイズ'], [1920, '1920px'], [1280, '1280px'], [800, '800px'], [480, '480px']]);
     } else if (kind === 'gif') {
-      h += '<label>fps</label>' + sel('advGifFps', [[8, '8fps'], [12, '12fps'], [15, '15fps'], [24, '24fps']]);
+      h += '<label>fps</label>' + sel('advGifFps', [[8, '8fps'], [10, '10fps'], [12, '12fps'], [15, '15fps'], [24, '24fps']]);
       h += '<label>幅</label>' + sel('advGifWidth', [[320, '320px'], [480, '480px'], [640, '640px'], [800, '800px']]);
       h += '<label>メタデータ削除</label><input type="checkbox" data-adv="' + j.id + ':stripMeta"' + (j.stripMeta ? ' checked' : '') + ' aria-label="メタデータ削除">';
     }
@@ -107,7 +157,7 @@
     var serial = $('#nameSerial') && $('#nameSerial').checked;
     var stem = j.file.name.replace(/\.[^.]*$/, '') || 'converted';
     var idx = jobs.filter(function (x) { return x.result; }).indexOf(j);
-    return stem + suffix + (serial && idx >= 0 ? '_' + (idx + 1) : '') + '.' + j.target;
+    return stem + suffix + (serial && idx >= 0 ? '_' + (idx + 1) : '') + '.' + outExt(j);
   }
   function overallPct(j) {
     if (j.mode === 'local') {
@@ -131,7 +181,7 @@
     }, 0) / jobs.length) : 0;
     $('#jobsSummary').innerHTML = jobs.length + '件中 <span class="doneN">' + done + '件完了</span>' +
       (working || (done && done < jobs.length) ? ' ・ 全体 ' + allPct + '%' : '');
-    $('#convertAll').querySelector('span').textContent = jobs.length > 1 ? 'すべて変換（' + jobs.length + '件）' : 'すべて変換';
+    $('#convertAll').querySelector('span').textContent = jobs.length > 1 ? 'すべて処理（' + jobs.length + '件）' : 'すべて処理';
     $('#convertAll').disabled = converting || !jobs.some(function (j) { return j.status !== 'done' && j.cat !== 'other'; });
     $('#zipAll').disabled = !done;
     $('#jobList').innerHTML = jobs.map(function (j) {
@@ -140,17 +190,21 @@
       var pop = allT.filter(function (t) { return POPULAR.indexOf(t) >= 0; })
         .sort(function (a, b) { return POPULAR.indexOf(a) - POPULAR.indexOf(b); });
       var rest = allT.filter(function (t) { return POPULAR.indexOf(t) < 0; });
-      function opt(t) { return '<option value="' + t + '"' + (t === j.target ? ' selected' : '') + '>→ ' + (t === 'svg' ? 'SVG（ベクター化）' : t.toUpperCase()) + '</option>'; }
+      function opt(t) {
+        var lbl = opLabel(j, t);
+        return '<option value="' + t + '"' + (t === j.target ? ' selected' : '') + '>' +
+          (lbl || ('→ ' + (t === 'svg' ? 'SVG（ベクター化）' : t.toUpperCase()))) + '</option>';
+      }
       var opts = (pop.length ? '<optgroup label="よく使う変換先">' + pop.map(opt).join('') + '</optgroup>' : '') +
                  (rest.length ? '<optgroup label="その他">' + rest.map(opt).join('') + '</optgroup>' : '');
-      var statusText = { ready: '待機中', working: j.stage || '変換中…', done: '完了', error: 'エラー' }[j.status];
+      var statusText = { ready: '待機中', working: j.stage || '処理中…', done: '完了', error: 'エラー' }[j.status];
       var dl = j.status === 'done' && j.result
         ? '<button class="btn" style="padding:9px 18px;font-size:14px" data-dl="' + j.id + ':0">' + DL_SVG + 'ダウンロード</button>' : '';
       var stepLabels = j.mode === 'stream'
-        ? [['送信', 'up'], ['変換（送信と同時）', 'conv'], ['受信', 'dl']]
+        ? [['送信', 'up'], ['処理（送信と同時）', 'conv'], ['受信', 'dl']]
         : j.mode === 'local'
           ? [['読み込み', 'up'], ['ベクター化（トレース）', 'conv'], ['完了', 'dl']]
-          : [['アップロード', 'up'], ['変換', 'conv'], ['ダウンロード', 'dl']];
+          : [['アップロード', 'up'], ['処理', 'conv'], ['ダウンロード', 'dl']];
       var steps = j.status === 'working' || (j.status === 'done' && j.pct.dl)
         ? '<div class="ccSteps">' +
           stepLabels.map(function (s) {
@@ -167,8 +221,8 @@
           '<div class="bar ccMainBar" style="display:' + (j.status === 'working' ? 'block' : 'none') + '"><i style="width:' + overallPct(j) + '%"></i></div></div>' +
         (j.cat === 'other'
           ? '<div class="sub">動画・音声・画像に対応しています（PDFやZIPは<a href="../">ブラウザ内変換</a>へ）</div>'
-          : '<div class="targetWrap"><label>変換先</label><span class="arrow">→</span>' +
-            '<select data-sel="' + j.id + '" aria-label="変換先"' + (j.status === 'working' ? ' disabled' : '') + '>' + opts + '</select>' +
+          : '<div class="targetWrap"><label>変換・加工先</label><span class="arrow">→</span>' +
+            '<select data-sel="' + j.id + '" aria-label="変換・加工先"' + (j.status === 'working' ? ' disabled' : '') + '>' + opts + '</select>' +
             (advKind(j) ? '<button type="button" class="gearBtn" data-advtoggle="' + j.id + '" aria-expanded="' + (j._advOpen ? 'true' : 'false') + '" aria-label="詳細設定" title="詳細設定（品質・サイズなど）">' + GEAR_SVG + '</button>' : '') +
             '</div>') +
         '<span class="st ' + j.status + '">' + esc(statusText) + (j.status === 'working' ? ' ' + overallPct(j) + '%' : '') + '</span>' +
@@ -200,7 +254,7 @@
     if (bar) bar.style.width = pct + '%';
     var st = row.querySelector('.st');
     if (st) {
-      var txt = (j.stage || '変換中…') + ' ' + pct + '%';
+      var txt = (j.stage || '処理中…') + ' ' + pct + '%';
       if (st.textContent !== txt) st.textContent = txt;
     }
     ['up', 'conv', 'dl'].forEach(function (k) {
@@ -225,7 +279,12 @@
     document.querySelectorAll('[data-sel]').forEach(function (sel) {
       sel.onchange = function () {
         var j = jobs.find(function (x) { return x.id == sel.dataset.sel; });
-        if (j) { j.target = sel.value; j.status = j.result ? 'done' : 'ready'; render(); }
+        if (j) {
+          j.target = sel.value;
+          // 圧縮系はプリセット（720p・128kbps・品質80など）を歯車設定へ反映
+          if (OPS[j.target] && OPS[j.target].preset) Object.assign(j, OPS[j.target].preset);
+          j.status = j.result ? 'done' : 'ready'; render();
+        }
       };
     });
     document.querySelectorAll('[data-advtoggle]').forEach(function (b) {
@@ -304,14 +363,15 @@
   function jobParams(j) {
     var kind = advKind(j);
     var p = new URLSearchParams();
-    p.set('to', j.target);
-    if (kind === 'video') { p.set('crf', j.crf); if (j.maxHeight) p.set('maxh', j.maxHeight); }
+    p.set('to', outExt(j));
+    if (OPS[j.target]) p.set('op', j.target);
+    if (kind === 'video') { p.set('crf', j.crf); p.set('maxh', j.maxHeight || 0); }
     if (kind === 'audio') p.set('bitrate', j.bitrate);
     if (kind === 'gif') { p.set('fps', j.advGifFps); p.set('gifw', j.advGifWidth); }
-    if (kind === 'image') {
-      p.set('imgq', j.imgQuality);
+    if (kind === 'image' || kind === 'thumb') {
+      if (kind === 'image') p.set('imgq', j.imgQuality);
       if (j.maxWidth) p.set('maxw', j.maxWidth);
-      if (j.target === 'jpg') p.set('bg', j.bgColor);
+      if (kind === 'image' && outExt(j) === 'jpg') p.set('bg', j.bgColor);
     }
     p.set('stripmeta', j.stripMeta ? '1' : '0');
     return p.toString();
@@ -319,7 +379,7 @@
   // MP4/MOV/M4A は「目次」(moov) がファイル末尾にあると流しながら読めない。
   // 先頭の箱(box)をたどって、映像データ(mdat)より前に moov があるか調べる。
   function needsTempFile(j) {
-    if (j.target === 'ico' || j.target === 'svg') return Promise.resolve(true);
+    if (j.target === 'ico' || j.target === 'svg' || TEMP_ONLY_OPS.indexOf(j.target) >= 0) return Promise.resolve(true);
     // 大きいファイルは「送りながら受け取る」ストリーム方式だと回線や
     // 中継の相性で途中で止まることがあるため、一時ファイル方式
     // （アップロード→変換→ダウンロードの順番方式）にする。
@@ -437,7 +497,7 @@
           return temp ? convertJobTemp(j) : convertJobStream(j);
         });
       }).catch(function (e) {
-        j.status = 'error'; j.error = e.message || '変換に失敗しました'; render();
+        j.status = 'error'; j.error = e.message || '処理に失敗しました'; render();
       });
     });
   }
@@ -517,7 +577,7 @@
     return new Promise(function (resolve) {
       j.mode = 'stream';
       j.status = 'working'; j.error = ''; j.result = null;
-      j.pct = { up: 0, conv: 0, dl: 0 }; j.stage = '送信しながら変換中…（保存しません）';
+      j.pct = { up: 0, conv: 0, dl: 0 }; j.stage = '送信しながら処理中…（保存しません）';
       render();
       if (window.gtag) gtag('event', 'cloud_convert', { conversion_pair: 'cloud-stream->' + j.target });
       var xhr = new XMLHttpRequest();
@@ -531,7 +591,7 @@
           settled = true;
           try { xhr.abort(); } catch (e) {}
           if (!noFallback) { j.stage = '止まったため方式を変えてやり直します…'; render(); convertJobTemp(j, true).then(resolve); }
-          else { j.status = 'error'; j.error = '変換が途中で止まりました。もう一度お試しください'; render(); resolve(); }
+          else { j.status = 'error'; j.error = '処理が途中で止まりました。もう一度お試しください'; render(); resolve(); }
         }
       }, 5000);
       function settle() { settled = true; clearInterval(watchdog); }
@@ -550,7 +610,7 @@
         lastMove = Date.now();
         // 受信総量は変換が終わるまで分からないため、元ファイル比の目安で表示
         j.pct.dl = Math.min(99, Math.round(e.loaded / Math.max(1, j.file.size) * 100));
-        j.stage = '変換しながら受信中… ' + fmtSize(e.loaded);
+        j.stage = '処理しながら受信中… ' + fmtSize(e.loaded);
         renderProgress(j);
       };
       xhr.onerror = function () {
@@ -586,12 +646,12 @@
           } else if (r.code === 'stream_unsupported' || xhr.status === 404) {
             convertJobTemp(j, true).then(resolve);
           } else {
-            j.status = 'error'; j.error = r.error || '変換に失敗しました（' + xhr.status + '）';
+            j.status = 'error'; j.error = r.error || '処理に失敗しました（' + xhr.status + '）';
             render(); resolve();
           }
         };
         reader.onerror = function () {
-          j.status = 'error'; j.error = '変換に失敗しました（' + xhr.status + '）';
+          j.status = 'error'; j.error = '処理に失敗しました（' + xhr.status + '）';
           render(); resolve();
         };
         reader.readAsText(xhr.response);
@@ -626,10 +686,10 @@
       xhr.onload = function () {
         var r = xhr.response || {};
         if (xhr.status !== 202 || !r.id) {
-          j.status = 'error'; j.error = r.error || '変換に失敗しました（' + xhr.status + '）';
+          j.status = 'error'; j.error = r.error || '処理に失敗しました（' + xhr.status + '）';
           render(); resolve(); return;
         }
-        j.pct.up = 100; j.stage = '変換待ち…'; render();
+        j.pct.up = 100; j.stage = '処理待ち…'; render();
         poll(r.id, j, resolve);
       };
       xhr.send(j._sendFile || j.file);
@@ -641,7 +701,7 @@
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (r.state === 'error') {
-          j.status = 'error'; j.error = r.error || '変換に失敗しました';
+          j.status = 'error'; j.error = r.error || '処理に失敗しました';
           render(); resolve(); return;
         }
         if (r.state === 'done') {
@@ -654,10 +714,10 @@
           state.lastPct = j.pct.conv; state.lastMove = Date.now();
         } else if (Date.now() - state.lastMove > 180000) {
           j.status = 'error';
-          j.error = '変換が途中で止まりました。もう一度お試しください';
+          j.error = '処理が途中で止まりました。もう一度お試しください';
           render(); resolve(); return;
         }
-        j.stage = r.state === 'queued' ? '変換待ち（順番待ち）…' : '変換中…';
+        j.stage = r.state === 'queued' ? '処理待ち（順番待ち）…' : '処理中…';
         renderProgress(j);
         setTimeout(function () { poll(id, j, resolve, state); }, 600);
       })
@@ -700,14 +760,14 @@
   function convertAll() {
     if (converting) return;
     var targets = jobs.filter(function (j) { return j.cat !== 'other' && j.status !== 'working' && j.file.size <= MAX; });
-    if (!targets.length) { toast('変換できるファイルがありません'); return; }
+    if (!targets.length) { toast('処理できるファイルがありません'); return; }
     converting = true; render();
     var chain = Promise.resolve();
     targets.forEach(function (j) { chain = chain.then(function () { return convertJob(j); }); });
     chain.then(function () {
       converting = false; render();
       var done = jobs.filter(function (j) { return j.status === 'done'; }).length;
-      toast(done + ' / ' + jobs.length + '件の変換が完了しました');
+      toast(done + ' / ' + jobs.length + '件の処理が完了しました');
     });
   }
   function zipAll() {

@@ -9,13 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="変換ポケット">
-<title>クラウド変換 - 大きい動画・音声・画像をサーバーで変換 | 変換ポケット</title>
-<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル、変換先・品質設定、まとめてZIPダウンロード対応。1ファイル1GBまで、動画・音声は60分まで。保存せず流しながら変換、進捗％表示、無料・登録不要。">
+<title>クラウド変換 - 大きい動画・音声・画像をサーバーで変換・圧縮・加工 | 変換ポケット</title>
+<meta name="description" content="大きい動画・音声・画像ファイルをサーバーで変換・圧縮・加工。動画圧縮・音声圧縮・画像圧縮、音量正規化、モノクロ、波形画像などにも対応。複数ファイル、変換先・品質設定、まとめてZIPダウンロード対応。1ファイル1GBまで、動画・音声は60分まで。保存せず流しながら変換、進捗％表示、無料・登録不要。">
 <link rel="canonical" href="https://convert-pocket.github.io/cloud/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="変換ポケット">
 <meta property="og:title" content="クラウド変換 - 変換ポケット">
-<meta property="og:description" content="大きいファイルをサーバーで変換。複数ファイル・進捗％表示、1ファイル1GBまで、動画・音声は60分まで、無料・登録不要。">
+<meta property="og:description" content="大きいファイルをサーバーで変換・圧縮・加工。複数ファイル・進捗％表示、1ファイル1GBまで、動画・音声は60分まで、無料・登録不要。">
 <meta property="og:url" content="https://convert-pocket.github.io/cloud/">
 <meta property="og:image" content="https://convert-pocket.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <link rel="icon" href="../favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" href="../favicon-192.png?v=3" sizes="192x192">
 <link rel="apple-touch-icon" href="../favicon-192.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換。複数ファイル対応、1ファイル1GBまで、動画・音声は60分まで、進捗％表示、無料・登録不要。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"変換ポケット クラウド変換","url":"https://convert-pocket.github.io/cloud/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"description":"大きい動画・音声・画像ファイルをサーバーで変換・圧縮・加工。複数ファイル対応、1ファイル1GBまで、動画・音声は60分まで、進捗％表示、無料・登録不要。"}</script>
 <style>
 :root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--err:#dc2626;--radius:16px}
 html[data-theme="dark"]{--blue:#3b82f6;--blue2:#93c5fd;--ink:#e2e8f0;--sub:#94a3b8;--line:#22314d;--bg:#0b1220;--card:#111c30;--ok:#4ade80;--err:#f87171;color-scheme:dark}
@@ -175,13 +175,14 @@ html[data-theme="dark"] footer{background:#020617}
 
 <div class="hero">
   <h1><span class="hl">クラウド変換</span>で、大きいファイルも。</h1>
-  <p>動画・音声・画像をサーバーで変換します。基本はサーバーに保存せず、送りながら変換してそのまま受け取る方式です。使い方は通常の変換と同じで、複数ファイル、ファイルごとの変換先・詳細設定、まとめてダウンロードに対応しています。</p>
+  <p>動画・音声・画像をサーバーで変換します。形式変換だけでなく、動画・音声・画像・GIFの圧縮や、音量正規化・モノクロ・ぼかし・回転・波形画像などの加工もできます。基本はサーバーに保存せず、送りながら処理してそのまま受け取る方式です。使い方は通常の変換と同じで、複数ファイル、ファイルごとの変換・加工先・詳細設定、まとめてダウンロードに対応しています。</p>
   <div class="trust">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>1ファイル1GBまで</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>動画・音声は60分まで</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>複数ファイルOK</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>進捗％表示</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>保存せず流しながら変換</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>圧縮・加工もOK</span>
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>登録不要</span>
   </div>
 </div>
@@ -190,43 +191,43 @@ html[data-theme="dark"] footer{background:#020617}
   <div class="drop" id="drop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
     <h2 id="dropTitle">ファイルをここにドロップ</h2>
-    <p>動画 / 音声 / 画像に対応。複数ファイルもまとめてOK（1ファイル1GBまで、動画・音声は長さ60分まで）</p>
+    <p>動画 / 音声 / 画像の変換・圧縮・加工に対応。複数ファイルもまとめてOK（1ファイル1GBまで、動画・音声は長さ60分まで）</p>
     <div class="cpPickRow">
       <button class="btn" type="button" id="cpPickFile"><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><path d="M250.939,199.426l-66.086,87.23c-3.164,4.18-0.184,10.184,5.062,10.184h28.191 c3.508,0,6.352,2.843,6.352,6.351v89.817c0,3.508,2.839,6.351,6.347,6.351h50.391c3.503,0,6.347-2.843,6.347-6.351v-89.817 c0-3.508,2.844-6.351,6.352-6.351h28.191c5.246,0,8.226-6.004,5.058-10.184l-66.082-87.23 C258.522,196.07,253.478,196.07,250.939,199.426z" fill="currentColor"/><path d="M488.576,136.156l-63.015-63.015l-6.649-6.649L355.897,3.477C353.67,1.25,350.646,0,347.498,0H31.826 c-6.559,0-11.879,5.317-11.879,11.875v488.246c0,6.559,5.32,11.879,11.879,11.879h448.351c6.558,0,11.875-5.32,11.875-11.879 V144.554C492.053,141.406,490.802,138.383,488.576,136.156z M324.123,179.809h89.558c6.562,0,11.879,5.316,11.879,11.874v241.946 c0,6.558-5.317,11.875-11.879,11.875H98.322c-6.562,0-11.879-5.317-11.879-11.875V78.371c0-6.562,5.317-11.879,11.879-11.879 h202.046c6.559,0,11.875,5.317,11.875,11.879v89.558C312.244,174.488,317.564,179.809,324.123,179.809z" fill="currentColor"/></svg>ファイルを選択</button><button class="btn" type="button" id="cpMoreToggle" aria-expanded="false" aria-controls="cpMoreSources" aria-label="その他の追加方法（デバイス・Dropbox・Googleドライブ・URL）を表示" title="デバイス・Dropbox・Googleドライブ・URLから追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="cpMoreSources" hidden style="display:none"></div>
     <input type="file" id="fileInput" multiple hidden accept="video/*,audio/*,image/*">
   </div>
-  <p class="sizeGuide">基本はサーバーに保存せず、送りながら変換してそのまま受け取ります。形式の都合で流しながら変換できない場合だけ、一時ファイルを使って変換し、終わったらすぐに削除します。PDF・ZIP・文書は<a href="../">ブラウザ内変換</a>を使ってください。</p>
+  <p class="sizeGuide">基本はサーバーに保存せず、送りながら処理してそのまま受け取ります。形式の都合で流しながら処理できない場合（逆再生・波形画像など）だけ、一時ファイルを使って処理し、終わったらすぐに削除します。PDF・ZIP・文書は<a href="../">ブラウザ内変換</a>を使ってください。</p>
 
   <div class="jobs" id="jobs">
     <div class="jobsBar"><span class="summary" id="jobsSummary"></span></div>
     <div id="jobList"></div>
     <div class="actions">
-      <button class="btn" id="convertAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>すべて変換</span></button>
+      <button class="btn" id="convertAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>すべて処理</span></button>
       <button class="btn ghost" id="zipAll" disabled>すべてZIPでダウンロード</button>
       <button class="btn ghost" id="clearAll">クリア</button>
       <span class="nameOpt"><label for="nameSuffix">結果ファイル名の接尾辞</label><input type="text" id="nameSuffix" placeholder="例: _converted" maxlength="40"><label><input type="checkbox" id="nameSerial"> 連番を付ける</label></span>
     </div>
-    <p style="text-align:center;color:var(--sub);font-size:13px;margin-top:6px">複数ファイルは「すべて変換」で順に処理され、結果は「すべてZIPでダウンロード」で1つのZIPに、または「1つずつ全部ダウンロード」でZIPにせず全部保存できます（Chromeで複数ダウンロードの許可が出たら「許可」を選んでください）。</p>
+    <p style="text-align:center;color:var(--sub);font-size:13px;margin-top:6px">複数ファイルは「すべて処理」で順に処理され、結果は「すべてZIPでダウンロード」で1つのZIPに、または「1つずつ全部ダウンロード」でZIPにせず全部保存できます（Chromeで複数ダウンロードの許可が出たら「許可」を選んでください）。</p>
   </div>
 
   <div class="adSlot" data-ad-slot="tool"></div>
 
   <section>
     <h2>対応形式</h2>
-    <p class="lead">動画・音声・画像の主要形式に対応しています。PDFやZIPなどは<a href="../">ブラウザ内変換</a>を使ってください。</p>
+    <p class="lead">動画・音声・画像の主要形式への変換に加え、圧縮・加工もできます。PDFやZIPなどは<a href="../">ブラウザ内変換</a>を使ってください。</p>
     <div class="cards">
-      <div class="card"><h3>動画</h3><p>MP4 / WebM / MOV / MKV / AVI / GIF、音声取り出し（MP3 / WAV / M4A）へ変換。歯車から画質・サイズ・メタデータ削除を設定できます。</p></div>
-      <div class="card"><h3>音声</h3><p>MP3 / WAV / OGG / M4A / FLAC / AAC / OPUS / WMA / AIFF へ変換。ビットレートも選べます。</p></div>
-      <div class="card"><h3>画像</h3><p>JPG / PNG / WebP / GIF / BMP / ICO / TIFF / SVG（ベクター化）へ変換。SVGファイルの入力にも対応し、SVGへのベクター化（トレース）はブラウザ内で処理します。品質・サイズ・背景色を設定できます。</p></div>
+      <div class="card"><h3>動画</h3><p>MP4 / WebM / MOV / MKV / AVI / GIF、音声取り出し（MP3 / WAV / M4A）へ変換。動画圧縮（720p）、音声を消す、90°回転、速度1.5倍、逆再生、サムネイル抽出、GIF圧縮もできます。歯車から画質・サイズ・メタデータ削除を設定できます。</p></div>
+      <div class="card"><h3>音声</h3><p>MP3 / WAV / OGG / M4A / FLAC / AAC / OPUS / WMA / AIFF へ変換。音声圧縮、音量正規化、音量アップ、速度1.5倍、逆再生、波形画像・スペクトログラム作成もできます。ビットレートも選べます。</p></div>
+      <div class="card"><h3>画像</h3><p>JPG / PNG / WebP / GIF / BMP / ICO / TIFF / SVG（ベクター化）へ変換。SVGファイルの入力にも対応し、SVGへのベクター化（トレース）はブラウザ内で処理します。品質・サイズ・背景色を設定できます。画像圧縮、モノクロ、ぼかし、右90°回転、反転、シャープ、EXIF削除もできます。</p></div>
     </div>
   </section>
 
   <section>
     <h2>よくある質問</h2>
-    <details><summary>ファイルは保存されますか？</summary><p>基本は保存されません。送りながら変換してそのまま受け取る方式です。形式の都合で流しながら変換できない場合（MP4/MOVで目次が末尾にあるもの、ICOへの変換など）だけ、一時ファイルを使って変換し、ダウンロードが終わるとすぐに削除します。ダウンロードしなかった場合も一定時間で自動削除されます。</p></details>
-    <details><summary>上限はどれくらいですか？</summary><p>1ファイル1GBまでです。動画・音声は長さ60分までです。複数ファイルをまとめて変換することもできます（1件ずつ順に処理します）。</p></details>
+    <details><summary>ファイルは保存されますか？</summary><p>基本は保存されません。送りながら処理してそのまま受け取る方式です。圧縮・加工も同じ扱いです。形式の都合で流しながら処理できない場合（MP4/MOVで目次が末尾にあるもの、ICOへの変換、逆再生・波形画像など）だけ、一時ファイルを使って処理し、ダウンロードが終わるとすぐに削除します。ダウンロードしなかった場合も一定時間で自動削除されます。</p></details>
+    <details><summary>上限はどれくらいですか？</summary><p>1ファイル1GBまでです。動画・音声は長さ60分までです。複数ファイルをまとめて処理することもできます（1件ずつ順に処理します）。</p></details>
     <details><summary>ブラウザ内変換と何が違いますか？</summary><p>通常の変換はあなたの端末の中で行われます。クラウド変換はサーバーで処理するので、大きい動画や性能の低い端末でも速く終わります。その代わりファイルが一度サーバーへ送信されます。</p></details>
     <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要で、法人・商用利用も可能です。混み合っているときは少し待ってからお試しください。</p></details>
   </section>
@@ -245,11 +246,11 @@ html[data-theme="dark"] footer{background:#020617}
 </footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="../assets/cloud-convert.js?v=20270101a"></script>
+<script src="../assets/cloud-convert.js?v=20270101b"></script>
 <script src="../assets/cloud-save-config.js"></script>
 <script src="../assets/cloud-open.js?v=20261231c"></script>
 <script src="../assets/url-open.js?v=20261231c"></script>
-<script src="../assets/target-picker.js?v=20261231b"></script>
+<script src="../assets/target-picker.js?v=20270101a"></script>
 <script src="../assets/cp-ui.js?v=20270101a"></script>
 <script src="../assets/i18n.js"></script>
 

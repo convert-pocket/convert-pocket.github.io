@@ -609,7 +609,7 @@ function toolVideoAspectBlur(){
  '<option value="1080x1080">1:1 正方形（1080×1080）</option>'+
  '<option value="1080x1350">4:5 縦（1080×1350）</option>'+
  '<option value="1280x720">16:9 横型（1280×720）</option></select></div>'+
- '<button class="btn" id="xGo" type="button" disabled>ぼかし背景で変換する</button></div>',
+ '<button class="btn" id="xGo" type="button" disabled>ぼかし背景で処理する</button></div>',
  '動画を選んでください。余白は同じ映像をぼかして埋めるため、切り抜かずに縦横比を変えられます。初回はエンジンの読み込みに少し時間がかかります。');
  var file=null;
  wire(function(fs){file=fs[0]||null;if(file){document.getElementById('xDropTitle').textContent=file.name;document.getElementById('xGo').disabled=false;status('準備できました。')}});
@@ -629,10 +629,10 @@ function toolVideoAspectBlur(){
    var wh=document.getElementById('xAspect').value.split('x'),W=wh[0],H=wh[1];
    var inName='input.'+(ext(file.name)||'mp4');
    await ff.writeFile(inName,await util.fetchFile(file));
-   status('変換中…（動画の長さにより時間がかかります）');
+   status('処理中…（動画の長さにより時間がかかります）');
    var filter='[0:v]split[a][b];[a]scale='+W+':'+H+':force_original_aspect_ratio=increase,crop='+W+':'+H+',gblur=sigma=40[bg];[b]scale='+W+':'+H+':force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]';
    var code=await ff.exec(['-i',inName,'-filter_complex',filter,'-map','[v]','-map','0:a?','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','output.mp4']);
-   if(code!==0)throw new Error('変換に失敗しました。別の動画形式をお試しください。');
+   if(code!==0)throw new Error('処理に失敗しました。別の動画形式をお試しください。');
    var data=await ff.readFile('output.mp4');
    resultRow(new Blob([data],{type:'video/mp4'}),base(file.name)+'_'+W+'x'+H+'.mp4');
    ga('video>aspect_blur');progress(null);status('完了しました。'+W+'×'+H+'のMP4を作成しました。');

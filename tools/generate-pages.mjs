@@ -948,6 +948,12 @@ function wireDrop(dropEl,inputEl,onFiles){
 })();
 `;
 
+/* 完了文言の出し分け: 圧縮系=圧縮 / 純形式変換=変換 / ツール・加工=処理。
+   ツールページなのに「変換が完了」と出さない。 */
+const PAIR_COMPRESS=new Set(['compress','v720','gifcompress','pdfcompress']);
+const PAIR_FORMAT=new Set(['png','jpg','webp','gif','bmp','ico','tiff','svg','pdf','mp3','wav','ogg','m4a','flac','aac','opus','aiff','wma','mp4','webm','mov','mkv','avi','txt','html','csv','json','xlsx','ttf','woff','woff2']);
+function pairWord(p){return PAIR_COMPRESS.has(p.target)?'圧縮':PAIR_FORMAT.has(p.target)?'変換':'処理'}
+function pairGoLabel(p){const w=pairWord(p);return w==='変換'?'変換する':w==='圧縮'?'圧縮する':'実行する'}
 function pairBody(p){
   return `
   <div class="toolBox">
@@ -983,10 +989,10 @@ function pairBody(p){
           <option value="320">320kbps（高音質）</option>
         </select>
       </div>`:''}
-      <button class="btn" id="go" type="button" disabled>${ICONS.conv}変換する</button>
+      <button class="btn" id="go" type="button" disabled>${ICONS.conv}${pairGoLabel(p)}</button>
       <button class="btn ghost" id="zipAll" type="button" disabled>${ICONS.dl}ZIPでまとめてダウンロード</button>
     </div>
-    <p class="status" id="status">ファイルを選んで「変換する」を押してください。</p>
+    <p class="status" id="status">ファイルを選んで「${pairGoLabel(p)}」を押してください。</p>
     ${p.target==='bgremove'?'<p class="status">QRコード・ロゴ・イラストは「単色透過」がおすすめです。くっきりモードは半透明に残った部分を締めますが、細い部分が欠ける場合があります。結果は市松模様の背景でプレビュー表示されます。</p>':''}
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div class="results" id="results"></div>
@@ -1024,13 +1030,13 @@ function renderFiles(){
   $('#fileList').innerHTML=files.map((f,i)=>'<div class="fileRow"><span class="name">'+escHtml(f.name)+'</span><span class="sub">'+fmtSize(f.size)+'</span><span class="sp"></span><button class="iconbtn" data-del="'+i+'" title="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>').join('');
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.del,1);renderFiles()});
   $('#go').disabled=!files.length;
-  if(files.length)setStatus(files.length+' 件のファイルを選択中。「変換する」を押してください。');
+  if(files.length)setStatus(files.length+' 件のファイルを選択中。「${pairGoLabel(p)}」を押してください。');
 }
 $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   const btn=$('#go');btn.disabled=true;results=[];$('#results').innerHTML='';$('#zipAll').disabled=true;
   let ok=0;cpResetErrs();
   for(let i=0;i<files.length;i++){
-    setStatus('変換中… '+(i+1)+' / '+files.length+' 件目');
+    setStatus('${pairWord(p)}中… '+(i+1)+' / '+files.length+' 件目');
     try{
       const out=await convertFile(files[i],TARGET,{
         onProgress:p=>setProgress((i+p)/files.length),
@@ -1050,13 +1056,13 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
-      if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>'+TARGET});
+      if(window.cpNotifyDone)cpNotifyDone('${pairWord(p)}が完了しました');if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>'+TARGET});
     }catch(e){
-      cpRecordErr(e,'変換に失敗しました');
+      cpRecordErr(e,'${pairWord(p)}に失敗しました');
     }
   }
   hideProgress();
-  cpDoneStatus(ok+' / '+files.length+' 件の変換が完了しました。');
+  cpDoneStatus(ok+' / '+files.length+' 件の${pairWord(p)}が完了しました。');
   $('#zipAll').disabled=!results.length;
   btn.disabled=false;
 };
@@ -1177,7 +1183,7 @@ $('#zipAll').onclick=async()=>{
 };
 <\/script>`;
 }
-function singleScript(target,optsExpr,gaPair,exts,checkMsg,afterExpr=''){
+function singleScript(target,optsExpr,gaPair,exts,checkMsg,afterExpr='',notifyMsg=''){
   return `
 <script type="module">
 import {convertFile} from '../assets/engine.js';
@@ -1209,7 +1215,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
     row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
-    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'${gaPair}'});
+    if(window.cpNotifyDone)cpNotifyDone(${notifyMsg?`'${notifyMsg}'`:''});if(window.gtag)gtag('event','conversion',{conversion_pair:'${gaPair}'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'処理に失敗しました'));toast(e.message||'処理に失敗しました');
   }
@@ -3213,7 +3219,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
-      if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
+      if(window.cpNotifyDone)cpNotifyDone('圧縮が完了しました');if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
     }catch(e){
       cpRecordErr(e,'圧縮に失敗しました');
     }
@@ -3260,7 +3266,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
     row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
-    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'video>'+target});
+    if(window.cpNotifyDone)cpNotifyDone('圧縮が完了しました');if(window.gtag)gtag('event','conversion',{conversion_pair:'video>'+target});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'圧縮に失敗しました'));toast(e.message||'圧縮に失敗しました');
   }
@@ -3844,7 +3850,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='${ICONS.dl}ダウンロード';b.onclick=()=>download(r.blob,r.name);
     row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
-    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfcompress'});
+    if(window.cpNotifyDone)cpNotifyDone('圧縮が完了しました');if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfcompress'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'圧縮に失敗しました'));toast(e.message||'圧縮に失敗しました');
   }
@@ -5244,7 +5250,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
   if(p.tool==='gifcompress')return singleScript('gifcompress',
     "{gifFps:Number($('#gifFps').value),gifWidth:Number($('#gifWidth').value)}",'gif>gifcompress',
     ['gif'],'GIFファイルを選んでください',
-    "const ratio=file.size?Math.round((1-r.blob.size/file.size)*100):0;setStatus('圧縮完了: '+fmtSize(file.size)+' → '+fmtSize(r.blob.size)+(ratio>0?'（'+ratio+'%削減）':ratio<0?'（このGIFはこれ以上小さくなりませんでした）':'（サイズは変わりませんでした）'));");
+    "const ratio=file.size?Math.round((1-r.blob.size/file.size)*100):0;setStatus('圧縮完了: '+fmtSize(file.size)+' → '+fmtSize(r.blob.size)+(ratio>0?'（'+ratio+'%削減）':ratio<0?'（このGIFはこれ以上小さくなりませんでした）':'（サイズは変わりませんでした）'));",'圧縮が完了しました');
   if(p.tool==='sharpen')return multiImgScript('sharpen',
     "{sharpenAmt:Number($('#sharpenAmt').value)}",
     'image>sharpen','sharpen-images.zip',['png','jpg','jpeg','webp','heic','heif','bmp','gif','svg','avif']);

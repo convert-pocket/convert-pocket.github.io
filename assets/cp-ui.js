@@ -246,7 +246,7 @@
     if(title)window.cpRecordRecent(slug,title);
   }
 
-  /* ===== 変換完了のブラウザ通知 ===== */
+  /* ===== 処理完了のブラウザ通知 ===== */
   var askedNotify=false,lastNotify=0;
   window.cpAskNotify=function(){
     // 許可確認は変換開始時にだけ行う（ページ表示時には聞かない）
@@ -264,7 +264,7 @@
       var now=Date.now();
       if(now-lastNotify<2500)return; // 複数ファイル変換時の連投防止
       lastNotify=now;
-      new Notification('変換ポケット',{body:msg||'変換が完了しました',icon:rootUrl+'assets/icon.png'});
+      new Notification('変換ポケット',{body:msg||'処理が完了しました',icon:rootUrl+'assets/icon.png'});
     }catch(e){}
   };
 

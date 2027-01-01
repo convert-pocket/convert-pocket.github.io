@@ -588,7 +588,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
         row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
       }
       ok++;
-      if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
+      if(window.cpNotifyDone)cpNotifyDone('圧縮が完了しました');if(window.gtag)gtag('event','conversion',{conversion_pair:(files[i].name.split('.').pop()||'').toLowerCase()+'>compress-'+compMode});
     }catch(e){
       cpRecordErr(e,'圧縮に失敗しました');
     }

@@ -547,7 +547,7 @@ $('#go').onclick=async()=>{if(window.cpAskNotify)cpAskNotify();
     const b=document.createElement('button');b.className='btn';b.style.padding='9px 18px';b.style.fontSize='14px';
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>ダウンロード';b.onclick=()=>download(r.blob,r.name);
     row.appendChild(b);appendDriveBtn(row,r);$('#results').appendChild(row);
-    if(window.cpNotifyDone)cpNotifyDone();if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfcompress'});
+    if(window.cpNotifyDone)cpNotifyDone('圧縮が完了しました');if(window.gtag)gtag('event','conversion',{conversion_pair:'pdf>pdfcompress'});
   }catch(e){
     hideProgress();setStatus('エラー: '+(e.message||'圧縮に失敗しました'));toast(e.message||'圧縮に失敗しました');
   }
