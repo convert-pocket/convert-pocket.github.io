@@ -3,7 +3,7 @@
    - ページ遷移は network-first（更新をすぐ反映し、オフライン時はキャッシュのトップを表示）
    - CDNの変換エンジン（ffmpeg.wasm等）は初回だけ取得してキャッシュし、
      以降はキャッシュから読み込む（オフラインでも変換できる） */
-const CACHE='cp-cache-v59';
+const CACHE='cp-cache-v60';
 const ENGINE_CACHE='cp-engine-v1'; // エンジン（CDN）専用。初回だけ取得し以降キャッシュ。バージョン更新でも消さない
 const PRECACHE=[
   './',
@@ -14,7 +14,7 @@ const PRECACHE=[
   './assets/icon-maskable-512.png',
   './favicon.ico?v=3',
   './favicon-192.png?v=3',
-  './assets/cp-ui.js?v=20270101a',
+  './assets/cp-ui.js?v=20270101b',
   './assets/target-picker.js?v=20270101a',
   './assets/cloud-convert.js?v=20270101c',
   './assets/svg-trace.js?v=20261231a',
