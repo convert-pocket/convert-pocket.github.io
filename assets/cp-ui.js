@@ -338,7 +338,7 @@
     c.src=rootUrl+'assets/server-save-config.js?v=20261231a';
     c.onload=function(){
       var s=document.createElement('script');
-      s.src=rootUrl+'assets/server-save.js?v=20261231j';
+      s.src=rootUrl+'assets/server-save.js?v=20270101a';
       document.body.appendChild(s);
     };
     c.onerror=c.onload;
@@ -592,6 +592,77 @@
     });
   }
 
+
+  /* ===== ヘッダータブ（変換する／圧縮／ツール）を全ページに =====
+     トップ・生成ページにはHTMLで入っているが、クラウド変換・プロフィール・
+     お問い合わせ・ガイド・規約等の簡易ヘッダーページには無く、さらに
+     server-save.jsの幅1400px以下でnavを隠すCSSで簡易ナビごと消えていた。
+     タブが無いページにはトップと同じタブをここで出す。 */
+  function initHeaderTabs(){
+    if(document.querySelector('.navTabs'))return;
+    var header=document.querySelector('header');if(!header)return;
+    var bar=header.querySelector('.nav');
+    if(!bar){bar=document.createElement('div');bar.className='nav';
+      while(header.firstChild)bar.appendChild(header.firstChild);
+      header.appendChild(bar);}
+    var st=document.createElement('style');
+    st.textContent=
+      '.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:24px;padding:12px 20px;flex-wrap:wrap}'+
+      '.navTabs{display:flex;gap:14px;flex:none;align-items:center}'+
+      '.navTabs .allTools{position:relative;flex:none}'+
+      '.navTabs .allTools>button{display:inline-flex;align-items:center;gap:5px;background:none;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink,#0f172a);padding:8px 4px}'+
+      '.navTabs .allTools>button svg{width:15px;height:15px;color:var(--sub,#64748b);transition:.2s}'+
+      '.navTabs .allTools:hover>button,.navTabs .allTools.open>button{color:var(--blue,#2563eb)}'+
+      '.navTabs .allTools:hover>button svg,.navTabs .allTools.open>button svg{transform:rotate(180deg);color:var(--blue,#2563eb)}'+
+      '.navTabs .mega{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,8px);width:min(720px,94vw);background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.16);padding:24px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 22px;opacity:0;visibility:hidden;pointer-events:none;transition:.18s;z-index:60;text-align:left;max-height:calc(100vh - 96px);overflow-y:auto}'+
+      '.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}'+
+      '.navTabs .allTools.suppressed .mega{opacity:0!important;visibility:hidden!important;pointer-events:none!important}'+
+      '.navTabs .mega h4{font-size:12px;font-weight:800;color:var(--sub,#64748b);letter-spacing:.08em;margin:2px 0 8px;padding:0 8px}'+
+      '.navTabs .mega a{display:block;padding:6px 8px;border-radius:8px;color:var(--ink,#0f172a);font-size:13.5px;font-weight:600;line-height:1.45;text-decoration:none}'+
+      '.navTabs .mega a:hover{background:#eff6ff;color:var(--blue2,#1d4ed8)}'+
+      'html[data-theme="dark"] .navTabs .mega a:hover{background:#16263f}'+
+      '.navTabs .megaFoot{grid-column:1/-1;border-top:1px solid var(--line,#e2e8f0);padding-top:10px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}'+
+      '.navTabs .megaFoot a{color:var(--blue2,#1d4ed8);font-weight:800}'+
+      '@media(max-width:760px){.nav{gap:8px;padding:10px 12px}.navTabs{order:5;width:100%;gap:4px}.navTabs .allTools{position:static}.navTabs .allTools>button{font-size:13px;padding:8px 2px}.navTabs .mega{position:absolute;left:10px;right:10px;width:auto;top:calc(100% + 6px);transform:translateY(8px);grid-template-columns:repeat(2,1fr)}.navTabs .allTools:hover .mega,.navTabs .allTools:focus-within .mega,.navTabs .allTools.open .mega{transform:translateY(0)}}';
+    document.head.appendChild(st);
+    var MENUS=[["変換する", [["動画・音声", [["mp4-to-mp3/", "MP4 → MP3"], ["mov-to-mp4/", "MOV → MP4"], ["webm-to-mp4/", "WebM → MP4"], ["mp4-to-webm/", "MP4 → WebM"], ["mp4-to-gif/", "MP4 → GIF"], ["gif-to-mp4/", "GIF → MP4"], ["wav-to-mp3/", "WAV → MP3"], ["m4a-to-mp3/", "M4A → MP3"], ["mp3-to-wav/", "MP3 → WAV"], ["noise-removal/", "音声ノイズ除去"]]], ["画像", [["heic-to-jpg/", "HEIC → JPG"], ["png-to-jpg/", "PNG → JPG"], ["jpg-to-png/", "JPG → PNG"], ["webp-to-png/", "WebP → PNG"], ["webp-to-jpg/", "WebP → JPG"], ["svg-to-png/", "SVG → PNG"], ["image-to-pdf/", "画像 → PDF"], ["background-removal/", "背景透過"], ["ocr/", "OCR（画像の文字起こし）"]]], ["PDF・文書・その他", [["pdf-to-jpg/", "PDF → JPG"], ["pdf-to-png/", "PDF → PNG"], ["pdf-to-text/", "PDF → テキスト"], ["pdf-merge/", "PDF結合"], ["pdf-split/", "PDF分割"], ["zip-creator/", "ZIP作成"], ["formats/", "対応形式一覧"], ["tools/", "すべてのツール一覧"]]]], [["tools/", "すべてのツール一覧"]]], ["圧縮", [["動画・音声", [["video-compressor/", "動画圧縮"], ["gif-compressor/", "GIF圧縮"], ["audio-trimmer/", "音声トリミング"], ["audio-silence/", "無音カット"]]], ["画像・PDF", [["image-compressor/", "画像圧縮（可逆・不可逆）"], ["pdf-compress/", "PDF圧縮"], ["image-resize/", "画像リサイズ"]]], ["アーカイブ", [["zip-creator/", "ZIP作成"], ["formats/", "対応形式一覧"], ["tools/", "すべてのツール一覧"]]]], [["tools/", "すべてのツール一覧"]]], ["ツール", [["便利ツール", [["qr-code/", "QRコード作成"], ["qr-reader/", "QR・バーコード読み取り"], ["transcribe/", "文字起こし（音声・動画）"], ["id-photo/", "証明写真メーカー"], ["face-mosaic/", "自動顔モザイク"], ["exif-remover/", "EXIF・位置情報削除"]]], ["作成", [["invoice-maker/", "請求書メーカー"], ["resume-maker/", "履歴書メーカー"], ["favicon-maker/", "ファビコン生成"], ["barcode-maker/", "バーコード作成"], ["text-tools/", "テキスト整形"]]], ["その他", [["dev-tools/", "開発者向けツール"], ["guide/", "使い方ガイド"], ["formats/", "対応形式一覧"], ["password-strength/", "パスワード強度チェック"], ["tools/", "すべてのツール一覧"]]]], [["tools/", "すべてのツール一覧"]]]];
+    var tabs=document.createElement('div');tabs.className='navTabs';
+    MENUS.forEach(function(menu){
+      var box=document.createElement('div');box.className='allTools';
+      box.addEventListener('mouseleave',function(){box.classList.remove('suppressed');});
+      var btn=document.createElement('button');btn.type='button';
+      btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
+      btn.textContent=menu[0];
+      btn.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>');
+      btn.addEventListener('click',function(){
+        var o=box.classList.toggle('open');box.classList.toggle('suppressed',!o);
+        btn.setAttribute('aria-expanded',o?'true':'false');
+      });
+      var mega=document.createElement('div');mega.className='mega';mega.setAttribute('role','menu');
+      menu[1].forEach(function(col){
+        var c=document.createElement('div');
+        var h=document.createElement('h4');h.textContent=col[0];c.appendChild(h);
+        col[1].forEach(function(it){
+          var a=document.createElement('a');a.href=rootUrl+it[0];a.textContent=it[1];c.appendChild(a);
+        });
+        mega.appendChild(c);
+      });
+      if(menu[2]&&menu[2].length){
+        var foot=document.createElement('div');foot.className='megaFoot';
+        menu[2].forEach(function(it){
+          var a=document.createElement('a');a.href=rootUrl+it[0];a.textContent=it[1];foot.appendChild(a);
+        });
+        mega.appendChild(foot);
+      }
+      box.appendChild(btn);box.appendChild(mega);tabs.appendChild(box);
+    });
+    /* 簡易ナビ（変換する／ツール等の素リンク）はタブと重複するので消す */
+    var oldNav=bar.querySelector('nav');if(oldNav)oldNav.remove();
+    var logo=bar.querySelector('.logo');
+    if(logo&&logo.nextSibling)bar.insertBefore(tabs,logo.nextSibling);
+    else bar.appendChild(tabs);
+  }
+
   /* ===== ヘッダー「クラウド変換」リンク（全ページ共通） ===== */
   function initCloudLink(){
     if(document.querySelector('.cpCloudLink')||document.querySelector('.navTabs>a[href$="cloud/"],.nav nav>a[href$="cloud/"]'))return;
@@ -608,6 +679,7 @@
 
   function init(){
     loadServerSave();
+    initHeaderTabs();
     initDropdownFix();
     initCloudLink();
     initAdvGear();

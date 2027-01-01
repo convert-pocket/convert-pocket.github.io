@@ -197,7 +197,7 @@
       '.cpAcctDelete{padding:11px 22px;border:1px solid var(--err,#dc2626);background:var(--err,#dc2626);color:#fff;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer}'+
       '.cpAcctDelete:disabled{opacity:.45;cursor:not-allowed}'+
       '@media(max-width:1500px){.badge-free{display:none!important}.cpInstallBtn span{display:none}}'+
-      '@media(max-width:1400px){.nav{gap:10px!important}.nav nav{display:none!important}}'+
+      '@media(max-width:1400px){.nav{gap:10px!important}.nav:has(.navTabs) nav{display:none!important}}'+
       '@media(max-width:1100px){.cpInstallBtn{display:none!important}}@media(max-width:950px){#langToggle{display:none!important}}@media(max-width:820px){.cpThemeBtn{display:none!important}.nav{gap:6px!important}#langToggle{padding:4px 7px!important}}'+'@media(max-width:760px){.cpInstallBtn,.nav .sp{display:none!important}.cpLoginWrap{order:4;margin-left:auto}.cpLoginBtn{height:34px;padding:0 11px;font-size:13px}.cpLoginBtn .cpLoginName{display:none}.cpLoginBtn.cpLoggedIn{padding:0 8px 0 4px}}';
     document.head.appendChild(st);
   }
