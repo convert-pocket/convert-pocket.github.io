@@ -677,11 +677,34 @@
     else{var bar=document.querySelector('.nav');if(bar)bar.appendChild(a);}
   }
 
+  /* ===== フッター「サーバーの状態」リンク（全ページ共通） ===== */
+  function initStatusLink(){
+    var footer=document.querySelector('footer');if(!footer)return;
+    if(footer.querySelector('a[href^="https://convert-pocket.nth.tw"]'))return;
+    var a=document.createElement('a');
+    a.className='cpStatusLink';
+    a.href='https://convert-pocket.nth.tw/';
+    a.target='_blank';a.rel='noopener';
+    a.innerHTML='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#22c55e"/></svg>サーバーの状態';
+    var bottom=footer.querySelector('.footBottom');
+    if(bottom){
+      a.style.cssText='color:#cbd5e1;display:inline-flex;align-items:center;gap:6px;text-decoration:none';
+      var ver=bottom.querySelector('span:last-child');
+      if(ver)bottom.insertBefore(a,ver);else bottom.appendChild(a);
+      return;
+    }
+    var nav=footer.querySelector('nav');
+    if(nav){a.style.cssText='display:inline-flex;align-items:center;gap:6px';nav.appendChild(a);return;}
+    a.style.cssText='display:inline-flex;align-items:center;gap:6px;margin-left:10px';
+    footer.appendChild(a);
+  }
+
   function init(){
     loadServerSave();
     initHeaderTabs();
     initDropdownFix();
     initCloudLink();
+    initStatusLink();
     initAdvGear();
     initDlIconSwap();
     initDlEach();
