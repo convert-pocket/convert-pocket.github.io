@@ -19,7 +19,7 @@
   var IMG_OUT = ['png', 'jpg', 'webp', 'gif', 'bmp', 'ico', 'tiff', 'svg'];
   var AUD_OUT = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'aiff', 'wma'];
   var VID_OUT = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif', 'mp3', 'wav', 'm4a'];
-  var POPULAR = ['mp3', 'jpg', 'png', 'mp4', 'webp', 'gif'];
+  var POPULAR = ['mp3', 'jpg', 'png', 'mp4', 'webp', 'gif', 'pdfcompress'];
   // 圧縮・加工: target に加工キーを持ち、サーバーへ to=出力形式&op=加工キー を送る。
   // to:'same' は入力と同形式 (jpg/png/webp、それ以外は jpg)。
   var OPS = {
@@ -43,7 +43,10 @@
     rotate:      { label: '右90°回転（PNG）', to: 'png', kind: 'image' },
     flip:        { label: '反転（PNG）', to: 'png', kind: 'image' },
     sharpen:     { label: 'シャープ（PNG）', to: 'png', kind: 'image' },
-    noexif:      { label: 'EXIF削除', to: 'same', kind: 'image' }
+    noexif:      { label: 'EXIF削除', to: 'same', kind: 'image' },
+    pdfcompress: { label: 'PDF圧縮（PDF）', to: 'pdf', kind: null },
+    pdfrotate:   { label: 'PDF回転・右90°（PDF）', to: 'pdf', kind: null },
+    pdfmeta:     { label: 'メタデータ削除（PDF）', to: 'pdf', kind: null }
   };
   var TEMP_ONLY_OPS = ['vreverse', 'areverse', 'waveform', 'spectrogram'];
   function sameExt(j) {
@@ -66,6 +69,7 @@
     image: { label: '画像', c: '#7c3aed', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>' },
     audio: { label: '音声', c: '#db2777', icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
     video: { label: '動画', c: '#2563eb', icon: '<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>' },
+    pdf: { label: 'PDF', c: '#dc2626', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>' },
     other: { label: 'ファイル', c: '#64748b', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>' }
   };
   var ADV_DEFAULTS = { imgQuality: 92, maxWidth: 0, bgColor: '#ffffff', stripMeta: true, maxHeight: 0, crf: 23, bitrate: 192, advGifFps: 12, advGifWidth: 640 };
@@ -90,14 +94,16 @@
   }
   function extOf(name) { var m = /\.([^.]+)$/.exec(name || ''); return m ? m[1].toLowerCase() : ''; }
   function category(ext) {
+    if (ext === 'pdf') return 'pdf';
     if (IMG_EXT.indexOf(ext) >= 0) return 'image';
     if (AUD_EXT.indexOf(ext) >= 0) return 'audio';
     if (VID_EXT.indexOf(ext) >= 0) return 'video';
     return 'other';
   }
   function targetsFor(j) {
+    if (j.cat === 'pdf') return ['pdfcompress', 'pdfrotate', 'pdfmeta'];
     if (j.cat === 'image') return IMG_OUT.filter(function (t) { return t !== j.ext && !(j.ext === 'jpeg' && t === 'jpg'); })
-      .concat(j.ext === 'gif' ? ['gifcompress'] : [],
+      .concat(['pdf'], j.ext === 'gif' ? ['gifcompress'] : [],
         ['imgcompress', 'mono', 'blur', 'rotate', 'flip', 'sharpen', 'noexif']);
     if (j.cat === 'audio') return AUD_OUT.filter(function (t) { return t !== j.ext; })
       .concat(['acompress', 'normalize', 'volume', 'aspeed', 'areverse', 'waveform', 'spectrogram']);
@@ -107,6 +113,7 @@
     return [];
   }
   function defaultTarget(j) {
+    if (j.cat === 'pdf') return 'pdfcompress';
     if (j.cat === 'image') return j.ext === 'jpg' || j.ext === 'jpeg' ? 'png' : 'jpg';
     if (j.cat === 'audio') return j.ext === 'mp3' ? 'wav' : 'mp3';
     if (j.cat === 'video') return j.ext === 'mp4' ? 'webm' : 'mp4';
@@ -220,7 +227,7 @@
           (j.error ? ' ・ <span style="color:var(--err)">' + esc(j.error) + '</span>' : '') + '</div>' +
           '<div class="bar ccMainBar" style="display:' + (j.status === 'working' ? 'block' : 'none') + '"><i style="width:' + overallPct(j) + '%"></i></div></div>' +
         (j.cat === 'other'
-          ? '<div class="sub">動画・音声・画像に対応しています（PDFやZIPは<a href="../">ブラウザ内変換</a>へ）</div>'
+          ? '<div class="sub">動画・音声・画像・PDFに対応しています</div>'
           : '<div class="targetWrap"><label>変換・加工先</label><span class="arrow">→</span>' +
             '<select data-sel="' + j.id + '" aria-label="変換・加工先"' + (j.status === 'working' ? ' disabled' : '') + '>' + opts + '</select>' +
             (advKind(j) ? '<button type="button" class="gearBtn" data-advtoggle="' + j.id + '" aria-expanded="' + (j._advOpen ? 'true' : 'false') + '" aria-label="詳細設定" title="詳細設定（品質・サイズなど）">' + GEAR_SVG + '</button>' : '') +
@@ -379,7 +386,7 @@
   // MP4/MOV/M4A は「目次」(moov) がファイル末尾にあると流しながら読めない。
   // 先頭の箱(box)をたどって、映像データ(mdat)より前に moov があるか調べる。
   function needsTempFile(j) {
-    if (j.target === 'ico' || j.target === 'svg' || TEMP_ONLY_OPS.indexOf(j.target) >= 0) return Promise.resolve(true);
+    if (j.target === 'ico' || j.target === 'svg' || j.target === 'pdf' || j.cat === 'pdf' || TEMP_ONLY_OPS.indexOf(j.target) >= 0) return Promise.resolve(true);
     // 大きいファイルは「送りながら受け取る」ストリーム方式だと回線や
     // 中継の相性で途中で止まることがあるため、一時ファイル方式
     // （アップロード→変換→ダウンロードの順番方式）にする。
